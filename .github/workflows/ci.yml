@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install
+        run: uv sync --frozen
+      - name: Lint Python
+        run: uv run ruff check app tools
+      - name: Check JavaScript syntax
+        run: node --check web/app.js
+      - name: Offline learning checks
+        run: uv run python tools/qa_learning.py
+      - name: End-to-end QA
+        run: |
+          uv run python serve.py --port 8421 >/tmp/loop.log 2>&1 &
+          sleep 2
+          uv run python tools/qa.py --base http://127.0.0.1:8421
