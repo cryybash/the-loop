@@ -1,0 +1,1172 @@
+{
+  "checks": [
+    {
+      "id": "py-01-idea",
+      "session": "01-core-data-model",
+      "after": "the-idea",
+      "title": "Check: types, truth, identity",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does `bool(\"0\")` return?",
+          "options": [
+            "False",
+            "True",
+            "TypeError",
+            "0"
+          ],
+          "answer": 1,
+          "explanation": "Truthiness looks at emptiness, not at what the text says. A one-character string is non-empty, so it is True."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`0.1 + 0.2 == 0.3` is True.",
+          "answer": false,
+          "explanation": "Binary floating point cannot represent 0.1 or 0.2 exactly, so the sum lands next to 0.3. Use math.isclose or Decimal."
+        }
+      ]
+    },
+    {
+      "id": "py-01-build",
+      "session": "01-core-data-model",
+      "after": "build",
+      "title": "Check: format_bytes",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What should `format_bytes(1500)` return?",
+          "options": [
+            "\"1500 B\"",
+            "\"1.5 kB\"",
+            "\"1.5 KB\"",
+            "\"2 kB\""
+          ],
+          "answer": 1,
+          "explanation": "The spec uses SI units with a lower-case k and one decimal place: 1500 bytes is 1.5 kB."
+        },
+        {
+          "id": "q2",
+          "type": "multi",
+          "prompt": "Which inputs must `parse_quantity` reject?",
+          "options": [
+            "\"3.5kg\"",
+            "\"kg\"",
+            "\"\"",
+            "\"3.5\"",
+            "\"3.5 kg\""
+          ],
+          "answer": [
+            1,
+            2,
+            3
+          ],
+          "explanation": "A quantity needs a number and a unit. \"3.5kg\" and \"3.5 kg\" are valid; the bare unit, empty string, and bare number are not."
+        }
+      ]
+    },
+    {
+      "id": "py-02-idea",
+      "session": "02-control-flow",
+      "after": "the-idea",
+      "title": "Check: guards and match",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does `1 <= port <= 65535` mean in Python?",
+          "options": [
+            "It is a syntax error.",
+            "It evaluates only the right-hand comparison.",
+            "It means `1 <= port and port <= 65535`.",
+            "It compares three values lexicographically."
+          ],
+          "answer": 2,
+          "explanation": "Python chains comparisons, so the middle value is evaluated once and both comparisons must hold."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`match` is only a prettier `switch` and cannot add extra conditions to a case.",
+          "answer": false,
+          "explanation": "Structural pattern matching supports guards such as `case str() as text if text.isdigit():`."
+        }
+      ]
+    },
+    {
+      "id": "py-02-build",
+      "session": "02-control-flow",
+      "after": "build",
+      "title": "Check: validators",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "multi",
+          "prompt": "Which values must `port()` reject?",
+          "options": [
+            "\"0\"",
+            "\"65536\"",
+            "\"-1\"",
+            "\"80\"",
+            "\"http\""
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            4
+          ],
+          "explanation": "Valid ports are 1 through 65535. Zero, 65536, negatives, and non-numeric strings are rejected; 80 is valid."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`ipv4(\"010.0.0.1\")` should be accepted because 010 parses as 10.",
+          "answer": false,
+          "explanation": "The build spec rejects leading-zero octets so that parsing is unambiguous."
+        }
+      ]
+    },
+    {
+      "id": "py-03-idea",
+      "session": "03-sequences",
+      "after": "the-idea",
+      "title": "Check: slices",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Given `s = \"auth.log\"`, what is `s[5:]`?",
+          "options": [
+            "\"auth\"",
+            "\"log\"",
+            "\".log\"",
+            "\"auth.\""
+          ],
+          "answer": 1,
+          "explanation": "Index 5 is the `l` of `log`; the stop is omitted, so the slice runs to the end."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "What does `\"auth.log\"[100:200]` do?",
+          "options": [
+            "Raises IndexError",
+            "Returns an empty string",
+            "Returns the whole string",
+            "Raises ValueError"
+          ],
+          "answer": 1,
+          "explanation": "Slices clamp to the bounds instead of raising, so an out-of-range slice is simply empty."
+        }
+      ]
+    },
+    {
+      "id": "py-03-build",
+      "session": "03-sequences",
+      "after": "build",
+      "title": "Check: whitespace",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does `\"  a   b  \".split()` return?",
+          "options": [
+            "[\"\", \"a\", \"\", \"\", \"b\"]",
+            "[\"a\", \"b\"]",
+            "[\"a\", \"\", \"\", \"b\"]",
+            "[\"  a\", \"b  \"]"
+          ],
+          "answer": 1,
+          "explanation": "Bare split() collapses runs of whitespace and drops empty fields. split(\" \") would keep them."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Strings are mutable, so `s[0] = \"A\"` replaces the first character.",
+          "answer": false,
+          "explanation": "Strings are immutable. You build a new string instead."
+        }
+      ]
+    },
+    {
+      "id": "py-04-idea",
+      "session": "04-dicts-sets",
+      "after": "the-idea",
+      "title": "Check: dicts and sets",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Why prefer `counts.get(ip, 0) + 1` over `counts[ip] += 1` for a fresh dict?",
+          "options": [
+            "Both always work.",
+            "The second raises KeyError for a missing key.",
+            "get() is faster in every case.",
+            "The first returns a set."
+          ],
+          "answer": 1,
+          "explanation": "`counts[ip]` raises KeyError when the key is absent. get() supplies a default instead."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Converting a list to a set removes duplicates but loses the original order.",
+          "answer": true,
+          "explanation": "A set is unordered by contract. If order matters, deduplicate with a loop or dict.fromkeys."
+        }
+      ]
+    },
+    {
+      "id": "py-04-build",
+      "session": "04-dicts-sets",
+      "after": "build",
+      "title": "Check: grouping",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which structure groups log lines by source IP without a quadratic scan?",
+          "options": [
+            "A list of (ip, line) tuples scanned for each line",
+            "A dict mapping ip to a list of lines",
+            "A set of lines",
+            "A tuple of lists"
+          ],
+          "answer": 1,
+          "explanation": "One pass with a dict is O(n). A dict maps each IP to its bucket; appending to the bucket is constant work."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "Which dict method returns a default and inserts it only when the key is missing?",
+          "answer": [
+            "setdefault",
+            "dict.setdefault",
+            "setdefault()"
+          ],
+          "explanation": "`d.setdefault(key, [])` returns the existing value or inserts the default and returns it."
+        }
+      ]
+    },
+    {
+      "id": "py-05-idea",
+      "session": "05-functions",
+      "after": "the-idea",
+      "title": "Check: function defaults",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What is wrong with `def add(item, bucket=[])?`",
+          "options": [
+            "Nothing; it is idiomatic.",
+            "The default list is created once and shared across calls.",
+            "Python forbids mutable arguments entirely.",
+            "It only fails under type checking."
+          ],
+          "answer": 1,
+          "explanation": "Default arguments are evaluated once at definition time. Use `bucket=None` and create a list inside the function."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A function that only reads its arguments and returns a value is easier to test than one that mutates globals.",
+          "answer": true,
+          "explanation": "Pure-ish functions have explicit inputs and outputs, so tests do not need to reconstruct hidden state."
+        }
+      ]
+    },
+    {
+      "id": "py-05-build",
+      "session": "05-functions",
+      "after": "build",
+      "title": "Check: seams",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What belongs under `if __name__ == \"__main__\":`?",
+          "options": [
+            "Every function definition",
+            "Only argument parsing and the call that starts the program",
+            "Imports",
+            "The test suite"
+          ],
+          "answer": 1,
+          "explanation": "The guard runs the CLI entry point when the file is executed, while imports stay side-effect free."
+        },
+        {
+          "id": "q2",
+          "type": "multi",
+          "prompt": "Which are signs a script should be split into functions?",
+          "options": [
+            "The same three lines appear twice",
+            "A block needs a comment to explain its inputs",
+            "The file is 40 lines long",
+            "A block mixes parsing, I/O, and formatting"
+          ],
+          "answer": [
+            0,
+            1,
+            3
+          ],
+          "explanation": "Duplication, unclear inputs, and mixed responsibilities are seams. Length alone is not."
+        }
+      ]
+    },
+    {
+      "id": "py-06-idea",
+      "session": "06-comprehensions",
+      "after": "the-idea",
+      "title": "Check: comprehensions",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What is `[x * x for x in range(4) if x % 2]`?",
+          "options": [
+            "[0, 1, 4, 9]",
+            "[1, 9]",
+            "[1, 4]",
+            "[0, 4]"
+          ],
+          "answer": 1,
+          "explanation": "The filter keeps odd x (1 and 3), then squares them: 1 and 9."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A list comprehension always uses less memory than the equivalent generator expression.",
+          "answer": false,
+          "explanation": "A list comprehension materialises every item. A generator expression yields items lazily and usually uses less memory."
+        }
+      ]
+    },
+    {
+      "id": "py-06-build",
+      "session": "06-comprehensions",
+      "after": "build",
+      "title": "Check: when not to",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "truefalse",
+          "prompt": "A comprehension with two nested loops and three conditions is usually clearer than a named function with a loop.",
+          "answer": false,
+          "explanation": "Comprehensions are for simple transforms and filters. Once the logic needs a name or several branches, a loop or function reads better."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "What kind of expression yields values lazily and is written with parentheses?",
+          "answer": [
+            "generator",
+            "generator expression",
+            "genexp"
+          ],
+          "explanation": "`(x*x for x in xs)` is a generator expression; it produces values on demand."
+        }
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "py-week-1",
+      "kind": "test",
+      "title": "Week 1 — Fluency",
+      "weeks": [
+        "week-1"
+      ],
+      "pass": 0.8,
+      "minutes": 20,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "w1q1",
+          "type": "single",
+          "prompt": "Which comparison asks whether two names refer to the same object?",
+          "options": [
+            "==",
+            "is",
+            "in",
+            "equals"
+          ],
+          "answer": 1,
+          "explanation": "`is` compares identity. Use it for None, True, False, and sentinels.",
+          "session": "01-core-data-model"
+        },
+        {
+          "id": "w1q2",
+          "type": "multi",
+          "prompt": "Which values are falsy?",
+          "options": [
+            "0",
+            "\"\"",
+            "[]",
+            "\"False\"",
+            "None"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            4
+          ],
+          "explanation": "Empty containers, zero, and None are falsy. The non-empty string \"False\" is truthy.",
+          "session": "01-core-data-model"
+        },
+        {
+          "id": "w1q3",
+          "type": "single",
+          "prompt": "What does `\"abcdef\"[::-1]` return?",
+          "options": [
+            "\"abcdef\"",
+            "\"fedcba\"",
+            "\"ace\"",
+            "\"f\""
+          ],
+          "answer": 1,
+          "explanation": "A step of -1 walks the sequence backwards.",
+          "session": "03-sequences"
+        },
+        {
+          "id": "w1q4",
+          "type": "single",
+          "prompt": "You need to count occurrences of many keys in one pass. Which is the right default structure?",
+          "options": [
+            "A list",
+            "A dict of key to count",
+            "A set",
+            "A tuple of counts"
+          ],
+          "answer": 1,
+          "explanation": "A dict gives O(1) lookup and update per key.",
+          "session": "04-dicts-sets"
+        },
+        {
+          "id": "w1q5",
+          "type": "single",
+          "prompt": "Which default argument is safe?",
+          "options": [
+            "def f(x, items=[])",
+            "def f(x, items={})",
+            "def f(x, items=None)",
+            "def f(x, items=set())"
+          ],
+          "answer": 2,
+          "explanation": "None is immutable; create the mutable container inside the function.",
+          "session": "05-functions"
+        },
+        {
+          "id": "w1q6",
+          "type": "single",
+          "prompt": "What does `[n for n in range(6) if n % 3 == 0]` produce?",
+          "options": [
+            "[0, 3]",
+            "[3, 6]",
+            "[0, 3, 6]",
+            "[1, 2, 4, 5]"
+          ],
+          "answer": 0,
+          "explanation": "range(6) stops before 6, so the multiples of 3 are 0 and 3.",
+          "session": "06-comprehensions"
+        },
+        {
+          "id": "w1q7",
+          "type": "truefalse",
+          "prompt": "A guard clause usually reduces nesting by handling the failure first and returning early.",
+          "answer": true,
+          "explanation": "Handle the error at the top, then keep the happy path at the left margin.",
+          "session": "02-control-flow"
+        },
+        {
+          "id": "w1q8",
+          "type": "short",
+          "prompt": "Which standard-library module provides `isclose` for float comparisons?",
+          "answer": [
+            "math",
+            "math.isclose"
+          ],
+          "explanation": "`math.isclose(a, b)` compares floats with a tolerance.",
+          "session": "01-core-data-model"
+        }
+      ]
+    },
+    {
+      "id": "py-week-2",
+      "kind": "test",
+      "title": "Week 2 — Structure",
+      "weeks": [
+        "week-2"
+      ],
+      "pass": 0.8,
+      "minutes": 20,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "w2q1",
+          "type": "single",
+          "prompt": "Which exception should you catch when a caller passes an invalid argument?",
+          "options": [
+            "Exception",
+            "ValueError",
+            "SystemExit",
+            "BaseException"
+          ],
+          "answer": 1,
+          "explanation": "Catch the specific exception you can handle; broad catches hide bugs.",
+          "session": "07-exceptions"
+        },
+        {
+          "id": "w2q2",
+          "type": "truefalse",
+          "prompt": "`open(path)` without an encoding uses the platform default, which can vary.",
+          "answer": true,
+          "explanation": "Pass encoding=\"utf-8\" explicitly for data files so behaviour is predictable.",
+          "session": "08-files"
+        },
+        {
+          "id": "w2q3",
+          "type": "single",
+          "prompt": "Which pathlib expression gives the file name without its directory?",
+          "options": [
+            "p.parent",
+            "p.name",
+            "p.stem",
+            "p.suffix"
+          ],
+          "answer": 1,
+          "explanation": "`p.name` is the final component including the extension; `p.stem` drops the extension.",
+          "session": "08-files"
+        },
+        {
+          "id": "w2q4",
+          "type": "single",
+          "prompt": "What makes a directory a Python package in the simplest case?",
+          "options": [
+            "A README",
+            "An `__init__.py` file",
+            "A `main.py` file",
+            "A requirements file"
+          ],
+          "answer": 1,
+          "explanation": "A regular package has an `__init__.py`; namespace packages are the exception, not the default mental model.",
+          "session": "09-modules"
+        },
+        {
+          "id": "w2q5",
+          "type": "single",
+          "prompt": "In pytest, what does a test named `test_parse_rejects_empty` communicate?",
+          "options": [
+            "The function is slow",
+            "The behaviour under test and the expected outcome",
+            "The test runs first",
+            "The test needs fixtures"
+          ],
+          "answer": 1,
+          "explanation": "A good test name states the unit and the expected behaviour, so a failure reads like a bug report.",
+          "session": "11-pytest"
+        },
+        {
+          "id": "w2q6",
+          "type": "multi",
+          "prompt": "Which are good reasons to use a dataclass?",
+          "options": [
+            "You need generated __init__, __repr__, and equality",
+            "You want to attach methods to structured data",
+            "You need a singleton",
+            "You want type hints to document fields"
+          ],
+          "answer": [
+            0,
+            1,
+            3
+          ],
+          "explanation": "Dataclasses reduce boilerplate for data-carrying classes; they are not a singleton mechanism.",
+          "session": "12-types"
+        },
+        {
+          "id": "w2q7",
+          "type": "truefalse",
+          "prompt": "Type hints are enforced by the CPython interpreter at runtime.",
+          "answer": false,
+          "explanation": "The interpreter stores annotations but does not enforce them. A type checker such as mypy or pyright does.",
+          "session": "12-types"
+        },
+        {
+          "id": "w2q8",
+          "type": "short",
+          "prompt": "Which tool in the course pins and runs the project environment?",
+          "answer": [
+            "uv",
+            "uv run"
+          ],
+          "explanation": "`uv sync` and `uv run` keep the environment reproducible from pyproject.toml and uv.lock.",
+          "session": "10-tooling"
+        }
+      ]
+    },
+    {
+      "id": "py-week-3",
+      "kind": "test",
+      "title": "Week 3 — Abstraction",
+      "weeks": [
+        "week-3"
+      ],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "w3q1",
+          "type": "single",
+          "prompt": "What is the main job of a class invariant?",
+          "options": [
+            "To make every attribute public",
+            "To state what must always be true about an instance",
+            "To prevent inheritance",
+            "To replace tests"
+          ],
+          "answer": 1,
+          "explanation": "An invariant is a condition the class protects through its constructor and methods.",
+          "session": "13-classes"
+        },
+        {
+          "id": "w3q2",
+          "type": "single",
+          "prompt": "A `@property` is most useful when you need to:",
+          "options": [
+            "Store a constant",
+            "Compute or validate a value while keeping attribute syntax",
+            "Make a method private",
+            "Create a new process"
+          ],
+          "answer": 1,
+          "explanation": "Properties let callers keep `obj.value` while you compute or check it behind the scenes.",
+          "session": "13-classes"
+        },
+        {
+          "id": "w3q3",
+          "type": "truefalse",
+          "prompt": "A Protocol lets you depend on a shape of behaviour rather than a concrete base class.",
+          "answer": true,
+          "explanation": "Structural typing means any object with matching methods satisfies the protocol.",
+          "session": "14-composition"
+        },
+        {
+          "id": "w3q4",
+          "type": "single",
+          "prompt": "What does a generator function return when called?",
+          "options": [
+            "A list",
+            "A generator object",
+            "None",
+            "A tuple"
+          ],
+          "answer": 1,
+          "explanation": "Calling a generator function creates a generator object; the body runs as you iterate.",
+          "session": "15-generators"
+        },
+        {
+          "id": "w3q5",
+          "type": "single",
+          "prompt": "Which keyword yields one value at a time from a generator?",
+          "options": [
+            "return",
+            "yield",
+            "raise",
+            "await"
+          ],
+          "answer": 1,
+          "explanation": "`yield` suspends the function and produces the next value to the consumer.",
+          "session": "15-generators"
+        },
+        {
+          "id": "w3q6",
+          "type": "single",
+          "prompt": "A decorator is best described as:",
+          "options": [
+            "A function that takes a function and returns a replacement",
+            "A comment above a function",
+            "A type alias",
+            "A testing framework"
+          ],
+          "answer": 0,
+          "explanation": "Decorators wrap callables to add behaviour such as logging, timing, or registration.",
+          "session": "16-decorators"
+        },
+        {
+          "id": "w3q7",
+          "type": "single",
+          "prompt": "Which regex matches one or more digits?",
+          "options": [
+            "`\\d*`",
+            "`\\d+`",
+            "`\\d?`",
+            "`[a-z]+`"
+          ],
+          "answer": 1,
+          "explanation": "`+` means one or more; `*` means zero or more; `?` means zero or one.",
+          "session": "17-regex"
+        },
+        {
+          "id": "w3q8",
+          "type": "truefalse",
+          "prompt": "`argparse` can generate help text and reject bad arguments before your main logic runs.",
+          "answer": true,
+          "explanation": "The parser handles usage, types, defaults, and errors, which keeps the core function clean.",
+          "session": "18-argparse"
+        }
+      ]
+    },
+    {
+      "id": "py-week-4",
+      "kind": "test",
+      "title": "Week 4 — Velocity",
+      "weeks": [
+        "week-4"
+      ],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "w4q1",
+          "type": "single",
+          "prompt": "What is the first useful artifact of a spec?",
+          "options": [
+            "A logo",
+            "A list of behaviours and their edge cases",
+            "A database",
+            "A deployment pipeline"
+          ],
+          "answer": 1,
+          "explanation": "The spec names the behaviours you will test and the edges you refuse to discover by accident.",
+          "session": "19-spec"
+        },
+        {
+          "id": "w4q2",
+          "type": "truefalse",
+          "prompt": "Test-first means writing a failing test before the implementation that makes it pass.",
+          "answer": true,
+          "explanation": "The failing test proves the test can observe the behaviour; then the implementation earns a pass.",
+          "session": "20-core"
+        },
+        {
+          "id": "w4q3",
+          "type": "single",
+          "prompt": "A CLI reads a missing file. What should the user see?",
+          "options": [
+            "A traceback",
+            "A specific error message and a non-zero exit",
+            "An empty result and exit 0",
+            "A prompt to install Python"
+          ],
+          "answer": 1,
+          "explanation": "Predictable failure belongs in the interface: say what failed and exit non-zero.",
+          "session": "21-io"
+        },
+        {
+          "id": "w4q4",
+          "type": "single",
+          "prompt": "Which file declares a Python package's metadata and dependencies for installation?",
+          "options": [
+            "README.md",
+            "pyproject.toml",
+            "Makefile",
+            "loop.db"
+          ],
+          "answer": 1,
+          "explanation": "Pyproject metadata is what build backends and installers read.",
+          "session": "22-polish"
+        },
+        {
+          "id": "w4q5",
+          "type": "multi",
+          "prompt": "What should a README let a stranger do?",
+          "options": [
+            "Install the tool",
+            "Run one meaningful example",
+            "Understand the exit codes",
+            "Read the author's private notes"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "explanation": "A README is the contract for a new user: install, run, and interpret failures.",
+          "session": "23-docs"
+        },
+        {
+          "id": "w4q6",
+          "type": "single",
+          "prompt": "Why rebuild a small piece from memory in the retro?",
+          "options": [
+            "To save the file",
+            "To test retrieval without notes",
+            "To improve typing speed",
+            "To avoid tests"
+          ],
+          "answer": 1,
+          "explanation": "The retro checks whether the skill is available cold, which is the point of the loop.",
+          "session": "24-retro"
+        },
+        {
+          "id": "w4q7",
+          "type": "truefalse",
+          "prompt": "Handling every exception with a bare `except:` makes a CLI more robust.",
+          "answer": false,
+          "explanation": "Bare except hides programming errors and makes failures harder to diagnose.",
+          "session": "21-io"
+        },
+        {
+          "id": "w4q8",
+          "type": "short",
+          "prompt": "Which command runs the test suite with uv in this project?",
+          "answer": [
+            "uv run pytest",
+            "pytest"
+          ],
+          "explanation": "`uv run pytest` uses the pinned project environment.",
+          "session": "22-polish"
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "py-final",
+    "kind": "exam",
+    "title": "Python Reboot — final",
+    "pass": 0.8,
+    "minutes": 75,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "eq01",
+        "type": "single",
+        "prompt": "Session 1: `0 == 0.0` and `0 is 0.0` evaluate to:",
+        "options": [
+          "True, True",
+          "True, False",
+          "False, True",
+          "False, False"
+        ],
+        "answer": 1,
+        "explanation": "Equality compares values; identity compares objects. int 0 and float 0.0 are different objects.",
+        "session": "01-core-data-model"
+      },
+      {
+        "id": "eq02",
+        "type": "single",
+        "prompt": "Session 2: which shape keeps the happy path at the left margin?",
+        "options": [
+          "Nested if/else",
+          "Guard clauses that return early",
+          "A longer elif chain",
+          "A while loop"
+        ],
+        "answer": 1,
+        "explanation": "Reject bad input first and return; the success path stays flat.",
+        "session": "02-control-flow"
+      },
+      {
+        "id": "eq03",
+        "type": "single",
+        "prompt": "Session 3: `\"a,b,,c\".split(\",\")` returns:",
+        "options": [
+          "[\"a\", \"b\", \"c\"]",
+          "[\"a\", \"b\", \"\", \"c\"]",
+          "[\"a,b,,c\"]",
+          "ValueError"
+        ],
+        "answer": 1,
+        "explanation": "An explicit separator keeps empty fields; bare split() would drop them.",
+        "session": "03-sequences"
+      },
+      {
+        "id": "eq04",
+        "type": "single",
+        "prompt": "Session 4: the fastest way to deduplicate while keeping first-seen order is:",
+        "options": [
+          "set(xs)",
+          "list(dict.fromkeys(xs))",
+          "sorted(set(xs))",
+          "xs[::-1]"
+        ],
+        "answer": 1,
+        "explanation": "dict.fromkeys preserves insertion order; a set does not.",
+        "session": "04-dicts-sets"
+      },
+      {
+        "id": "eq05",
+        "type": "truefalse",
+        "prompt": "Session 5: a function with no arguments and no return value is always easier to test.",
+        "answer": false,
+        "explanation": "Hidden state and missing outputs make a function harder to test; explicit inputs and outputs help.",
+        "session": "05-functions"
+      },
+      {
+        "id": "eq06",
+        "type": "single",
+        "prompt": "Session 6: `[x for x in xs if x]` is equivalent to:",
+        "options": [
+          "Filtering out falsy values",
+          "Sorting xs",
+          "Converting xs to a set",
+          "Reversing xs"
+        ],
+        "answer": 0,
+        "explanation": "The if clause keeps only items whose truthiness is True.",
+        "session": "06-comprehensions"
+      },
+      {
+        "id": "eq07",
+        "type": "single",
+        "prompt": "Session 7: which is the best reason to define a custom exception?",
+        "options": [
+          "To make the traceback longer",
+          "To let callers catch a specific failure",
+          "To avoid documentation",
+          "To replace return values"
+        ],
+        "answer": 1,
+        "explanation": "A specific exception type gives callers a precise contract to handle.",
+        "session": "07-exceptions"
+      },
+      {
+        "id": "eq08",
+        "type": "single",
+        "prompt": "Session 8: reading JSON safely starts by:",
+        "options": [
+          "Using eval on the file",
+          "Opening the file with an explicit encoding and json.load",
+          "Splitting on commas",
+          "Importing the file as a module"
+        ],
+        "answer": 1,
+        "explanation": "json.load parses data; eval would execute it.",
+        "session": "08-files"
+      },
+      {
+        "id": "eq09",
+        "type": "truefalse",
+        "prompt": "Session 9: a package should expose a small public surface and keep internals private.",
+        "answer": true,
+        "explanation": "A narrow surface makes refactoring safe and imports predictable.",
+        "session": "09-modules"
+      },
+      {
+        "id": "eq10",
+        "type": "single",
+        "prompt": "Session 10: which tool formats and lints Python in this course?",
+        "options": [
+          "ruff",
+          "curl",
+          "ffmpeg",
+          "sqlite3"
+        ],
+        "answer": 0,
+        "explanation": "ruff checks and formats; uv manages the environment.",
+        "session": "10-tooling"
+      },
+      {
+        "id": "eq11",
+        "type": "single",
+        "prompt": "Session 11: a test that passes for the wrong reason is dangerous because:",
+        "options": [
+          "It runs too fast",
+          "It hides a real defect behind a green result",
+          "It needs no assertions",
+          "It cannot be renamed"
+        ],
+        "answer": 1,
+        "explanation": "Tests are evidence only if they would fail when the behaviour breaks.",
+        "session": "11-pytest"
+      },
+      {
+        "id": "eq12",
+        "type": "single",
+        "prompt": "Session 12: `@dataclass(frozen=True)` mainly gives you:",
+        "options": [
+          "Immutability and generated equality",
+          "Faster imports",
+          "Automatic JSON",
+          "A CLI"
+        ],
+        "answer": 0,
+        "explanation": "frozen blocks attribute assignment and supports hashable value objects.",
+        "session": "12-types"
+      },
+      {
+        "id": "eq13",
+        "type": "single",
+        "prompt": "Session 13: a class constructor should:",
+        "options": [
+          "Accept anything",
+          "Establish the invariant or raise",
+          "Print a greeting",
+          "Start a network connection without limits"
+        ],
+        "answer": 1,
+        "explanation": "If an instance cannot be valid, refuse to create it.",
+        "session": "13-classes"
+      },
+      {
+        "id": "eq14",
+        "type": "truefalse",
+        "prompt": "Session 14: protocols and ABCs both help callers depend on behaviour rather than a concrete class.",
+        "answer": true,
+        "explanation": "Both express a contract; protocols use structural typing, ABCs nominal inheritance.",
+        "session": "14-composition"
+      },
+      {
+        "id": "eq15",
+        "type": "single",
+        "prompt": "Session 15: a generator is valuable mainly because it:",
+        "options": [
+          "Produces all values at once",
+          "Produces values lazily",
+          "Is always faster",
+          "Removes the need for tests"
+        ],
+        "answer": 1,
+        "explanation": "Laziness keeps memory bounded when the input is large or endless.",
+        "session": "15-generators"
+      },
+      {
+        "id": "eq16",
+        "type": "single",
+        "prompt": "Session 16: a context manager guarantees:",
+        "options": [
+          "Cleanup runs even when the body raises",
+          "The body never raises",
+          "The code is faster",
+          "Global state is shared"
+        ],
+        "answer": 0,
+        "explanation": "The finally/exit path releases the resource on success and failure.",
+        "session": "16-decorators"
+      },
+      {
+        "id": "eq17",
+        "type": "single",
+        "prompt": "Session 17: which pattern captures an IPv4 address from a log line?",
+        "options": [
+          "`\\w+`",
+          "`(?:\\d{1,3}\\.){3}\\d{1,3}`",
+          "`[0-9]+`",
+          "`.*`"
+        ],
+        "answer": 1,
+        "explanation": "The grouped pattern matches four dot-separated octet-shaped runs; validate ranges separately.",
+        "session": "17-regex"
+      },
+      {
+        "id": "eq18",
+        "type": "truefalse",
+        "prompt": "Session 18: argparse handles usage errors before your main function is called.",
+        "answer": true,
+        "explanation": "The parser validates and exits with usage text, keeping the core logic separate.",
+        "session": "18-argparse"
+      },
+      {
+        "id": "eq19",
+        "type": "single",
+        "prompt": "Session 19: a good spec edge-case list includes:",
+        "options": [
+          "Only the happy path",
+          "Empty input, boundaries, and malformed data",
+          "Only performance numbers",
+          "The author's biography"
+        ],
+        "answer": 1,
+        "explanation": "Edges are where the tool earns trust; name them before coding.",
+        "session": "19-spec"
+      },
+      {
+        "id": "eq20",
+        "type": "single",
+        "prompt": "Session 20: test-first development works by:",
+        "options": [
+          "Writing all tests after the code",
+          "Writing a failing test, then the smallest implementation",
+          "Skipping tests for small changes",
+          "Testing only manually"
+        ],
+        "answer": 1,
+        "explanation": "The red-green cycle keeps each behaviour observable and intentional.",
+        "session": "20-core"
+      },
+      {
+        "id": "eq21",
+        "type": "single",
+        "prompt": "Session 21: a robust file reader should:",
+        "options": [
+          "Crash on the first bad line",
+          "Report the file and line with a specific error",
+          "Silently skip everything",
+          "Retry forever"
+        ],
+        "answer": 1,
+        "explanation": "Specific, located errors let the user fix the data instead of guessing.",
+        "session": "21-io"
+      },
+      {
+        "id": "eq22",
+        "type": "multi",
+        "prompt": "Session 22: before calling a tool finished, which checks matter?",
+        "options": [
+          "Lint and format",
+          "Type check",
+          "A clean install from the package",
+          "A larger logo"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "The polish pass is install, lint, types, and tests, not visual decoration.",
+        "session": "22-polish"
+      },
+      {
+        "id": "eq23",
+        "type": "single",
+        "prompt": "Session 23: the README's first example should be:",
+        "options": [
+          "The longest possible invocation",
+          "A short command with real input and output",
+          "A screenshot only",
+          "A link to the source"
+        ],
+        "answer": 1,
+        "explanation": "One runnable example is worth more than a feature list.",
+        "session": "23-docs"
+      },
+      {
+        "id": "eq24",
+        "type": "truefalse",
+        "prompt": "Session 24: rebuilding a piece from memory is a form of retrieval practice.",
+        "answer": true,
+        "explanation": "Cold reconstruction is the test of whether the loop closed.",
+        "session": "24-retro"
+      },
+      {
+        "id": "eq25",
+        "type": "short",
+        "prompt": "Across the course, which command runs the whole local verification stack in this repo?",
+        "answer": [
+          "uv run python tools/qa.py --base http://127.0.0.1:8420",
+          "tools/qa.py",
+          "qa.py"
+        ],
+        "explanation": "The QA tool exercises every course, session, and export against the running server.",
+        "session": "24-retro"
+      }
+    ]
+  }
+}

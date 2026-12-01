@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:12.000
+Regex: name the shape. Python Reboot, Day 17.
+
+00:00:12.000 --> 00:00:24.000
+A log line: 10.0.0.1, a dash, a dash, GET slash admin HTTP 1.1.
+
+00:00:24.000 --> 00:00:36.000
+The pattern matches four octet-shaped runs separated by dots.
+
+00:00:36.000 --> 00:00:48.000
+Match the shape first. Validate the zero to 255 ranges in code.

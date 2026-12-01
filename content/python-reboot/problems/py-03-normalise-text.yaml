@@ -1,0 +1,31 @@
+id: py-03-normalise-text
+course: python-reboot
+session: 03-sequences
+title: Normalise text
+difficulty: easy
+tags: [strings, slicing]
+mode: function
+function: normalise_text
+prompt: |
+  Lowercase the text, replace every run of non-alphanumeric characters
+  with a single space, and strip the ends.
+
+  `"  Hello,   WORLD! "` becomes `"hello world"`.
+starter: |
+  def normalise_text(text: str) -> str:
+      ...
+cases:
+  - {name: hello, args: ["  Hello,   WORLD! "], expected: "hello world", hidden: false}
+  - {name: already, args: ["keep it simple"], expected: "keep it simple", hidden: false}
+  - {name: punctuation, args: ["a---b__c"], expected: "a b c", hidden: false}
+  - {name: empty, args: [""], expected: "", hidden: true}
+  - {name: digits, args: ["Port 8080/tcp"], expected: "port 8080 tcp", hidden: true}
+limits: {seconds: 2, memory_mb: 128}
+hints:
+  - "A regular expression is shorter than a manual character loop here."
+  - "Collapse the separator runs before stripping."
+solution: |
+  import re
+
+  def normalise_text(text: str) -> str:
+      return re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()

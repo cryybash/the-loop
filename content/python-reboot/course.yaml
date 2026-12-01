@@ -1,0 +1,30 @@
+slug: python-reboot
+title: Python Reboot
+tagline: Four weeks back to fluency
+description: >
+  Rebuild the reflexes you already earned, then point them at the work you
+  actually want: log triage, parsers, small tools, and the first honest
+  test suite you have ever written. No TodoList tutorials.
+accent: "#ffc45c"
+language: python
+status: active
+group: Core
+order: 1
+focus: [fluency, tooling, scripting]
+weeks:
+  - slug: week-1
+    title: Fluency
+    subtitle: the syntax muscle, back online
+    outcome: Write a 40-line program from a blank file without notes.
+  - slug: week-2
+    title: Structure
+    subtitle: a real package, installed and tested
+    outcome: Ship a package with tests, types, and clean lint.
+  - slug: week-3
+    title: Abstraction
+    subtitle: design with objects, protocols, and generators
+    outcome: Process more data than fits in RAM and swap implementations without touching callers.
+  - slug: week-4
+    title: Velocity
+    subtitle: one finished tool, not a demo
+    outcome: Ship `triage` with a README, a test suite, and a wheel.

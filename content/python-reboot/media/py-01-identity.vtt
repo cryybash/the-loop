@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:12.000
+Why is is not equals. Python Reboot, Day 1.
+
+00:00:12.000 --> 00:00:24.000
+Two different questions. Equals asks: same value? Is asks: same object?
+
+00:00:24.000 --> 00:00:36.000
+0 == 0.0 is True. 0 is 0.0 is False. Bytes never equal text.
+
+00:00:36.000 --> 00:00:48.000
+Use is for None, True, False, and sentinels. Use == for everything else.

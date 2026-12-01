@@ -1,0 +1,37 @@
+id: py-01-format-bytes
+course: python-reboot
+session: 01-core-data-model
+title: Format bytes
+difficulty: easy
+tags: [types, formatting]
+mode: function
+function: format_bytes
+prompt: |
+  Return a human-readable SI size. Use whole bytes below 1000 and one
+  decimal place from kB upward.
+
+  `0 -> "0 B"`, `1500 -> "1.5 kB"`, `1500000 -> "1.5 MB"`.
+starter: |
+  def format_bytes(n: int) -> str:
+      ...
+cases:
+  - {name: zero, args: [0], expected: "0 B", hidden: false}
+  - {name: 999, args: [999], expected: "999 B", hidden: false}
+  - {name: 1500, args: [1500], expected: "1.5 kB", hidden: false}
+  - {name: million, args: [1500000], expected: "1.5 MB", hidden: true}
+  - {name: gigabyte, args: [1000000000], expected: "1.0 GB", hidden: true}
+limits: {seconds: 2, memory_mb: 128}
+hints:
+  - "Pick the largest unit whose value is at least 1."
+  - "Use one decimal place for kB and above."
+solution: |
+  def format_bytes(n: int) -> str:
+      units = ["B", "kB", "MB", "GB", "TB"]
+      value = float(n)
+      i = 0
+      while value >= 1000 and i < len(units) - 1:
+          value /= 1000
+          i += 1
+      if i == 0:
+          return f"{int(n)} B"
+      return f"{value:.1f} {units[i]}"

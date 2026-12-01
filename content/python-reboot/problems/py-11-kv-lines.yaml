@@ -1,0 +1,74 @@
+id: py-11-kv-lines
+course: python-reboot
+session: 11-pytest
+title: Render key-value lines
+difficulty: medium
+tags: [stdio, parsing, sorting]
+mode: stdio
+prompt: |
+  Read `key=value` lines from standard input, ignore blank lines, and
+  print one `key: value` line per pair, sorted by key. Strip whitespace
+  from both sides of the key and the value. Split on the first `=` only.
+
+  This is a stdio problem: your program reads `sys.stdin` and prints to
+  standard output.
+starter: |
+  import sys
+
+  def main() -> None:
+      ...
+
+  if __name__ == "__main__":
+      main()
+cases:
+  - name: sorted
+    stdin: |
+      b=2
+      a=1
+    expected_stdout: |
+      a: 1
+      b: 2
+    hidden: false
+  - name: whitespace
+    stdin: |
+      host = web-01
+      port=443
+    expected_stdout: |
+      host: web-01
+      port: 443
+    hidden: false
+  - name: equals
+    stdin: |
+      expr=a=b
+    expected_stdout: |
+      expr: a=b
+    hidden: true
+  - name: blanks
+    stdin: |
+      z=9
+
+      a=1
+    expected_stdout: |
+      a: 1
+      z: 9
+    hidden: true
+limits: {seconds: 2, memory_mb: 128}
+hints:
+  - "str.partition('=') splits on the first occurrence."
+  - "Collect pairs, sort them, then print."
+solution: |
+  import sys
+
+  def main() -> None:
+      rows = []
+      for line in sys.stdin:
+          line = line.strip()
+          if not line:
+              continue
+          key, _, value = line.partition("=")
+          rows.append((key.strip(), value.strip()))
+      for key, value in sorted(rows):
+          print(f"{key}: {value}")
+
+  if __name__ == "__main__":
+      main()

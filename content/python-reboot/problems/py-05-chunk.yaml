@@ -1,0 +1,31 @@
+id: py-05-chunk
+course: python-reboot
+session: 05-functions
+title: Chunk a sequence
+difficulty: easy
+tags: [functions, sequences]
+mode: function
+function: chunk
+prompt: |
+  Split a list into consecutive lists of at most `size` items. The last
+  chunk may be shorter. Raise `ValueError` when `size < 1`.
+
+  Do not mutate the input.
+starter: |
+  def chunk(items: list, size: int) -> list[list]:
+      ...
+cases:
+  - {name: pairs, args: [[1, 2, 3, 4, 5], 2], expected: [[1, 2], [3, 4], [5]], hidden: false}
+  - {name: exact, args: [[1, 2, 3, 4], 2], expected: [[1, 2], [3, 4]], hidden: false}
+  - {name: one, args: [[1, 2, 3], 1], expected: [[1], [2], [3]], hidden: true}
+  - {name: big, args: [[1, 2], 10], expected: [[1, 2]], hidden: true}
+  - {name: empty, args: [[], 3], expected: [], hidden: true}
+limits: {seconds: 2, memory_mb: 128}
+hints:
+  - "Slice the list with a moving start index."
+  - "range(0, len(items), size) walks the starts."
+solution: |
+  def chunk(items: list, size: int) -> list[list]:
+      if size < 1:
+          raise ValueError("size must be at least 1")
+      return [list(items[i:i + size]) for i in range(0, len(items), size)]

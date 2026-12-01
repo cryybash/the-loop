@@ -1,0 +1,527 @@
+slug: c-systems
+title: C for Systems & Security
+tagline: Twenty sessions down to the metal, ending in a fake device
+description: >
+  Read and write C that a compiler and a debugger both respect. You start by
+  splitting one program into translation units and end by running your own
+  binary on aarch64 and driving a GPIO file in a fake device tree. Week four is
+  adversarial on purpose: overflows, format strings, mitigations — inside a VM
+  or disposable container, never on a machine you care about.
+accent: "#f0a868"
+language: c
+status: next
+group: Systems
+order: 3
+focus: [memory, syscalls, exploitation]
+weeks:
+  - slug: week-1
+    title: The machine under the syntax
+    subtitle: compile, link, inspect, debug
+    outcome: Compile, link, and inspect a two-file program you wrote from scratch.
+    sessions:
+      - slug: 01-compilation
+        title: Compilation model
+        day: 1
+        minutes: 75
+        type: build
+        objective: Name every stage between a source file and a running process.
+        build: >
+          Split hello into `main.c`, `util.c`, and `util.h`, then produce the
+          `.i`, `.s`, and `.o` files and link them by hand. Inspect each with
+          `file`, `nm`, and `readelf -h`, and relink after touching only `util.c`.
+        done_when:
+          - "you can name each stage's input and output from memory"
+          - "touching `util.c` rebuilds only its object file and the link step"
+          - "you can explain `T` versus `U` in `nm` for your own symbols"
+        sources:
+          - title: Beej's Guide to C — compilation and linking
+            url: https://beej.us/guide/bgc/
+            kind: primary
+          - title: ELF specification
+            url: https://refspecs.linuxfoundation.org/elf/elf.pdf
+            kind: primary
+          - title: pwn.college — Program Security
+            url: https://pwn.college/program-security/
+            kind: practice
+      - slug: 02-types
+        title: Types and formatted I/O
+        day: 2
+        minutes: 75
+        type: build
+        objective: Predict every `sizeof` and format specifier on your own machine.
+        build: >
+          Build a `sizeof` table for every scalar type next to `INT_MAX`,
+          `LONG_MAX`, and a printf specifier table, then a `scanf` converter that
+          rejects bad input. Justify every row against the x86-64 ABI.
+        done_when:
+          - "the table matches what your compiler prints, with a reason on each row"
+          - "you can explain why `%d` on a `long` is undefined behaviour"
+          - "your converter rejects overflow instead of wrapping it"
+        sources:
+          - title: cppreference — C language and library reference
+            url: https://en.cppreference.com/w/c
+            kind: primary
+          - title: C17 final draft (N2310)
+            url: https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2310.pdf
+            kind: primary
+          - title: CS:APP Data Lab — bit representation
+            url: https://csapp.cs.cmu.edu/3e/datalab.pdf
+            kind: practice
+      - slug: 03-control-flow
+        title: Control flow and functions
+        day: 3
+        minutes: 75
+        type: build
+        objective: Write a state machine over stdin with explicit status codes.
+        build: >
+          Build an RPN calculator on stdin with `switch`, a fixed-size stack, and
+          an integer status for every failure. Add a swap that fails by value and
+          one that works through a pointer, side by side.
+        done_when:
+          - "`3 4 + 2 *` prints 14"
+          - "division by zero exits non-zero with a message, not a signal"
+          - "you can explain the by-value swap from its output, not from memory"
+        sources:
+          - title: Beej's Guide to C — statements and functions
+            url: https://beej.us/guide/bgc/
+            kind: primary
+          - title: Modern C (Gustedt)
+            url: https://gustedt.gitlabpages.inria.fr/modern-c/
+            kind: primary
+          - title: pwn.college — Program Security
+            url: https://pwn.college/program-security/
+            kind: practice
+      - slug: 04-arrays-strings
+        title: Arrays and strings
+        day: 4
+        minutes: 90
+        type: build
+        objective: Reimplement `wc` and find the point where a string stops being safe.
+        build: >
+          Write a `wc` clone that counts lines, words, and chars in one pass, plus
+          a CSV splitter that indexes in place without copying. Keep a
+          deliberately unsafe `strcpy` version in the file for day 16.
+        done_when:
+          - "output matches `wc` on a 10,000-line file"
+          - "a 300-character line does not overflow your buffer"
+          - "the unsafe version is labelled, still compiles, and you can say what would break it"
+        sources:
+          - title: SEI CERT C Coding Standard — strings
+            url: https://wiki.sei.cmu.edu/confluence/display/c/SEI+CERT+C+Coding+Standard
+            kind: primary
+          - title: Beej's Guide to C — arrays and strings
+            url: https://beej.us/guide/bgc/
+            kind: primary
+          - title: pwn.college — Program Security
+            url: https://pwn.college/program-security/
+            kind: practice
+      - slug: 05-pointers
+        title: Pointers
+        day: 5
+        minutes: 75
+        type: build
+        objective: Use pointers for output parameters without guessing at the syntax.
+        build: >
+          Write `void minmax(const int *a, size_t n, int *lo, int *hi)` and a main
+          that prints `&x`, `p`, `*p`, and `sizeof`. Dereference `NULL` once on
+          purpose, then compare `const int *` against `int *const`.
+        done_when:
+          - "you predicted the program's output before running it"
+          - "the `NULL` dereference produces a segfault you can explain"
+          - "you can say why out-parameters exist instead of returning a struct"
+        sources:
+          - title: Beej's Guide to C — pointers
+            url: https://beej.us/guide/bgc/
+            kind: primary
+          - title: C FAQ — pointers and arrays
+            url: https://c-faq.com/
+            kind: primary
+          - title: pwn.college — Program Security
+            url: https://pwn.college/program-security/
+            kind: practice
+  - slug: week-2
+    title: Memory you control
+    subtitle: never fear a segfault again
+    outcome: Allocate, grow, and free your own memory with sanitizers reporting clean.
+    sessions:
+      - slug: 06-pointer-arithmetic
+        title: Pointer arithmetic
+        day: 6
+        minutes: 75
+        type: build
+        objective: Write the `mem` family and match libc byte for byte.
+        build: >
+          Implement `my_strlen`, `my_memcpy`, and `my_memset`, then walk a 2D
+          matrix by row and by column while printing pointer differences. Fuzz
+          all three against libc on random buffers.
+        done_when:
+          - "all three are byte-identical to libc across 1,000 random buffers"
+          - "you can explain why `sizeof(a)` is 8 inside a function"
+          - "the column walk visits every element exactly once"
+        sources:
+          - title: Modern C — pointers and arrays
+            url: https://gustedt.gitlabpages.inria.fr/modern-c/
+            kind: primary
+          - title: Beej's Guide to C — pointer arithmetic
+            url: https://beej.us/guide/bgc/
+            kind: primary
+          - title: pwn.college — Program Security
+            url: https://pwn.college/program-security/
+            kind: practice
+      - slug: 07-structs
+        title: Structs, unions, bitfields
+        day: 7
+        minutes: 75
+        type: build
+        objective: Lay out a packet header yourself and prove where each field lives.
+        build: >
+          Define a 20-byte fake packet header with bitfields, print `sizeof` and
+          every `offsetof`, and type-pun it into a `uint32_t` with `memcpy`.
+          Compare the layout you predicted against the one you got.
+        done_when:
+          - "predicted size and every offset match the compiler's"
+          - "you can explain why bitfield layout is not portable"
+          - "the `memcpy` type-pun passes under UBSan"
+        sources:
+          - title: cppreference — struct, union, bit-field
+            url: https://en.cppreference.com/w/c
+            kind: primary
+          - title: C17 final draft (N2310) — structure and union specifiers
+            url: https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2310.pdf
+            kind: primary
+          - title: CS:APP Bomb Lab
+            url: https://csapp.cs.cmu.edu/3e/bomblab.pdf
+            kind: practice
+      - slug: 08-malloc
+        title: malloc, free, realloc
+        day: 8
+        minutes: 90
+        type: build
+        objective: Grow a dynamic array to a million elements without leaking or corrupting the heap.
+        build: >
+          Write `vec_int` with capacity doubling to 1e6, then a second program
+          that leaks, double-frees, and reads after free on demand. Run both
+          under `-fsanitize=address` until the vector is clean and each bug
+          reports itself.
+        done_when:
+          - "the vector pushes 1,000,000 ints and ASan/UBSan report nothing"
+          - "leak, double free, and use-after-free each produce a distinct report naming a line"
+          - "every `realloc` lands in a temporary before it is assigned back"
+        sources:
+          - title: CS:APP Malloc Lab — implement an allocator
+            url: https://csapp.cs.cmu.edu/3e/malloclab.pdf
+            kind: practice
+          - title: Clang AddressSanitizer
+            url: https://clang.llvm.org/docs/AddressSanitizer.html
+            kind: primary
+          - title: Valgrind manual — Memcheck
+            url: https://valgrind.org/docs/manual/manual.html
+            kind: primary
+      - slug: 09-debugging
+        title: Debugging
+        day: 9
+        minutes: 75
+        type: build
+        objective: Find a heap corruption with a watchpoint before a sanitizer names it.
+        build: >
+          Take a program with a seeded off-by-one heap write and find it in gdb
+          with a watchpoint, `bt`, and `x`, then confirm with ASan and Valgrind.
+          Fix it and get all three tools silent.
+        done_when:
+          - "`bt`, `frame`, and `x` lead you to the exact line"
+          - "ASan and Valgrind agree with your diagnosis"
+          - "both are silent after the fix"
+        sources:
+          - title: GDB documentation
+            url: https://sourceware.org/gdb/current/onlinedocs/gdb/
+            kind: primary
+          - title: Valgrind manual — Memcheck
+            url: https://valgrind.org/docs/manual/manual.html
+            kind: primary
+          - title: CS:APP Bomb Lab
+            url: https://csapp.cs.cmu.edu/3e/bomblab.pdf
+            kind: practice
+      - slug: 10-file-io
+        title: File I/O and syscalls
+        day: 10
+        minutes: 90
+        type: build
+        objective: Copy a file with raw syscalls and account for every one of them.
+        build: >
+          Write `mycp` with `open`, `read`, `write`, and `close`, a 4096-byte
+          buffer, and correct handling of `EINTR` and short reads. Add an `fopen`
+          twin, compare both under `strace -c`, then extend with `stat` and `lseek`.
+        done_when:
+          - "`cmp` reports the binary copy identical"
+          - "`strace -c` shows only the syscalls you expected, at the counts you expected"
+          - "you can explain where stdio's buffering shows up in the trace"
+        sources:
+          - title: Linux man-pages — `open(2)`, `read(2)`, `write(2)`
+            url: https://man7.org/linux/man-pages/
+            kind: primary
+          - title: SEI CERT C — input/output rules
+            url: https://wiki.sei.cmu.edu/confluence/display/c/SEI+CERT+C+Coding+Standard
+            kind: primary
+          - title: OverTheWire — Bandit
+            url: https://overthewire.org/wargames/
+            kind: practice
+  - slug: week-3
+    title: Processes, signals, interfaces
+    subtitle: syscalls, not vibes
+    outcome: Start processes, catch signals, and serve a socket using only syscalls.
+    sessions:
+      - slug: 11-fork-exec
+        title: fork, exec, wait
+        day: 11
+        minutes: 90
+        type: build
+        objective: Build a shell loop that never leaks a zombie.
+        build: >
+          Write `msh`: read a line, fork, `execvp`, wait, and print
+          `WEXITSTATUS`, with `cd` as a builtin. Then spawn 100 children in a
+          loop and inspect the process table for defunct entries.
+        done_when:
+          - "a child exiting 3 reports 3 in the parent"
+          - "`/bin/ls -l` runs through your shell"
+          - "`ps` shows no defunct processes after the loop"
+        sources:
+          - title: Beej's Guide to Unix IPC — fork, exec, wait
+            url: https://beej.us/guide/bgipc/
+            kind: primary
+          - title: wait(2) — Linux man-pages
+            url: https://man7.org/linux/man-pages/man2/wait.2.html
+            kind: primary
+          - title: xv6 — a real kernel you can read
+            url: https://pdos.csail.mit.edu/6.828/2020/xv6/book-riscv-rev1.pdf
+            kind: primary
+      - slug: 12-signals
+        title: Signals
+        day: 12
+        minutes: 90
+        type: build
+        objective: Make a timeout that escalates from polite to fatal without leaking children.
+        build: >
+          Write a `timeout` clone: fork, `alarm`, a `volatile sig_atomic_t`
+          flag, then escalate TERM to KILL. Add a SIGINT guard and a SIGCHLD
+          reaper, and prove the process table is clean afterwards.
+        done_when:
+          - "`timeout 2 sleep 10` exits promptly with the right status"
+          - "your handler touches only async-signal-safe functions"
+          - "no zombies survive the run"
+        sources:
+          - title: signal(7) — Linux man-pages
+            url: https://man7.org/linux/man-pages/man7/signal.7.html
+            kind: primary
+          - title: Beej's Guide to Unix IPC — signals
+            url: https://beej.us/guide/bgipc/
+            kind: primary
+          - title: xv6 — traps, interrupts, and system calls
+            url: https://pdos.csail.mit.edu/6.828/2020/xv6/book-riscv-rev1.pdf
+            kind: primary
+      - slug: 13-libraries-make
+        title: Static and shared libraries, Make
+        day: 13
+        minutes: 75
+        type: build
+        objective: Ship one source as both a static and a shared library, reproducibly.
+        build: >
+          Build `libstrutil.a` and `libstrutil.so` from the same source and link
+          two executables against them. Write a Makefile with pattern rules,
+          header dependencies, and a working `clean` target.
+        done_when:
+          - "`ldd` shows one binary linked dynamically and the other not"
+          - "touching one `.c` rebuilds exactly one object file"
+          - "`nm -D` lists your exported symbols and nothing internal"
+        sources:
+          - title: GNU Make manual
+            url: https://www.gnu.org/software/make/manual/make.html
+            kind: primary
+          - title: How to write shared libraries (Drepper)
+            url: https://www.akkadia.org/drepper/dsohowto.pdf
+            kind: primary
+          - title: ELF specification
+            url: https://refspecs.linuxfoundation.org/elf/elf.pdf
+            kind: primary
+      - slug: 14-sockets
+        title: Sockets
+        day: 14
+        minutes: 90
+        type: build
+        objective: Write a server that survives a client dying mid-sentence.
+        build: >
+          Write an echo server on `127.0.0.1:9000` and a client, with
+          `SO_REUSEADDR` and loops around partial reads and writes. Kill a client
+          halfway through a message and keep the server serving.
+        done_when:
+          - "`nc` round-trips a line through the server"
+          - "a client killed mid-message does not take the server down"
+          - "you can explain why TCP hands you no message boundaries"
+        sources:
+          - title: Beej's Guide to Network Programming — sockets
+            url: https://beej.us/guide/bgnet/html/
+            kind: primary
+          - title: Linux man-pages — `socket(2)`, `accept(2)`, `recv(2)`
+            url: https://man7.org/linux/man-pages/
+            kind: primary
+          - title: pwn.college — Program Security
+            url: https://pwn.college/program-security/
+            kind: practice
+      - slug: 15-endianness
+        title: Endianness and serialization
+        day: 15
+        minutes: 75
+        type: build
+        objective: Serialize a record so another language can read it without guessing.
+        build: >
+          Pack a record made of a `uint32_t`, a `uint16_t`, and an 8-byte name in
+          network byte order with `htonl` and `htons`, then verify it with `xxd`.
+          Decode the same file from Python's `struct`.
+        done_when:
+          - "Python reads every field back with the right value"
+          - "the big-endian fields are visible where you expect them in `xxd`"
+          - "you can say what breaks on a little-endian peer if you skip the conversions"
+        sources:
+          - title: Beej's Guide to Network Programming — byte order
+            url: https://beej.us/guide/bgnet/html/
+            kind: primary
+          - title: cppreference — byte order and integer types
+            url: https://en.cppreference.com/w/c
+            kind: primary
+          - title: pwn.college — Program Security
+            url: https://pwn.college/program-security/
+            kind: practice
+  - slug: week-4
+    title: Adversarial C and embedded userspace
+    subtitle: think like both sides
+    outcome: Explain an exploit you ran in a VM, then run C on aarch64 and a fake device tree.
+    sessions:
+      - slug: 16-buffer-overflows
+        title: Buffer overflows
+        day: 16
+        minutes: 90
+        type: build
+        objective: Take control of a return address, then lose it again to a canary.
+        build: >
+          Overflow `char buf[32]` in a `-no-pie -fno-stack-protector` build,
+          compute the saved-RIP offset from the frame layout, and redirect into
+          an unused `win()`. Then rebuild with `-fstack-protector-strong`,
+          explain the abort, and keep the whole thing inside a VM or disposable
+          container.
+        done_when:
+          - "`win()` runs from your overflow"
+          - "your offset is justified from the disassembly, not guessed"
+          - "the hardened build aborts and you can name the value that stopped it"
+          - "the whole session ran in a VM or disposable container"
+        sources:
+          - title: pwn.college — Program Security
+            url: https://pwn.college/program-security/
+            kind: practice
+          - title: Nightmare — binary exploitation, structured
+            url: https://guyinatuxedo.github.io/
+            kind: primary
+          - title: exploit.education — deliberately vulnerable VMs
+            url: https://exploit.education/
+            kind: practice
+      - slug: 17-format-strings
+        title: Format strings and integer bugs
+        day: 17
+        minutes: 90
+        type: build
+        objective: Turn a stray printf into a read primitive and a write primitive.
+        build: >
+          Pass attacker-controlled text to `printf(buf)` to leak the stack with
+          `%p` and `%s`, then write a global with `%n`. Then break a length check
+          with signed wrap and a `size_t` underflow, fix both with `strtoul`, and
+          run it all in a VM or disposable container.
+        done_when:
+          - "you leaked an address you can also find in gdb"
+          - "you changed a global's value through `%n`"
+          - "you can explain why `len - 1 < 0` is false for an unsigned `len`"
+          - "the whole session ran in a VM or disposable container"
+        sources:
+          - title: pwn.college — Program Security
+            url: https://pwn.college/program-security/
+            kind: practice
+          - title: SEI CERT C — formatted output rules
+            url: https://wiki.sei.cmu.edu/confluence/display/c/SEI+CERT+C+Coding+Standard
+            kind: primary
+          - title: Nightmare — format strings
+            url: https://guyinatuxedo.github.io/
+            kind: primary
+      - slug: 18-mitigations
+        title: Mitigations
+        day: 18
+        minutes: 75
+        type: review
+        objective: Audit a binary's defences with a tool you wrote yourself.
+        build: >
+          Write a `checksec`-style auditor from `readelf -lW`, `readelf -d`, and
+          `nm`, then run it on three system binaries and on your own PIE, canary,
+          and full-RELRO build. Compare each verdict against `setarch -R`
+          behaviour.
+        done_when:
+          - "the table is correct for all four binaries"
+          - "for each mitigation you can state what it stops and what defeats it"
+          - "your hardened build shows all four protections enabled"
+        sources:
+          - title: ELF specification
+            url: https://refspecs.linuxfoundation.org/elf/elf.pdf
+            kind: primary
+          - title: how2heap — current glibc heap techniques
+            url: https://github.com/shellphish/how2heap
+            kind: primary
+          - title: ROP Emporium
+            url: https://ropemporium.com/
+            kind: practice
+      - slug: 19-cross-compile
+        title: Cross-compiling for ARM
+        day: 19
+        minutes: 90
+        type: build
+        objective: Run your own C on an architecture your machine does not have.
+        build: >
+          Cross-build `mycp` and `vec_int` for aarch64 with a Bootlin or distro
+          toolchain and run them under `qemu-aarch64 -L`. Compare `readelf -h`
+          output and the AAPCS argument registers against the SysV ones.
+        done_when:
+          - "`file` reports aarch64 and both binaries run under qemu"
+          - "you can name two ABI differences that changed how you read the disassembly"
+          - "the same source still builds and passes on x86-64"
+        sources:
+          - title: AAPCS — ARM procedure call standard
+            url: https://github.com/ARM-software/abi-aa/blob/main/aapcs32/aapcs32.rst
+            kind: primary
+          - title: Bootlin toolchains
+            url: https://toolchains.bootlin.com/
+            kind: primary
+          - title: Bootlin embedded Linux training materials
+            url: https://bootlin.com/docs/
+            kind: practice
+      - slug: 20-embedded-userspace
+        title: Embedded Linux userspace
+        day: 20
+        minutes: 90
+        type: ship
+        objective: Drive a device through the kernel's userspace contract.
+        build: >
+          Write `gpioctl` that exports a GPIO line, sets direction, and writes
+          and reads value through the documented sysfs sequence, against real
+          hardware or a fake tree bind-mounted under `unshare -r -m`. Then write
+          a BusyBox-style `init` that runs it as PID 1.
+        done_when:
+          - "the value file toggles using the documented order of writes"
+          - "your `init` runs as PID 1 and starts the tool"
+          - "you can say which parts Buildroot or Yocto would automate for you"
+        sources:
+          - title: Kernel documentation — GPIO sysfs interface
+            url: https://www.kernel.org/doc/Documentation/gpio/sysfs.txt
+            kind: primary
+          - title: Bootlin embedded Linux slides
+            url: https://bootlin.com/doc/training/embedded-linux/embedded-linux-slides.pdf
+            kind: primary
+          - title: Buildroot manual
+            url: https://buildroot.org/downloads/manual/manual.html
+            kind: practice
+          - title: Kernel documentation — procfs
+            url: https://docs.kernel.org/filesystems/proc.html
+            kind: primary

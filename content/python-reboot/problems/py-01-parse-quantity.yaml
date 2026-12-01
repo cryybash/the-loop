@@ -1,0 +1,44 @@
+id: py-01-parse-quantity
+course: python-reboot
+session: 01-core-data-model
+title: Parse a quantity
+difficulty: easy
+tags: [strings, validation]
+mode: function
+function: parse_quantity
+prompt: |
+  Parse a number and a unit from text such as `"3.5kg"` or `"3.5 kg"`.
+  Return a tuple `(value, unit)` with the value as a float and the unit
+  stripped of surrounding whitespace.
+
+  Reject a bare number, a bare unit, and empty text with `ValueError`.
+starter: |
+  def parse_quantity(text: str) -> tuple[float, str]:
+      ...
+cases:
+  - {name: joined, args: ["3.5kg"], expected: [3.5, "kg"], hidden: false}
+  - {name: spaced, args: ["3.5 kg"], expected: [3.5, "kg"], hidden: false}
+  - {name: whole, args: ["12V"], expected: [12.0, "V"], hidden: false}
+  - {name: megabytes, args: ["1.5MB"], expected: [1.5, "MB"], hidden: true}
+  - {name: zero, args: ["0kg"], expected: [0.0, "kg"], hidden: true}
+  - {name: padded-unit, args: ["7 ms"], expected: [7.0, "ms"], hidden: true}
+limits: {seconds: 2, memory_mb: 128}
+hints:
+  - "Walk the leading characters that can belong to a number."
+  - "If either half is empty, raise ValueError."
+solution: |
+  def parse_quantity(text: str) -> tuple[float, str]:
+      text = (text or "").strip()
+      if not text:
+          raise ValueError("empty quantity")
+      i = 0
+      while i < len(text) and (text[i].isdigit() or text[i] in ".+-"):
+          i += 1
+      number, unit = text[:i], text[i:].strip()
+      if not number or not unit:
+          raise ValueError(f"not a quantity: {text!r}")
+      try:
+          value = float(number)
+      except ValueError as exc:
+          raise ValueError(f"not a quantity: {text!r}") from exc
+      return value, unit

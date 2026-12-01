@@ -1,0 +1,218 @@
+slug: cyber-embedded
+title: Embedded / IoT Security
+tagline: Get a shell, get the firmware, get the story
+description: >
+  Eight sessions on hardware you own or a lab image provided with the course.
+  You find the debug header, pull the root filesystem, run the firmware under
+  emulation, and find the auth check in a stripped binary. Nothing here touches
+  a device that is not yours and not powered down before you open it.
+accent: "#7ee787"
+language: c
+status: later
+group: Security
+order: 9
+focus: [firmware, hardware, iot]
+weeks:
+  - slug: week-1
+    title: Get a shell, get the firmware
+    subtitle: pins, pads, and a root filesystem
+    outcome: Get a serial console and a mounted root filesystem from a device you own.
+    sessions:
+      - slug: 01-hardware-recon
+        title: Hardware recon
+        day: 1
+        minutes: 90
+        type: build
+        objective: Identify the debug header on a board you own and get an interactive console.
+        build: >-
+          A recon sheet with a measured pinout, the working baud rate, and a
+          captured boot log. It ends with either a console prompt or a documented
+          reason the board does not expose one.
+        done_when:
+          - The pinout is verified with continuity and a multimeter, not guessed
+          - The boot log is saved and readable
+          - You can name the SoC family and bootloader from the log
+        sources:
+          - title: Bootlin — free embedded Linux training
+            url: https://bootlin.com/docs/
+            kind: primary
+          - title: Bootlin embedded Linux slides — boot and console
+            url: https://bootlin.com/doc/training/embedded-linux/embedded-linux-slides.pdf
+            kind: primary
+          - title: DVRF — a router firmware target for later sessions
+            url: https://github.com/praetorian-inc/DVRF
+            kind: practice
+      - slug: 02-firmware-extraction
+        title: Firmware extraction
+        day: 2
+        minutes: 90
+        type: build
+        objective: Extract a firmware image and get its root filesystem mounted read-only.
+        build: >-
+          A firmware blob, its entropy map, the extracted squashfs or jffs2
+          rootfs, and a mount command that works. Hashes of the original image and
+          the extracted tree go in the notes.
+        done_when:
+          - binwalk or unblob identifies at least one filesystem signature
+          - The rootfs mounts read-only
+          - The passwd file and an init script are readable
+        sources:
+          - title: Buildroot manual — how embedded rootfs images are built
+            url: https://buildroot.org/downloads/manual/manual.html
+            kind: primary
+          - title: DVRF — firmware image to practise on
+            url: https://github.com/praetorian-inc/DVRF
+            kind: practice
+          - title: OWASP IoTGoat — vulnerable firmware project
+            url: https://github.com/OWASP/IoTGoat
+            kind: practice
+      - slug: 03-filesystem
+        title: Filesystem analysis
+        day: 3
+        minutes: 75
+        type: build
+        objective: Find the secrets and init logic in a firmware filesystem without reading every file.
+        build: >-
+          A findings list of hardcoded credentials, keys, API tokens, and startup
+          services, each with its path and how it is used. The boot sequence is
+          drawn as a chain from init to the network-facing service.
+        done_when:
+          - At least three credential-shaped findings are recorded with paths
+          - One service is traced from init script to listening port
+          - Private keys and password hashes are distinguished, not lumped together
+        sources:
+          - title: Bootlin embedded Linux slides — init and userspace
+            url: https://bootlin.com/doc/training/embedded-linux/embedded-linux-slides.pdf
+            kind: primary
+          - title: OWASP IoTGoat — realistic rootfs
+            url: https://github.com/OWASP/IoTGoat
+            kind: practice
+          - title: Linux kernel docs — proc filesystem
+            url: https://docs.kernel.org/filesystems/proc.html
+            kind: primary
+      - slug: 04-emulation
+        title: Emulation
+        day: 4
+        minutes: 90
+        type: build
+        objective: Run the extracted firmware under emulation and reach its web interface.
+        build: >-
+          A QEMU or FirmAE instance of the device with the web UI answering on
+          localhost, plus a note of what had to be stubbed. The exact launch
+          command is recorded.
+        done_when:
+          - The service responds on a local port
+          - The launch command is in the notes and reruns cleanly
+          - You can name one emulation gap that could hide a bug
+        sources:
+          - title: Bootlin toolchains — cross compilers and QEMU sysroots
+            url: https://toolchains.bootlin.com/
+            kind: primary
+          - title: Buildroot manual — emulation targets
+            url: https://buildroot.org/downloads/manual/manual.html
+            kind: primary
+          - title: OWASP IoTGoat — emulation exercises
+            url: https://github.com/OWASP/IoTGoat
+            kind: practice
+  - slug: week-2
+    title: Analyse, exploit, report
+    subtitle: from pseudocode to a signed report
+    outcome: Find the auth check in a stripped binary, prove the bug, and write the assessment.
+    sessions:
+      - slug: 05-binary-analysis
+        title: Binary analysis
+        day: 5
+        minutes: 90
+        type: build
+        objective: Find the authentication check in a stripped service binary and state the bug it contains.
+        build: >-
+          A Ghidra analysis note with architecture, endianness, the login
+          handler's address, decompiled pseudocode of the check, and a testable
+          hypothesis. It ends with the exact request that should bypass or break
+          it.
+        done_when:
+          - Architecture and endianness are confirmed from the ELF header
+          - The auth function is identified through string cross-references
+          - The hypothesis is a concrete HTTP request, not a hunch
+        sources:
+          - title: ELF specification — headers, sections, symbols
+            url: https://refspecs.linuxfoundation.org/elf/elf.pdf
+            kind: primary
+          - title: GDB documentation — confirm the check at runtime
+            url: https://sourceware.org/gdb/current/onlinedocs/gdb/
+            kind: primary
+          - title: OWASP IoTGoat — service binaries to analyse
+            url: https://github.com/OWASP/IoTGoat
+            kind: practice
+      - slug: 06-device-api
+        title: Device web/API attacks
+        day: 6
+        minutes: 90
+        type: build
+        objective: Attack the device's own API in the lab and prove one command injection or auth bypass.
+        build: >-
+          A working request against the emulated or owned device, the vulnerable
+          handler it reaches, and the patched version of that handler. It is the
+          minimal proof, not an exploit framework.
+        done_when:
+          - The proof runs against the lab instance only
+          - The handler is named in the binary or source
+          - The fix is shown as code and re-tested
+        sources:
+          - title: OWASP WSTG — test the surface systematically
+            url: https://owasp.org/www-project-web-security-testing-guide/
+            kind: primary
+          - title: OWASP cheat sheets — the fix for each bug class
+            url: https://cheatsheetseries.owasp.org/
+            kind: primary
+          - title: OWASP IoTGoat — vulnerable web service
+            url: https://github.com/OWASP/IoTGoat
+            kind: practice
+      - slug: 07-boot-trust
+        title: Boot and trust
+        day: 7
+        minutes: 60
+        type: read
+        objective: Explain what secure boot and signed firmware protect, and where the chain breaks.
+        build: >-
+          A trust-chain diagram for one real device family and a table of what
+          each stage verifies and what it does not. It ends with the two cheapest
+          attacks on the chain and their prerequisites.
+        done_when:
+          - The diagram covers ROM, bootloader, kernel, and rootfs
+          - Each stage records what verifies it and where the key lives
+          - You can explain why an encrypted rootfs changes the assessment
+        sources:
+          - title: Yocto overview — signed images and secure boot concepts
+            url: https://docs.yoctoproject.org/overview-manual/index.html
+            kind: primary
+          - title: Buildroot manual — image signing and integrity
+            url: https://buildroot.org/downloads/manual/manual.html
+            kind: primary
+          - title: DVRF — compare a real vendor boot chain
+            url: https://github.com/praetorian-inc/DVRF
+            kind: practice
+      - slug: 08-report
+        title: Report
+        day: 8
+        minutes: 75
+        type: ship
+        objective: Write a device assessment a manufacturer could act on.
+        build: >-
+          A report with scope, methodology, CVSS-ranked findings, evidence for
+          each, and a remediation per finding. The firmware hash and lab setup
+          are included so the work is reproducible.
+        done_when:
+          - Every finding has evidence and a CVSS vector
+          - Remediation is specific to the code or configuration
+          - An engineer who was not present can reproduce the top finding
+        sources:
+          - title: OWASP ASVS — the verification vocabulary
+            url: https://owasp.org/www-project-application-security-verification-standard/
+            kind: primary
+          - title: FIRST CVSS — score consistently
+            url: https://www.first.org/cvss/
+            kind: primary
+          - title: DVRF — a target to assess end to end
+            url: https://github.com/praetorian-inc/DVRF
+            kind: practice

@@ -1,0 +1,271 @@
+slug: cyber-appsec
+title: AppSec / Web
+tagline: Map it, break it, then write the fix
+description: >
+  Ten sessions on the surface, the bugs, and the patch. You map an application
+  before you attack it, exploit one bug from each family on PortSwigger labs,
+  and finish every finding with the server-side fix. Practice is confined to
+  labs and apps you are authorised to test.
+accent: "#d2a8ff"
+language: security
+status: later
+group: Security
+order: 10
+focus: [web, api, code-review]
+weeks:
+  - slug: week-1
+    title: Map and break the surface
+    subtitle: coverage before cleverness
+    outcome: Map an application's surface and pick the three entry points most likely to break.
+    sessions:
+      - slug: 01-attack-surface
+        title: The web attack surface
+        day: 1
+        minutes: 75
+        type: build
+        objective: Map a lab application's entry points and rank the three most likely to break.
+        build: >-
+          An inventory of at least ten entry points with method, parameters, auth
+          requirement, and data touched, plus a one-paragraph threat model. It
+          ends with three ranked hypotheses and the test each one needs.
+        done_when:
+          - Ten entry points are recorded from proxied traffic, not from memory
+          - Each entry has an auth requirement and a state-changing flag
+          - Three candidates have a hypothesis and a concrete next request
+        sources:
+          - title: OWASP WSTG — how to map an application
+            url: https://owasp.org/www-project-web-security-testing-guide/
+            kind: primary
+          - title: OWASP ASVS — what the app is supposed to guarantee
+            url: https://owasp.org/www-project-application-security-verification-standard/
+            kind: primary
+          - title: PortSwigger Web Security Academy — labs to map against
+            url: https://portswigger.net/web-security
+            kind: practice
+      - slug: 02-burp
+        title: Burp Suite workflow
+        day: 2
+        minutes: 75
+        type: build
+        objective: Drive Burp Suite through intercept, repeater, and intruder without losing the request that mattered.
+        build: >-
+          A saved Burp project with a scoped target, five labelled Repeater tabs,
+          and one Intruder run whose results are exported. It ends with a short
+          note on which tab proved what.
+        done_when:
+          - Scope is limited to the lab host
+          - Every Repeater label names the hypothesis it tests
+          - The project reloads with scope, tabs, and results intact
+        sources:
+          - title: OWASP WSTG — request manipulation technique
+            url: https://owasp.org/www-project-web-security-testing-guide/
+            kind: primary
+          - title: PortSwigger Web Security Academy — Burp labs
+            url: https://portswigger.net/web-security
+            kind: practice
+          - title: OWASP Juice Shop — a local target that never runs out of routes
+            url: https://owasp.org/www-project-juice-shop/
+            kind: practice
+      - slug: 03-auth-session
+        title: Authentication and session bugs
+        day: 3
+        minutes: 90
+        type: build
+        objective: Break and then fix one authentication or session flaw in a lab app.
+        build: >-
+          A worked lab with the request pair that proves the flaw — weak reset
+          token, username enumeration, or a session that survives logout — and the
+          server-side fix. It explains why the client-side control was irrelevant.
+        done_when:
+          - Proof is a request and response pair, not a dashboard screenshot
+          - The flaw class is named with a CWE identifier
+          - The fix is server-side and testable
+        sources:
+          - title: OWASP cheat sheets — session and authentication fixes
+            url: https://cheatsheetseries.owasp.org/
+            kind: primary
+          - title: PortSwigger Web Security Academy — authentication labs
+            url: https://portswigger.net/web-security
+            kind: practice
+          - title: OWASP WSTG — authentication testing
+            url: https://owasp.org/www-project-web-security-testing-guide/
+            kind: primary
+      - slug: 04-access-control
+        title: Access control (IDOR/BOLA)
+        day: 4
+        minutes: 90
+        type: build
+        objective: Break object-level authorization on an API and show the missing check.
+        build: >-
+          A two-account test that reads or writes another user's object, plus the
+          exact authorization check the handler is missing. It ends with the fix
+          as a code snippet in the app's framework.
+        done_when:
+          - Two accounts and one request that crosses the boundary
+          - The vulnerable identifier is named
+          - The fix checks ownership server-side on every verb
+        sources:
+          - title: OWASP API Security Top 10 — broken object level authorization
+            url: https://owasp.org/API-Security/
+            kind: primary
+          - title: PortSwigger Web Security Academy — access control labs
+            url: https://portswigger.net/web-security
+            kind: practice
+          - title: CWE — missing authorization
+            url: https://cwe.mitre.org/
+            kind: primary
+  - slug: week-2
+    title: Injection and server-side bugs
+    subtitle: data escaping into the interpreter
+    outcome: Exploit one bug from each injection family and write the fix at the right layer.
+    sessions:
+      - slug: 05-injection
+        title: Injection
+        day: 5
+        minutes: 90
+        type: build
+        objective: Exploit SQL injection, command injection, and template injection, then fix each at the right layer.
+        build: >-
+          Three solved PortSwigger labs with the request that proved each one,
+          and three fixes written as a parameterised query, an argument vector,
+          and a sandboxed template. Each bug gets one sentence on why escaping
+          alone fails.
+        done_when:
+          - One lab per injection class is solved in the lab account
+          - Each fix is in code, not a WAF rule
+          - You can explain validation versus parameterisation without notes
+        sources:
+          - title: OWASP cheat sheets — injection prevention
+            url: https://cheatsheetseries.owasp.org/
+            kind: primary
+          - title: PortSwigger Web Security Academy — SQLi, OS command, SSTI labs
+            url: https://portswigger.net/web-security
+            kind: practice
+          - title: CWE — injection weakness family
+            url: https://cwe.mitre.org/
+            kind: primary
+      - slug: 06-ssrf-xxe
+        title: SSRF and XXE
+        day: 6
+        minutes: 90
+        type: build
+        objective: Use SSRF and XXE to reach something the app did not intend, then close the door.
+        build: >-
+          Two lab exploits — a server-side request to an internal-only endpoint
+          and an XML external entity that reads a local file. Each is paired with
+          the allowlist or parser configuration that stops it.
+        done_when:
+          - Both proofs show the response from the internal resource
+          - The fix disables external entities and restricts egress
+          - You can name what a blind SSRF needs to be confirmed
+        sources:
+          - title: OWASP cheat sheets — SSRF and XXE prevention
+            url: https://cheatsheetseries.owasp.org/
+            kind: primary
+          - title: PortSwigger Web Security Academy — SSRF and XXE labs
+            url: https://portswigger.net/web-security
+            kind: practice
+          - title: OWASP Juice Shop — local SSRF practice
+            url: https://owasp.org/www-project-juice-shop/
+            kind: practice
+      - slug: 07-deserialization-upload
+        title: Deserialization and file upload
+        day: 7
+        minutes: 90
+        type: build
+        objective: Exploit an insecure deserialization or upload path, then implement the safe pattern.
+        build: >-
+          One lab exploitation with a minimal payload and one hardened
+          implementation — signed and allowlisted deserialization, or an upload
+          path that validates content and serves it inert. It includes the
+          detection signal each attack leaves.
+        done_when:
+          - The payload runs only in the lab
+          - The fix removes the dangerous primitive instead of filtering around it
+          - The log line that would catch the attempt is quoted
+        sources:
+          - title: OWASP cheat sheets — deserialization and file upload
+            url: https://cheatsheetseries.owasp.org/
+            kind: primary
+          - title: PortSwigger Web Security Academy — deserialization and upload labs
+            url: https://portswigger.net/web-security
+            kind: practice
+          - title: OWASP WSTG — upload and serialization tests
+            url: https://owasp.org/www-project-web-security-testing-guide/
+            kind: primary
+  - slug: week-3
+    title: APIs, review, reporting
+    subtitle: the finding is not the deliverable, the fix is
+    outcome: Review code and ship a report that separates real findings from tool noise.
+    sessions:
+      - slug: 08-api-security
+        title: API security
+        day: 8
+        minutes: 90
+        type: build
+        objective: Test a lab API against the OWASP API Top 10 and report what actually breaks.
+        build: >-
+          A coverage table of the API Top 10 with a test and result per item, two
+          confirmed findings, and the authorization or rate-limit fix for each.
+          It includes the token and object model you mapped first.
+        done_when:
+          - Every Top 10 item has a test or a documented reason it does not apply
+          - Two findings carry request and response proof
+          - Fixes live at the API layer, not only at the gateway
+        sources:
+          - title: OWASP API Security Top 10
+            url: https://owasp.org/API-Security/
+            kind: primary
+          - title: PortSwigger Web Security Academy — API testing labs
+            url: https://portswigger.net/web-security
+            kind: practice
+          - title: HTB Academy — API and web paths
+            url: https://academy.hackthebox.com/
+            kind: practice
+      - slug: 09-code-review
+        title: Secure code review
+        day: 9
+        minutes: 90
+        type: review
+        objective: Review a pull request for security defects and write findings a developer will accept.
+        build: >-
+          A review of one real pull request with findings as file, line, risk, and
+          patch. It ends with a summary that separates must-fix from nice-to-have.
+        done_when:
+          - Every finding cites a line and a concrete failure scenario
+          - At least one finding comes from a dependency or config, not just the diff
+          - Every patch compiles or applies cleanly
+        sources:
+          - title: OWASP ASVS — the checklist behind the review
+            url: https://owasp.org/www-project-application-security-verification-standard/
+            kind: primary
+          - title: Semgrep — run rules over the diff
+            url: https://semgrep.dev/
+            kind: practice
+          - title: CWE — name the weakness precisely
+            url: https://cwe.mitre.org/
+            kind: primary
+      - slug: 10-sast-dast-report
+        title: SAST/DAST and reporting
+        day: 10
+        minutes: 75
+        type: ship
+        objective: Run SAST and DAST on a lab target, triage the noise, and ship the report.
+        build: >-
+          A scan of Juice Shop or another lab app with Semgrep and a DAST pass,
+          triaged into real, duplicate, and false positive. The report ranks by
+          CVSS and includes reproduction steps for the top three.
+        done_when:
+          - Every reported finding is reproducible by hand
+          - False positives are documented with the reason they are false
+          - The report states coverage and what it did not test
+        sources:
+          - title: OWASP ASVS — coverage you can claim
+            url: https://owasp.org/www-project-application-security-verification-standard/
+            kind: primary
+          - title: Semgrep — SAST that you can tune
+            url: https://semgrep.dev/
+            kind: practice
+          - title: FIRST CVSS — rank the findings
+            url: https://www.first.org/cvss/
+            kind: primary

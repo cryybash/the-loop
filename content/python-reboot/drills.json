@@ -1,0 +1,268 @@
+{
+  "1": [
+    {
+      "id": "py1-01",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\nprint(0.1 + 0.2 == 0.3)\n```",
+      "a": "`False`. Binary floating point cannot represent 0.1 or 0.2 exactly, so the sum is a hair off. Use `math.isclose()` or `Decimal`."
+    },
+    {
+      "id": "py1-02",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\nprint(bool(\"0\"), bool(0), bool([]), bool([0]))\n```",
+      "a": "`True False False True`. Any non-empty string is truthy, including `\"0\"` and `\"False\"`. Empty containers are falsy; a list containing zero is not empty."
+    },
+    {
+      "id": "py1-03",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\nprint(1 == 1.0, 1 is 1.0)\n```",
+      "a": "`True False`. `==` compares values; `is` compares identity. An int and a float are different objects even when equal."
+    },
+    {
+      "id": "py1-04",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\ns = \"auth.log\"\nprint(s[::-1])\n```",
+      "a": "`gol.htua`. A negative step walks the sequence backwards; every part of the slice is optional."
+    },
+    {
+      "id": "py1-05",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\nprint(\"a,b,,c\".split(\",\"))\nprint(\"a,b,,c\".split())\n```",
+      "a": "`['a', 'b', '', 'c']` then `['a,b,,c']`. An explicit separator keeps empty fields; `split()` with no argument splits on runs of whitespace and drops empties."
+    },
+    {
+      "id": "py1-06",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\nd = {\"a\": 1}\nd.get(\"b\", []).append(2)\nprint(d)\n```",
+      "a": "`{'a': 1}`. The default list is created, appended to, and discarded because `get` does not insert. Use `setdefault` or a `defaultdict` when you want insertion."
+    },
+    {
+      "id": "py1-07",
+      "kind": "write",
+      "q": "Write one line that builds a `Counter` of words in `text`, lower-cased.",
+      "a": "```python\nfrom collections import Counter\ncounts = Counter(w.lower() for w in text.split())\n```\nA generator keeps it one pass and does not build an intermediate list."
+    },
+    {
+      "id": "py1-08",
+      "kind": "fix",
+      "q": "This crashes on the first new IP. Fix it without a `try`.\n\n```python\ncounts = {}\nfor ip in ips:\n    counts[ip] += 1\n```",
+      "a": "```python\ncounts[ip] = counts.get(ip, 0) + 1\n```\nOr use `collections.Counter` and write `counts[ip] += 1` on the Counter, which supplies the zero."
+    },
+    {
+      "id": "py1-09",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\nprint([x for x in [0, 1, 2, \"\", \"a\"] if x])\n```",
+      "a": "`[1, 2, 'a']`. The filter keeps truthy values, which silently drops `0` and `\"\"`. If zero is meaningful, filter explicitly."
+    },
+    {
+      "id": "py1-10",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\nx = [3, 1, 2]\ny = x.sort()\nprint(x, y)\n```",
+      "a": "`[1, 2, 3] None`. `list.sort()` mutates and returns `None`. Use `sorted(x)` when you want a new list."
+    },
+    {
+      "id": "py1-11",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\nprint(sorted({\"b\": 2, \"a\": 1}.items(), key=lambda kv: -kv[1]))\n```",
+      "a": "`[('b', 2), ('a', 1)]`. Sorting by the negated value gives descending count order."
+    }
+  ],
+  "2": [
+    {
+      "id": "py2-01",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\ntry:\n    1 / 0\nexcept Exception:\n    print(\"caught\")\nfinally:\n    print(\"done\")\n```",
+      "a": "`caught` then `done`. `finally` runs whether or not the exception was handled."
+    },
+    {
+      "id": "py2-02",
+      "kind": "fix",
+      "q": "Why is this handler a bug, and what should replace it?\n\n```python\ntry:\n    data = json.loads(text)\nexcept:\n    pass\n```",
+      "a": "A bare `except` catches `KeyboardInterrupt` and `SystemExit`, and `pass` hides corrupt input. Catch `json.JSONDecodeError` and report or re-raise with context."
+    },
+    {
+      "id": "py2-03",
+      "kind": "predict",
+      "q": "What does `json.dumps({\"a\": (1, 2)})` produce?",
+      "a": "`'{\"a\": [1, 2]}'`. JSON has no tuple type; tuples serialise as arrays and come back as lists."
+    },
+    {
+      "id": "py2-04",
+      "kind": "write",
+      "q": "Write the `pathlib` expression for a file named `report.csv` in the parent of the current file's directory.",
+      "a": "```python\nfrom pathlib import Path\npath = Path(__file__).resolve().parent.parent / \"report.csv\"\n```\nUse `/`, not string concatenation."
+    },
+    {
+      "id": "py2-05",
+      "kind": "predict",
+      "q": "What happens to the existing file when this runs?\n\n```python\nwith open(\"iocs.json\", \"w\") as fh:\n    json.dump(store, fh)\n```",
+      "a": "It is truncated to zero bytes immediately, before `json.dump` writes anything. If the process dies, the old data is gone. Write to a temp file and `os.replace`."
+    },
+    {
+      "id": "py2-06",
+      "kind": "write",
+      "q": "Write a pytest assertion that the message matches `unknown kind`.",
+      "a": "```python\nwith pytest.raises(ValueError, match=\"unknown kind\"):\n    Indicator(\"email\", \"a@b.c\")\n```\n`match` is a regex search; keep the message distinctive."
+    },
+    {
+      "id": "py2-07",
+      "kind": "predict",
+      "q": "What happens?\n\n```python\n@dataclass(frozen=True)\nclass P:\n    x: int\np = P(1)\np.x = 2\n```",
+      "a": "`FrozenInstanceError`. Frozen dataclasses block attribute assignment and raise `FrozenInstanceError` (a subclass of `AttributeError`)."
+    },
+    {
+      "id": "py2-08",
+      "kind": "fix",
+      "q": "Fix the shared-default bug.\n\n```python\ndef add(item, bucket=[]):\n    bucket.append(item)\n    return bucket\n```",
+      "a": "```python\ndef add(item, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(item)\n    return bucket\n```\nThe default is created once at definition time and shared by every call."
+    },
+    {
+      "id": "py2-09",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\nfrom dataclasses import dataclass\n@dataclass\nclass P:\n    x: int\n    y: int = 0\nprint(P(1) == P(1), P(1) is P(1))\n```",
+      "a": "`True False`. Dataclasses generate value-based `__eq__`; `is` still compares identity."
+    },
+    {
+      "id": "py2-10",
+      "kind": "write",
+      "q": "Write the pytest fixture that gives a test a temporary directory.",
+      "a": "```python\ndef test_save(tmp_path):\n    path = tmp_path / \"iocs.json\"\n```\n`tmp_path` is a built-in fixture: a fresh `Path` per test, cleaned up automatically."
+    },
+    {
+      "id": "py2-11",
+      "kind": "predict",
+      "q": "Is `0.1 + 0.2 == pytest.approx(0.3)` true?",
+      "a": "Yes. `pytest.approx` compares with a relative tolerance, which is the right way to assert on floats."
+    }
+  ],
+  "3": [
+    {
+      "id": "py3-01",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\ndef f():\n    yield 1\n    yield 2\ng = f()\nprint(list(g), list(g))\n```",
+      "a": "`[1, 2] []`. A generator is exhausted after one pass; the second `list()` sees nothing."
+    },
+    {
+      "id": "py3-02",
+      "kind": "predict",
+      "q": "What is `f.__name__` after this?\n\n```python\ndef deco(fn):\n    def wrapper(*a, **k):\n        return fn(*a, **k)\n    return wrapper\n\n@deco\ndef parse(x):\n    return x\n```",
+      "a": "`wrapper`. Without `functools.wraps(fn)`, the metadata is lost and every decorated function looks like `wrapper`."
+    },
+    {
+      "id": "py3-03",
+      "kind": "write",
+      "q": "Write a context manager that prints elapsed time, even when the body raises.",
+      "a": "```python\nimport time\nfrom contextlib import contextmanager\n\n@contextmanager\ndef timer():\n    start = time.perf_counter()\n    try:\n        yield\n    finally:\n        print(f\"{time.perf_counter() - start:.3f}s\")\n```\nThe `finally` is what guarantees the report on exception."
+    },
+    {
+      "id": "py3-04",
+      "kind": "predict",
+      "q": "What do these return?\n\n```python\nre.match(r\"\\d+\", \"123abc\")\nre.fullmatch(r\"\\d+\", \"123abc\")\n```",
+      "a": "A match for the first, `None` for the second. `match` anchors only at the start; `fullmatch` requires the entire string."
+    },
+    {
+      "id": "py3-05",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\nprint(isinstance(True, int), type(True) is int)\n```",
+      "a": "`True False`. `bool` is a subclass of `int`, so `isinstance(True, int)` is true, but the exact type is `bool`."
+    },
+    {
+      "id": "py3-06",
+      "kind": "write",
+      "q": "Write a minimal `Store` protocol with `load()` and `save(items)`.",
+      "a": "```python\nfrom typing import Protocol\n\nclass Store(Protocol):\n    def load(self) -> list: ...\n    def save(self, items: list) -> None: ...\n```\nProtocols are structural: any object with matching methods qualifies."
+    },
+    {
+      "id": "py3-07",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\nclass A:\n    tags = []\na, b = A(), A()\na.tags.append(\"x\")\nprint(b.tags)\n```",
+      "a": "`['x']`. The list is a class attribute shared by every instance. Mutable class attributes are the same bug as mutable defaults."
+    },
+    {
+      "id": "py3-08",
+      "kind": "fix",
+      "q": "Why does this fail?\n\n```python\nclass P:\n    def __init__(x):\n        x.value = 1\n```",
+      "a": "The first parameter is named `x`, not `self`. It works mechanically but breaks every convention and every reader. Rename it to `self`."
+    },
+    {
+      "id": "py3-09",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\nfrom itertools import islice\ng = (x for x in range(10))\nprint(list(islice(g, 3)), next(g))\n```",
+      "a": "`[0, 1, 2] 3`. `islice` consumes the first three values; the generator continues from 3."
+    },
+    {
+      "id": "py3-10",
+      "kind": "predict",
+      "q": "What does this print?\n\n```python\nfrom collections import Counter\nprint(Counter(\"abca\").most_common(1))\n```",
+      "a": "`[('a', 2)]`. `most_common(1)` returns a list of `(value, count)` tuples."
+    },
+    {
+      "id": "py3-11",
+      "kind": "write",
+      "q": "Write the `argparse` lines that add a `scan` subcommand taking a path.",
+      "a": "```python\nsub = parser.add_subparsers(dest=\"command\", required=True)\nscan = sub.add_parser(\"scan\", help=\"parse a log file\")\nscan.add_argument(\"path\")\nscan.set_defaults(func=cmd_scan)\n```"
+    }
+  ],
+  "4": [
+    {
+      "id": "py4-01",
+      "kind": "predict",
+      "q": "What exit code does `argparse` use for an unknown subcommand?",
+      "a": "`2`. Usage errors exit 2; expected runtime failures (missing file, bad data) should exit 1; success exits 0."
+    },
+    {
+      "id": "py4-02",
+      "kind": "predict",
+      "q": "What happens when `main()` returns 1 and `__main__` does `raise SystemExit(main())`?",
+      "a": "The process exits with status 1. Returning an int from `main()` is what makes the CLI testable without spawning a subprocess."
+    },
+    {
+      "id": "py4-03",
+      "kind": "write",
+      "q": "Open `auth.log.gz` as text, line by line.",
+      "a": "```python\nimport gzip\nwith gzip.open(\"auth.log.gz\", \"rt\", encoding=\"utf-8\") as fh:\n    for line in fh:\n        ...\n```\nThe `t` is required; without it you get bytes."
+    },
+    {
+      "id": "py4-04",
+      "kind": "predict",
+      "q": "Why does `triage scan --json auth.log | jq .` fail after someone adds a `print(\"loaded\")` in the parser?",
+      "a": "The extra text lands on stdout and is not valid JSON. Data goes to stdout; diagnostics go to stderr."
+    },
+    {
+      "id": "py4-05",
+      "kind": "fix",
+      "q": "This prints a traceback for a missing file. Fix it at the boundary.\n\n```python\nlines = open(path).readlines()\n```",
+      "a": "```python\nfrom pathlib import Path\np = Path(path)\nif not p.exists():\n    raise InputError(f\"no such file: {p}\")\nwith p.open(encoding=\"utf-8\", errors=\"replace\") as fh:\n    for line in fh:\n        ...\n```\nTranslate `OSError` into your own error type and let the CLI print one line."
+    },
+    {
+      "id": "py4-06",
+      "kind": "predict",
+      "q": "What do these print?\n\n```python\nfrom pathlib import Path\np = Path(\"a/b/report.csv.gz\")\nprint(p.suffix, p.stem, p.name)\n```",
+      "a": "`.gz report.csv report.csv.gz`. `suffix` is only the last one; use `p.suffixes` for both."
+    },
+    {
+      "id": "py4-07",
+      "kind": "write",
+      "q": "Write the atomic-save sequence for a JSON dict.",
+      "a": "```python\nimport json, os, tempfile\nfd, tmp = tempfile.mkstemp(dir=path.parent)\nwith os.fdopen(fd, \"w\", encoding=\"utf-8\") as fh:\n    json.dump(data, fh)\n    fh.flush()\n    os.fsync(fh.fileno())\nos.replace(tmp, path)\n```\nThe old file survives until the new one is complete."
+    },
+    {
+      "id": "py4-08",
+      "kind": "predict",
+      "q": "What does `uv build` produce?",
+      "a": "A wheel (`.whl`) and a source distribution (`.tar.gz`) in `dist/`. The wheel is what `uv tool install` installs."
+    },
+    {
+      "id": "py4-09",
+      "kind": "predict",
+      "q": "How do you read the installed version without hard-coding it?",
+      "a": "```python\nfrom importlib.metadata import version\n__version__ = version(\"triage\")\n```\nOne source of truth: the package metadata written at build time."
+    },
+    {
+      "id": "py4-10",
+      "kind": "write",
+      "q": "Turn this into a behaviour-stating test name: `test_scan_2`.",
+      "a": "`test_scan_counts_malformed_lines_without_failing` — the name should say what the code is expected to do, so a failure reads as a sentence."
+    }
+  ]
+}

@@ -1,0 +1,350 @@
+slug: networking
+title: Networking, Actually
+tagline: Read a pcap, do subnet math in your head, explain the hang
+description: >
+  Fourteen sessions that turn "the network is broken" into a specific claim you
+  can test. You will craft frames, cut subnets, run a router out of two network
+  namespaces, and read a TLS handshake byte by byte — on one machine, against
+  hosts you own, within the law. The goal is not vocabulary. It is the reflex to
+  look at the wire when something is slow, refused, or reset.
+accent: "#79c0ff"
+language: networking
+status: next
+group: Core
+order: 2
+focus: [tcp-ip, packets, troubleshooting]
+weeks:
+  - slug: week-1
+    title: Frames, addresses, routes
+    subtitle: one packet, four headers, no mystery
+    outcome: Read a packet as nested headers and say what each layer decided.
+    sessions:
+      - slug: 01-layers
+        title: The layered model that matters
+        day: 1
+        minutes: 75
+        type: build
+        objective: Annotate a captured packet header by header and name what each layer decided.
+        build: >
+          Build an Ethernet/IP/TCP frame in Scapy, serialize it with `bytes()`,
+          and annotate every field against an `xxd` dump. Then find the live TTL
+          and TCP flags in a `tcpdump -X` capture and explain each value.
+        done_when:
+          - "your annotation gives the byte offset and length of every field you touch"
+          - "you predict the TTL byte before reading it, in both the crafted frame and the live capture"
+          - "you can say in one sentence what each of the four layers decided for this packet"
+        sources:
+          - title: RFC 791 — Internet Protocol
+            url: https://www.rfc-editor.org/rfc/rfc791
+            kind: primary
+          - title: Scapy documentation
+            url: https://scapy.readthedocs.io/
+            kind: practice
+          - title: tcpdump manual — capture and `-X`
+            url: https://www.tcpdump.org/manpages/tcpdump.1.html
+            kind: primary
+      - slug: 02-arp
+        title: Ethernet, ARP, and the L2 lie
+        day: 2
+        minutes: 75
+        type: build
+        objective: Prove that traffic on a LAN is delivered to a MAC address, not an IP.
+        build: >
+          Flush `ip neigh`, capture an ARP request and reply, then enumerate your
+          own /24 with `srp(Ether(dst=ff:ff:ff:ff:ff:ff)/ARP(pdst=...))`. Explain
+          why a frame bound for the internet still carries your gateway's MAC.
+        done_when:
+          - "a capture shows the request and the reply, with sender and target fields labelled"
+          - "your /24 sweep lists every live host with its MAC"
+          - "you can name the destination MAC on a frame addressed to 1.1.1.1 and why it is that"
+        sources:
+          - title: RFC 826 — An Ethernet Address Resolution Protocol
+            url: https://www.rfc-editor.org/rfc/rfc826
+            kind: primary
+          - title: Scapy — ARP and `srp()`
+            url: https://scapy.readthedocs.io/
+            kind: practice
+      - slug: 03-cidr
+        title: IP addressing and CIDR math
+        day: 3
+        minutes: 75
+        type: build
+        objective: Do subnet arithmetic in your head and verify it against the kernel.
+        build: >
+          Split a /24 into four /26s with `ipaddress`, assign them to dummy
+          interfaces, and confirm with `ip route get` and `ping -b`. Then answer
+          five boundary questions for /27, /29, and /30 in under thirty seconds each.
+        done_when:
+          - "all four /26s are configured and mutually reachable inside the box"
+          - "each /26 network, broadcast, and usable range is right without a calculator"
+          - "you can state which addresses in a /30 are usable and which are not"
+        sources:
+          - title: Practical Networking — subnetting, worked
+            url: https://www.practicalnetworking.net/stand-alone/subnetting/
+            kind: practice
+          - title: RFC 1918 — private address allocation
+            url: https://datatracker.ietf.org/doc/html/rfc1918
+            kind: primary
+      - slug: 04-routing
+        title: Routing, gateways, traceroute
+        day: 4
+        minutes: 90
+        type: build
+        objective: Build a router yourself and account for every entry in its table.
+        build: >
+          Wire two network namespaces together with veth pairs, enable
+          `ip_forward`, add static routes, and ping end to end. Then run
+          `traceroute -I`, `-U`, and `-T` at one target and explain every `***`.
+        done_when:
+          - "packets cross two hops through a forwarder you built"
+          - "you can name the sysctl that made forwarding work"
+          - "you can explain why an ICMP traceroute hop prints `***` while a TCP one answers"
+        sources:
+          - title: RFC 791 — TTL and the datagram lifecycle
+            url: https://www.rfc-editor.org/rfc/rfc791
+            kind: primary
+          - title: tcpdump and pcap-filter manuals
+            url: https://www.tcpdump.org/manpages/pcap-filter.7.html
+            kind: primary
+          - title: Practical Networking — subnetting and gateways
+            url: https://www.practicalnetworking.net/stand-alone/subnetting/
+            kind: practice
+      - slug: 05-tcp-handshake
+        title: UDP, TCP, handshake, ports
+        day: 5
+        minutes: 90
+        type: build
+        objective: Read a connection's whole life from a capture, initial sequence numbers included.
+        build: >
+          Drive a connection with `nc`, capture it with `tcpdump -S`, and label
+          SYN, SYN-ACK, ACK, data, FIN, and both ISNs. Then explain TIME-WAIT
+          against CLOSE-WAIT using your own socket table.
+        done_when:
+          - "all six flags of the handshake and teardown are identified in the capture"
+          - "you can say why ISNs are randomised and what breaks when they are not"
+          - "you can name which side holds TIME-WAIT and for how long"
+        sources:
+          - title: RFC 9293 — Transmission Control Protocol
+            url: https://www.rfc-editor.org/rfc/rfc9293
+            kind: primary
+          - title: Kurose & Ross — Wireshark labs (TCP)
+            url: https://gaia.cs.umass.edu/kurose_ross/interactive/
+            kind: practice
+  - slug: week-2
+    title: Names, documents, crypto, edges
+    subtitle: from resolver to certificate
+    outcome: Debug any "it won't load" from DNS answer to TLS certificate.
+    sessions:
+      - slug: 06-dns
+        title: The DNS resolution chain
+        day: 6
+        minutes: 75
+        type: build
+        objective: Walk a resolution by hand and name every server in the chain.
+        build: >
+          Run `dig +trace` for a domain and `dig +norecurse` against each server
+          it names, capturing port 53 as you go. Then break `/etc/resolv.conf` on
+          purpose, prove the failure, and fix it.
+        done_when:
+          - "you can name root, TLD, and authoritative servers for one domain, in order"
+          - "your capture shows the query going to your resolver, not to the root"
+          - "you can describe the exact failure that broken `resolv.conf` produces"
+        sources:
+          - title: RFC 1035 — Domain Names, wire format and recursion
+            url: https://www.rfc-editor.org/rfc/rfc1035
+            kind: primary
+          - title: Kurose & Ross — Wireshark labs (DNS)
+            url: https://gaia.cs.umass.edu/kurose_ross/interactive/
+            kind: practice
+      - slug: 07-http
+        title: HTTP/1.1 and HTTP/2 on the wire
+        day: 7
+        minutes: 75
+        type: build
+        objective: Explain HTTP/1.1 and HTTP/2 by diffing their bytes, not their documentation.
+        build: >
+          Fetch one URL with `curl -v --http1.1` and then `--http2`, capturing
+          both, and dissect them with `tshark -Y http` and `-Y http2`. Then
+          explain HPACK and why pipelining died.
+        done_when:
+          - "both captures open and you can point at request line, headers, and framing"
+          - "you can name two things HTTP/2 changed and one it did not"
+          - "you can explain why head-of-line blocking moved instead of disappearing"
+        sources:
+          - title: RFC 9112 — HTTP/1.1 message syntax and routing
+            url: https://www.rfc-editor.org/rfc/rfc9112
+            kind: primary
+          - title: RFC 7541 — HPACK header compression
+            url: https://www.rfc-editor.org/rfc/rfc7541
+            kind: primary
+          - title: High Performance Browser Networking — HTTP/2
+            url: https://hpbn.co/
+            kind: primary
+      - slug: 08-tls
+        title: TLS handshakes and certificates
+        day: 8
+        minutes: 90
+        type: build
+        objective: Terminate a TLS connection with your own certificate authority and break the chain on purpose.
+        build: >
+          Capture a TLS 1.3 handshake with `openssl s_client -msg`, then stand up
+          your own CA and a local `s_server`. Verify a chain that passes and
+          break it twice, recording both error strings.
+        done_when:
+          - "you can point at ClientHello and ServerHello, and say what stops being readable after ServerHello"
+          - "`curl --cacert root.pem` succeeds against your CA and fails without it"
+          - "a SAN mismatch and a missing intermediate each produce a distinct error you wrote down verbatim"
+        sources:
+          - title: RFC 8446 — TLS 1.3
+            url: https://www.rfc-editor.org/rfc/rfc8446
+            kind: primary
+          - title: High Performance Browser Networking — TLS
+            url: https://hpbn.co/
+            kind: primary
+          - title: Kurose & Ross — Wireshark labs (TLS)
+            url: https://gaia.cs.umass.edu/kurose_ross/interactive/
+            kind: practice
+      - slug: 09-nat
+        title: NAT, firewalls, nftables
+        day: 9
+        minutes: 90
+        type: build
+        objective: Make a packet cross a boundary and watch both of its addresses change.
+        build: >
+          Build a namespace lab with `masquerade` and `dnat` in nftables, capture
+          both interfaces at once, and read `conntrack -L` while a flow is live.
+          Then explain why publishing a service needs DNAT and not just accept.
+        done_when:
+          - "one capture shows the private address and the other the translated one"
+          - "`conntrack -L` shows the live flow and the reply direction"
+          - "you can explain why an accept rule alone does not expose a service behind NAT"
+        sources:
+          - title: RFC 1918 — address allocation for private internets
+            url: https://datatracker.ietf.org/doc/html/rfc1918
+            kind: primary
+          - title: Wireshark sample captures
+            url: https://wiki.wireshark.org/SampleCaptures
+            kind: practice
+          - title: tcpdump manual
+            url: https://www.tcpdump.org/manpages/tcpdump.1.html
+            kind: primary
+      - slug: 10-pcap
+        title: Packet capture and analysis
+        day: 10
+        minutes: 90
+        type: review
+        objective: Answer operational questions from other people's captures without a GUI.
+        build: >
+          Work through five legal sample captures with `tshark` only, covering
+          `io,stat`, retransmissions, HTTP object export, and `follow tcp
+          stream`. Write a one-page account of what was slow and how you know.
+        done_when:
+          - "every claim in the writeup cites a filter or statistic you can re-run"
+          - "you export an HTTP object and name the frame it came from"
+          - "the page separates what the capture proves from what you inferred"
+        sources:
+          - title: Wireshark sample captures
+            url: https://wiki.wireshark.org/SampleCaptures
+            kind: practice
+          - title: tcpdump and pcap-filter manuals
+            url: https://www.tcpdump.org/manpages/pcap-filter.7.html
+            kind: primary
+          - title: Kurose & Ross — Wireshark labs
+            url: https://gaia.cs.umass.edu/kurose_ross/interactive/
+            kind: practice
+  - slug: week-3
+    title: Local networks, tunnels, radio, recon
+    subtitle: operate, not just observe
+    outcome: Stand up a local network service, tunnel it, and scan your own lab legally.
+    sessions:
+      - slug: 11-dhcp-vlan
+        title: DHCP and VLAN basics
+        day: 11
+        minutes: 90
+        type: build
+        objective: Capture a lease and read a VLAN tag without guessing at offsets.
+        build: >
+          Run `dnsmasq` inside a namespace, capture the DORA exchange, and label
+          every broadcast. Then craft `Dot1Q(vlan=42)` frames and compare tagged
+          against untagged captures with `tcpdump -e`.
+        done_when:
+          - "all four DORA messages are labelled, with their destination MACs"
+          - "the VLAN ID appears at the offset you predicted, in the tagged capture"
+          - "you can explain what a switch does with an untagged frame arriving on a trunk port"
+        sources:
+          - title: tcpdump manual — link-layer decoding with `-e`
+            url: https://www.tcpdump.org/manpages/tcpdump.1.html
+            kind: primary
+          - title: Kurose & Ross — Wireshark labs (DHCP and Ethernet)
+            url: https://gaia.cs.umass.edu/kurose_ross/interactive/
+            kind: practice
+      - slug: 12-vpn
+        title: VPNs and tunnels
+        day: 12
+        minutes: 75
+        type: build
+        objective: Stand up a tunnel, capture it, and compute what it costs in MTU.
+        build: >
+          Bring up WireGuard between two namespaces, ping across it while
+          capturing the outer interface, then repeat with an `ipip` tunnel.
+          Compute the MTU penalty for each and prove it with a bisected
+          `ping -M do -s`.
+        done_when:
+          - "the outer capture shows encrypted UDP with no readable inner header"
+          - "the inner ping succeeds while the outer payload is opaque"
+          - "your MTU numbers match what the bisection found to the byte"
+        sources:
+          - title: WireGuard quick start — the exact `wg` and `ip` sequence
+            url: https://www.wireguard.com/quickstart/
+            kind: primary
+          - title: tcpdump manual
+            url: https://www.tcpdump.org/manpages/tcpdump.1.html
+            kind: primary
+          - title: RFC 1918 — addressing for the inner network
+            url: https://datatracker.ietf.org/doc/html/rfc1918
+            kind: primary
+      - slug: 13-wireless
+        title: Wireless basics
+        day: 13
+        minutes: 75
+        type: read
+        objective: Read an 802.11 association and count the EAPOL messages yourself.
+        build: >
+          Scan with `iw dev scan`, then open a sample WPA capture and number the
+          beacon, probe, association, and the four EAPOL frames. Explain why
+          WPA2-PSK is offline-guessable and WPA3-SAE is not.
+        done_when:
+          - "the four EAPOL messages are numbered with their roles stated"
+          - "you can point at the field an offline attack guesses against"
+          - "you can explain what SAE changes about that guess"
+        sources:
+          - title: Wireshark sample captures — including WPA handshakes
+            url: https://wiki.wireshark.org/SampleCaptures
+            kind: practice
+          - title: tcpdump manual — monitor-mode capture
+            url: https://www.tcpdump.org/manpages/tcpdump.1.html
+            kind: primary
+      - slug: 14-recon
+        title: Recon and scanning, legally
+        day: 14
+        minutes: 90
+        type: ship
+        objective: Scan a host you own, twice, and account for every packet you sent.
+        build: >
+          Run `nmap -sS`, `-sT`, and `-sV` against a host in your own lab, then
+          write a twenty-line Scapy SYN scanner and diff its traffic against
+          nmap's. Finish with a one-page scope and findings report.
+        done_when:
+          - "the Scapy scanner finds the same open ports as nmap"
+          - "you can name the differences in the packets each tool sent"
+          - "the report states the authorized scope and the window you ran in"
+        sources:
+          - title: Nmap Network Scanning — scanning methodology
+            url: https://nmap.org/book/
+            kind: primary
+          - title: Nmap — legal issues and authorization
+            url: https://nmap.org/book/legal-issues.html
+            kind: practice
+          - title: EFF — CFAA and computer crime law
+            url: https://www.eff.org/issues/cfaa
+            kind: practice

@@ -1,0 +1,276 @@
+slug: cyber-blue
+title: Blue Team / DFIR Path
+tagline: Detect it, prove it, write it down
+description: >
+  Ten sessions from alert queue to incident report. You learn to read telemetry
+  like a native speaker, pull a timeline out of a memory image, and defend every
+  conclusion with an artifact somebody else can check. All practice runs on lab
+  data — BTLO, CyberDefenders, Malware-Traffic-Analysis — and on VMs you own.
+accent: "#58a6ff"
+language: security
+status: later
+group: Security
+order: 7
+focus: [detection, forensics, incident-response]
+weeks:
+  - slug: week-1
+    title: Triage and telemetry
+    subtitle: the queue never ends, so the method has to
+    outcome: Take an alert from queue to evidence-backed disposition in fifteen minutes.
+    sessions:
+      - slug: 01-soc-triage
+        title: SOC workflow and triage
+        day: 1
+        minutes: 75
+        type: build
+        objective: Take five lab alerts from queue to a written disposition, each backed by an artifact you can point at.
+        build: >-
+          A triage log with one record per alert — restatement, entity, evidence,
+          benign explanation, discriminating check, disposition, confidence, and
+          elapsed time. It ends with one detection-tuning note drawn from the
+          noisiest alert.
+        done_when:
+          - Five alerts each have a disposition and a linked event, query, or screenshot
+          - At least one alert is escalated with a reason a peer could act on
+          - Median time per alert is under fifteen minutes, recorded honestly
+        sources:
+          - title: MITRE ATT&CK — the shared vocabulary for what fired
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: Blue Team Labs Online — triage challenges
+            url: https://blueteamlabs.online/
+            kind: practice
+          - title: LetsDefend — SOC alert queue simulator
+            url: https://letsdefend.io/
+            kind: practice
+      - slug: 02-siem-queries
+        title: SIEM queries
+        day: 2
+        minutes: 75
+        type: build
+        objective: Turn one hunting question into ten runnable queries a colleague can rerun without you.
+        build: >-
+          A query pack for a lab dataset — ten queries, each with a comment
+          stating what a hit means and what a miss rules out — plus one saved
+          search with a threshold. Every query runs against the same 24-hour
+          window so the outputs are comparable.
+        done_when:
+          - All ten queries return results or an explained empty set
+          - Each query carries a one-line intent comment
+          - At least two queries aggregate by entity instead of filtering raw rows
+        sources:
+          - title: SigmaHQ — vendor-neutral detection rules to read and copy
+            url: https://github.com/SigmaHQ/sigma
+            kind: primary
+          - title: CyberDefenders — DFIR challenges with real datasets
+            url: https://cyberdefenders.org/
+            kind: practice
+          - title: detection.fyi — searchable Sigma rules
+            url: https://detection.fyi/
+            kind: practice
+      - slug: 03-windows-logs
+        title: Windows event logs
+        day: 3
+        minutes: 60
+        type: build
+        objective: Reconstruct one logon chain from Event IDs 4624, 4625, and 4648 and name the session that does not belong.
+        build: >-
+          A timeline of a single account's logons from a lab image, with logon
+          type, source workstation, and authentication package decoded from the
+          raw event XML. It ends with a one-paragraph verdict naming the events
+          that support it.
+        done_when:
+          - Every logon and failure is ordered with its logon type decoded
+          - You can explain type 3 versus type 10 and why the difference changes the story
+          - The anomalous session is named with its event record ID
+        sources:
+          - title: MITRE ATT&CK — Valid Accounts and Remote Services
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: Eric Zimmerman's tools — Windows forensic tooling
+            url: https://ericzimmerman.github.io/
+            kind: primary
+          - title: Blue Team Labs Online — Windows log challenges
+            url: https://blueteamlabs.online/
+            kind: practice
+      - slug: 04-sysmon
+        title: Sysmon
+        day: 4
+        minutes: 75
+        type: build
+        objective: Write a Sysmon configuration entry and a matching detection for one ATT&CK technique.
+        build: >-
+          A minimal Sysmon config that records the process and network events the
+          technique needs, plus a Sigma rule that fires on the resulting
+          telemetry. You validate it by running the technique with Atomic Red
+          Team in a lab VM and checking both the event and the alert.
+        done_when:
+          - The config is valid XML and Sysmon starts with it
+          - The Sigma rule converts to a backend and fires on the generated event
+          - You can state precisely what the rule would miss
+        sources:
+          - title: MITRE ATT&CK — technique to telemetry mapping
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: SigmaHQ — detection rule format
+            url: https://github.com/SigmaHQ/sigma
+            kind: primary
+          - title: Atomic Red Team — generate the behaviour yourself
+            url: https://atomicredteam.io/
+            kind: practice
+  - slug: week-2
+    title: Forensics
+    subtitle: the machine remembers more than the disk
+    outcome: Rebuild what happened from memory, disk, and packets, and prove each claim.
+    sessions:
+      - slug: 05-network-forensics
+        title: Network forensics
+        day: 5
+        minutes: 75
+        type: build
+        objective: Walk a malicious pcap from first packet to command-and-control and write the infection chain.
+        build: >-
+          A packet-level timeline covering initial compromise, payload download,
+          beaconing, and the exfiltration attempt, each stage with frame numbers
+          and extracted objects. It ends with the IOCs in a format a firewall
+          could consume.
+        done_when:
+          - Each stage is pinned to frame numbers and UTC timestamps
+          - At least one transferred object is exported and hashed
+          - The beacon interval is computed from timestamps, not eyeballed
+        sources:
+          - title: Malware-Traffic-Analysis — real malicious pcaps and quizzes
+            url: https://www.malware-traffic-analysis.net/
+            kind: practice
+          - title: SANS posters — protocol and analysis cheat sheets
+            url: https://www.sans.org/posters/
+            kind: primary
+          - title: The DFIR Report — intrusions end to end
+            url: https://www.thedfirreport.com/
+            kind: primary
+      - slug: 06-memory-forensics
+        title: Memory forensics
+        day: 6
+        minutes: 90
+        type: build
+        objective: Recover the process tree, network connections, and injected code from a memory image and prove which process was hiding.
+        build: >-
+          A memory finding with the image hash, kernel profile, a pslist-versus-psscan
+          diff, the suspicious PID and its VAD offset, and the connection that PID
+          owned. It maps the behaviour to one ATT&CK technique with the evidence
+          quoted.
+        done_when:
+          - The image is hashed before analysis and the hash is in the finding
+          - The diff table names at least one process that only psscan sees
+          - The malfind hit is dumped and partially explained by strings or imports
+        sources:
+          - title: Volatility Foundation — memory forensics framework
+            url: https://volatilityfoundation.org/
+            kind: primary
+          - title: CyberDefenders — memory image challenges
+            url: https://cyberdefenders.org/
+            kind: practice
+          - title: TryHackMe — memory forensics rooms
+            url: https://tryhackme.com/
+            kind: practice
+      - slug: 07-disk-forensics
+        title: Disk forensics
+        day: 7
+        minutes: 90
+        type: build
+        objective: Build a filesystem timeline from a disk image and find the dropped payload without opening every file.
+        build: >-
+          A filtered timeline around the intrusion window plus a filesystem record
+          for the payload — path, MACB timestamps, hash, and how it arrived. It
+          ships as one page with the queries you used.
+        done_when:
+          - The timeline covers the window and is filtered to relevant paths
+          - Creation and modification times are distinguished, not merged
+          - The payload hash matches the one from the pcap or memory finding
+        sources:
+          - title: Eric Zimmerman's tools — timeline and registry tooling
+            url: https://ericzimmerman.github.io/
+            kind: primary
+          - title: SANS posters — filesystem and timeline cheat sheets
+            url: https://www.sans.org/posters/
+            kind: primary
+          - title: CyberDefenders — disk image challenges
+            url: https://cyberdefenders.org/
+            kind: practice
+      - slug: 08-malware-triage
+        title: Malware triage (safe)
+        day: 8
+        minutes: 75
+        type: read
+        objective: Classify a benign sample from static evidence before you ever consider running it.
+        build: >-
+          A static triage sheet with file type, hashes, strings of interest,
+          imports, packing indicators, and a capability guess. It ends with a
+          decision — run, emulate, or stop — and the reason.
+        done_when:
+          - File type is confirmed from the header, not the extension
+          - At least three capability indicators are quoted with offsets
+          - The run-or-stop decision is justified and nothing executed on the host
+        sources:
+          - title: MITRE ATT&CK — capability vocabulary
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: Malware-Traffic-Analysis — samples with correlated traffic
+            url: https://www.malware-traffic-analysis.net/
+            kind: practice
+          - title: SANS posters — malware analysis cheat sheets
+            url: https://www.sans.org/posters/
+            kind: primary
+  - slug: week-3
+    title: Hunting and incident proof
+    subtitle: from a hunch to a rule to a report
+    outcome: Prove a behaviour with a detection rule and hand over an incident timeline.
+    sessions:
+      - slug: 09-threat-hunting
+        title: Threat hunting
+        day: 9
+        minutes: 90
+        type: build
+        objective: Turn a hunting hypothesis into a Sigma rule and prove it fires on real telemetry.
+        build: >-
+          A hypothesis, a Sigma rule, and an Atomic Red Team test that generates
+          the behaviour. The rule must fire on the atomic and stay quiet on a
+          clean baseline, with a written false-positive note.
+        done_when:
+          - The rule validates and converts to at least one backend
+          - The atomic produces an event the rule matches
+          - The clean baseline produces no hits and you say why
+        sources:
+          - title: SigmaHQ — write the rule in the shared format
+            url: https://github.com/SigmaHQ/sigma
+            kind: primary
+          - title: Atomic Red Team — reproducible technique execution
+            url: https://atomicredteam.io/
+            kind: practice
+          - title: ThreatHunter Playbook — hunting hypotheses
+            url: https://github.com/OTRF/ThreatHunter-Playbook
+            kind: primary
+      - slug: 10-ir-report
+        title: IR report
+        day: 10
+        minutes: 75
+        type: ship
+        objective: Write an incident report that a tired on-call engineer and a non-technical manager can both act on.
+        build: >-
+          A five-section report — summary, timeline, scope, root cause,
+          recommendations — with every claim tied to an artifact in the case
+          folder. The executive summary fits in 150 words.
+        done_when:
+          - Every timeline entry cites an artifact ID
+          - Recommendations are specific, prioritised, and owned by a role
+          - Someone who did not do the analysis can follow the story end to end
+        sources:
+          - title: The DFIR Report — read the genre before you write it
+            url: https://www.thedfirreport.com/
+            kind: primary
+          - title: MITRE ATT&CK — map actions to techniques in the appendix
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: Blue Team Labs Online — graded investigation reports
+            url: https://blueteamlabs.online/
+            kind: practice

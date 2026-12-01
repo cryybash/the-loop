@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:12.000
+Guard clauses flatten the tree. Python Reboot, Day 2.
+
+00:00:12.000 --> 00:00:24.000
+Check the failure first. Return, or raise. Then let the happy path continue.
+
+00:00:24.000 --> 00:00:36.000
+If the text is not digits, raise ValueError. Otherwise return the integer.
+
+00:00:36.000 --> 00:00:48.000
+Nesting is a condition you keep in your head. Move it out.

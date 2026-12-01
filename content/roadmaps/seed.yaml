@@ -1,0 +1,52 @@
+- slug: red-team-operator
+  title: Red Team → Operator
+  subtitle: Nine months, proof-of-work at every step
+  accent: "#ff7a7a"
+  milestones:
+    - title: Foundations
+      note: Don't skip. Every red-team failure downstream traces back here.
+      nodes:
+        - title: Networking — TCP handshake, by hand
+          course: networking
+          session: 05-tcp-handshake
+        - title: Linux for operators — users, perms, logs, /proc
+          course: cyber-core
+          session: 02-linux
+        - title: Python — regex and log parsing
+          course: python-reboot
+          session: 17-regex
+    - title: Offensive basics
+      note: Authorization first. Everything here runs in your own lab.
+      nodes:
+        - title: Recon and OSINT — build a target dossier
+          course: cyber-core
+          session: 04-recon-osint
+        - title: Web fundamentals — map an app's surface
+          course: cyber-core
+          session: 06-web-fundamentals
+        - title: PortSwigger — SQL injection labs
+          url: https://portswigger.net/web-security/sql-injection
+          note: Finish all labs before moving on.
+    - title: Adversary simulation
+      note: Active Directory is the differentiator. GOAD is free and self-hosted.
+      nodes:
+        - title: AD fundamentals — enumerate with BloodHound
+          course: cyber-red
+          session: 04-active-directory
+        - title: Lateral movement — pass-the-hash and the logs it leaves
+          course: cyber-red
+          session: 05-lateral-movement
+        - title: C2 concepts — beaconing and egress
+          course: cyber-red
+          session: 07-c2
+    - title: Proof
+      note: No portfolio, no interviews. Publish two writeups with secrets redacted.
+      nodes:
+        - title: Full AD lab — chain to Domain Admin
+          course: cyber-red
+          session: 10-ad-lab-report
+        - title: Engagement report — findings, CVSS, remediation
+          course: cyber-core
+          session: 11-evidence-reporting
+        - title: Publish two public writeups
+          note: Redact client names, IPs, credentials, and flags.

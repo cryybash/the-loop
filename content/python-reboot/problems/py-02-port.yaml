@@ -1,0 +1,44 @@
+id: py-02-port
+course: python-reboot
+session: 02-control-flow
+title: Validate a port
+difficulty: easy
+tags: [validation, guards]
+mode: function
+function: port
+prompt: |
+  Accept an integer or a numeric string in the range 1–65535 and return
+  it as an `int`. Reject booleans, non-numeric text, zero, negatives, and
+  values above 65535 with `ValueError`.
+
+  Use guard clauses; the happy path stays at the left margin.
+starter: |
+  def port(value) -> int:
+      ...
+cases:
+  - {name: int, args: [80], expected: 80, hidden: false}
+  - {name: text, args: ["8080"], expected: 8080, hidden: false}
+  - {name: max, args: [65535], expected: 65535, hidden: false}
+  - {name: minimum, args: [1], expected: 1, hidden: true}
+  - {name: text-max, args: ["65535"], expected: 65535, hidden: true}
+  - {name: https, args: ["443"], expected: 443, hidden: true}
+limits: {seconds: 2, memory_mb: 128}
+hints:
+  - "Reject the shape first, then the range."
+  - "isinstance(value, bool) is not the same as isinstance(value, int)."
+solution: |
+  def port(value) -> int:
+      if isinstance(value, bool):
+          raise ValueError("port must be an integer")
+      if isinstance(value, str):
+          text = value.strip()
+          if not text.isdigit():
+              raise ValueError(f"port must be digits: {value!r}")
+          number = int(text)
+      elif isinstance(value, int):
+          number = value
+      else:
+          raise ValueError(f"port must be an integer: {value!r}")
+      if not 1 <= number <= 65535:
+          raise ValueError(f"port out of range: {number}")
+      return number

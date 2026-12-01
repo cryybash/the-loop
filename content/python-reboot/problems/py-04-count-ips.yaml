@@ -1,0 +1,29 @@
+id: py-04-count-ips
+course: python-reboot
+session: 04-dicts-sets
+title: Count source IPs
+difficulty: easy
+tags: [dicts, counting]
+mode: function
+function: count_ips
+prompt: |
+  Given a list of IP strings, return a dict mapping each address to how
+  many times it appears. Do it in one pass.
+starter: |
+  def count_ips(rows: list[str]) -> dict[str, int]:
+      ...
+cases:
+  - {name: two, args: [["10.0.0.1", "10.0.0.2", "10.0.0.1"]], expected: {"10.0.0.1": 2, "10.0.0.2": 1}, hidden: false}
+  - {name: one, args: [["192.168.1.5"]], expected: {"192.168.1.5": 1}, hidden: false}
+  - {name: empty, args: [[]], expected: {}, hidden: true}
+  - {name: repeated, args: [["::1", "::1", "::1"]], expected: {"::1": 3}, hidden: true}
+limits: {seconds: 2, memory_mb: 128}
+hints:
+  - "dict.get(key, 0) gives you a default without a KeyError."
+  - "collections.Counter is also allowed."
+solution: |
+  def count_ips(rows: list[str]) -> dict[str, int]:
+      counts: dict[str, int] = {}
+      for ip in rows:
+          counts[ip] = counts.get(ip, 0) + 1
+      return counts

@@ -1,0 +1,46 @@
+id: py-17-extract-ips
+course: python-reboot
+session: 17-regex
+title: Extract unique IPs
+difficulty: medium
+tags: [regex, logs, sorting]
+mode: function
+function: extract_ips
+prompt: |
+  Return a sorted list of the unique IPv4-shaped addresses in a block of
+  text. An address is four groups of 1–3 digits separated by dots.
+
+  This does not need to validate 0–255; the next layer can do that.
+starter: |
+  import re
+
+  def extract_ips(text: str) -> list[str]:
+      ...
+cases:
+  - name: two
+    args: ["10.0.0.1 - - 10.0.0.2\n10.0.0.1 again"]
+    expected: ["10.0.0.1", "10.0.0.2"]
+    hidden: false
+  - name: none
+    args: ["no addresses here"]
+    expected: []
+    hidden: false
+  - name: boundary
+    args: ["prefix 192.168.1.10, suffix 192.168.1.100"]
+    expected: ["192.168.1.10", "192.168.1.100"]
+    hidden: true
+  - name: sorted
+    args: ["9.9.9.9 then 1.1.1.1 then 9.9.9.9"]
+    expected: ["1.1.1.1", "9.9.9.9"]
+    hidden: true
+limits: {seconds: 2, memory_mb: 128}
+hints:
+  - r"Use \b to stop a match from starting inside a longer run of digits."
+  - "A set removes duplicates; sorted() puts them in a stable order."
+solution: |
+  import re
+
+  PATTERN = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+
+  def extract_ips(text: str) -> list[str]:
+      return sorted(set(PATTERN.findall(text or "")))

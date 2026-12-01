@@ -1,0 +1,281 @@
+slug: cyber-red
+title: Red Team Path
+tagline: Adversary simulation, from foothold to report
+description: >
+  Ten sessions of offensive tradecraft against your own lab: initial access, the
+  exploit chain, password attacks, Active Directory, lateral movement, persistence,
+  command and control, evasion, escalation, and the engagement report. Every technique
+  ships with the detection that catches it — because a red teamer who cannot explain
+  the blue side is just a person breaking things.
+accent: "#ff7a7a"
+language: security
+status: later
+group: Security
+order: 6
+focus: [adversary-simulation, active-directory, reporting]
+weeks:
+  - slug: week-1
+    title: Access and exploitation
+    subtitle: get in, then explain how
+    outcome: Take a foothold in the lab through credentials, an exploit, or a weak password, and document the chain.
+    sessions:
+      - slug: 01-initial-access
+        title: Initial access concepts
+        day: 1
+        minutes: 90
+        type: build
+        objective: Design an initial-access chain you could defend, then build the harmless version in your lab.
+        build: >
+          Write a delivery matrix covering credential phishing, a document payload, and
+          a physical drop, then stand up a lab-only lure page and a benign beacon and
+          capture what each sensor sees.
+        done_when:
+          - 'the matrix names what the target, proxy, mail gateway, and EDR each observe for all three deliveries'
+          - 'the lab lure uses your own branding and a host in the lab segment, with no real brand or logo anywhere'
+          - 'one ATT&CK technique ID per delivery is cited, and no packet leaves the lab segment'
+        sources:
+          - title: MITRE ATT&CK — initial access tactics and techniques
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: HackTricks — phishing and payload delivery anatomy
+            url: https://book.hacktricks.wiki/
+            kind: primary
+          - title: TryHackMe — phishing and initial access rooms
+            url: https://tryhackme.com/
+            kind: practice
+
+      - slug: 02-metasploit
+        title: Exploitation with Metasploit
+        day: 2
+        minutes: 90
+        type: build
+        objective: Exploit a known-vulnerable lab host and document every step a defender would see.
+        build: >
+          Use Metasploit against a deliberately vulnerable VM to obtain a shell, then
+          write the chain: scan, module choice, payload, session, proof. Record the exact
+          options and a timestamp per step.
+        done_when:
+          - 'the writeup names the CVE or module, the vulnerable service version, and the payload used'
+          - 'each of the four steps has a sentence on what the defender''s logs would show'
+          - 'the VM is restored from snapshot and the session transcript is kept as evidence'
+        sources:
+          - title: Exploit-DB — read the public exploit before you run a module
+            url: https://www.exploit-db.com/
+            kind: primary
+          - title: Hack The Box Academy — exploitation and enumeration paths
+            url: https://academy.hackthebox.com/
+            kind: practice
+          - title: IppSec — walkthroughs searchable by technique
+            url: https://ippsec.rocks/
+            kind: practice
+
+      - slug: 03-password-attacks
+        title: Password attacks
+        day: 3
+        minutes: 90
+        type: build
+        objective: Turn a hash dump into a policy finding instead of a party trick.
+        build: >
+          Crack lab hashes with hashcat using a dictionary plus rules, then a mask on a
+          single hash, and record time-to-crack for two contrasting hash types. Write a
+          one-page policy assessment with the numbers.
+        done_when:
+          - 'you report guesses per second and time-to-crack for NTLM and a slow KDF, measured not estimated'
+          - 'the assessment recommends a control and predicts its effect on your own crack time'
+          - 'every hash is accounted for by source, and none came from outside the lab'
+        sources:
+          - title: HackTricks — password cracking and hash formats
+            url: https://book.hacktricks.wiki/
+            kind: primary
+          - title: SANS posters — password and cracking reference sheets
+            url: https://www.sans.org/posters/
+            kind: practice
+          - title: Hack The Box Academy — credential attacks
+            url: https://academy.hackthebox.com/
+            kind: practice
+
+      - slug: 04-active-directory
+        title: Active Directory fundamentals
+        day: 4
+        minutes: 120
+        type: build
+        objective: Read a domain as a graph and name the shortest path to Domain Admin.
+        build: >
+          Collect data from your lab domain, load it into BloodHound, and write `paths.md`
+          naming three attack paths with the edge types that compose them. Validate the
+          shortest one by hand with the underlying command.
+        done_when:
+          - 'every path lists the concrete edges (GenericAll, WriteDACL, ForceChangePassword) and each hop''s host or user'
+          - 'the shortest path is validated with a command, not only with a graph screenshot'
+          - 'you name the single control that would break that path, and where it is configured'
+        sources:
+          - title: GOAD — the free self-hosted AD lab
+            url: https://github.com/Orange-Cyberdefense/GOAD
+            kind: practice
+          - title: WADComs — which tool for which AD attack
+            url: https://wadcoms.github.io/
+            kind: primary
+          - title: HackTricks — Active Directory methodology
+            url: https://book.hacktricks.wiki/
+            kind: primary
+
+  - slug: week-2
+    title: Adversary tradecraft
+    subtitle: move, persist, communicate
+    outcome: Move laterally, persist, and beacon like an operator — with the detection for every step.
+    sessions:
+      - slug: 05-lateral-movement
+        title: Lateral movement
+        day: 5
+        minutes: 90
+        type: build
+        objective: Turn one host's identity into access on another, then find yourself in the logs.
+        build: >
+          Dump a local hash from a lab member you own, authenticate with it to a second
+          host using SMB or WMI, and capture the resulting event. Then write the detection
+          query and tune it against a benign baseline.
+        done_when:
+          - 'a shell on the second host is reached without the plaintext password, with a timestamped transcript'
+          - 'the 4624 logon appears on the target host, and your query returns it and not the baseline noise'
+          - 'two controls that would have broken the chain are named with their configuration location'
+        sources:
+          - title: MITRE ATT&CK — T1550.002, use alternate authentication material
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: SigmaHQ — logon and lateral movement rules to start from
+            url: https://github.com/SigmaHQ/sigma
+            kind: primary
+          - title: GOAD — practice domain for the whole week
+            url: https://github.com/Orange-Cyberdefense/GOAD
+            kind: practice
+
+      - slug: 06-persistence
+        title: Persistence
+        day: 6
+        minutes: 90
+        type: build
+        objective: Install three persistence mechanisms and the detection for each.
+        build: >
+          Implement three mechanisms across Linux and Windows — a systemd timer, an
+          authorized key or cron entry, and a Run key or scheduled task — and write one
+          detection per mechanism. Remove all three and prove the host is clean.
+        done_when:
+          - 'each mechanism has a removal step and a post-removal check that comes back empty'
+          - 'each detection fires on your mechanism and stays quiet on a benign baseline run'
+          - 'the writeup names the ATT&CK technique ID for each mechanism'
+        sources:
+          - title: LOLBAS — the Windows binaries persistence abuses
+            url: https://lolbas-project.github.io/
+            kind: primary
+          - title: Atomic Red Team — tests that generate the telemetry
+            url: https://atomicredteam.io/
+            kind: practice
+          - title: detection.fyi — find a rule, read its logic
+            url: https://detection.fyi/
+            kind: practice
+
+      - slug: 07-c2
+        title: C2 concepts
+        day: 7
+        minutes: 90
+        type: build
+        objective: Explain beaconing and egress by running a channel you can see in a capture.
+        build: >
+          Stand up a lab-only listener and an HTTPS beacon, enrol one host, and capture
+          the traffic. Write `beacon.md` with the interval, jitter, request sizes, and the
+          egress rule that would stop it.
+        done_when:
+          - 'the pcap shows the beacon, and interval and jitter are read from the capture rather than configured values'
+          - 'the writeup names the network control that breaks it and why domain fronting complicates the answer'
+          - 'every destination IP in the capture is inside the lab segment'
+        sources:
+          - title: MITRE ATT&CK — command and control techniques
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: SigmaHQ — network and proxy rules
+            url: https://github.com/SigmaHQ/sigma
+            kind: primary
+          - title: Hack The Box Academy — C2 and egress concepts
+            url: https://academy.hackthebox.com/
+            kind: practice
+
+  - slug: week-3
+    title: Escalation and proof
+    subtitle: the last mile is the report
+    outcome: Reach Domain Admin in the lab and deliver an engagement report a client would accept.
+    sessions:
+      - slug: 08-evasion
+        title: Evasion basics
+        day: 8
+        minutes: 75
+        type: build
+        objective: Treat evasion as an engineering trade-off, not a magic trick.
+        build: >
+          Run one lab payload three ways — as-is, obfuscated, and against a logging
+          control — and record which sensor saw which variant. Write the trade-off:
+          reliability, noise, and what version you defeated.
+        done_when:
+          - 'the matrix shows, per variant, which sensor logged it and the exact line'
+          - 'the writeup names the signature or product version your change defeated'
+          - 'the variant you would actually use is justified by reliability, not by stealth alone'
+        sources:
+          - title: MITRE ATT&CK — defense evasion, with the sub-techniques
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: SANS posters — logging and detection cheat sheets
+            url: https://www.sans.org/posters/
+            kind: practice
+          - title: Atomic Red Team — reproduce the telemetry, then suppress one source
+            url: https://atomicredteam.io/
+            kind: practice
+
+      - slug: 09-privesc
+        title: Privilege escalation
+        day: 9
+        minutes: 120
+        type: build
+        objective: Escalate on both platforms from a low-privilege shell using a checklist you can re-run.
+        build: >
+          Run a Linux enumeration pass (sudo, SUID, capabilities, cron, writable units)
+          and a Windows pass (token privileges, unquoted paths, service ACLs) against lab
+          hosts, then exploit one finding on each.
+        done_when:
+          - 'one root and one SYSTEM shell, each with the command and the misconfiguration named'
+          - 'every escalation has a one-line fix and a detection that would have caught it'
+          - 'the checklist is a script or document you can hand to someone else'
+        sources:
+          - title: GTFOBins — Unix binaries that escalate for you
+            url: https://gtfobins.github.io/
+            kind: primary
+          - title: LOLBAS — the Windows equivalent
+            url: https://lolbas-project.github.io/
+            kind: primary
+          - title: HackTricks — privilege escalation checklists
+            url: https://book.hacktricks.wiki/
+            kind: practice
+
+      - slug: 10-ad-lab-report
+        title: Full AD lab and report
+        day: 10
+        minutes: 180
+        type: ship
+        objective: Chain the lab to Domain Admin and hand over the engagement report.
+        build: >
+          From a single low-privilege account, chain enumeration, credential access,
+          lateral movement, and escalation to Domain Admin, keeping a timestamped log.
+          Deliver the report: scope, timeline, findings with CVSS, detections, and
+          remediation priorities.
+        done_when:
+          - 'the timeline is reconstructed from logs and command history with timestamps, not memory'
+          - 'every hop has a finding, and every finding has a fix the client can verify'
+          - 'credentials are redacted, cleanup is evidenced, and the snapshot name is in the report'
+        sources:
+          - title: FIRST — CVSS 3.1 for the findings
+            url: https://www.first.org/cvss/
+            kind: primary
+          - title: GOAD — the domain to run the chain against
+            url: https://github.com/Orange-Cyberdefense/GOAD
+            kind: practice
+          - title: The DFIR Report — how a real intrusion reads, for structure
+            url: https://www.thedfirreport.com/
+            kind: practice
