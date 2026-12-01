@@ -10,9 +10,9 @@ learner can do afterwards), **build** (a runnable artifact), **done when**
 (criteria a stranger could check). Prose exists to make the build possible and to
 name the failure modes.
 
-Before writing, name the reader you are writing for. Do not explain syntax they
-already know. Spend the words on *why* and on the specific trap. Write like a
-senior colleague pairing with them, not like a tutorial narrator.
+Read `LEARNER.md` before writing. Do not explain syntax the learner already knows.
+Spend the words on *why* and on the specific trap. Write like a senior colleague
+pairing with them, not like a tutorial narrator.
 
 ---
 
@@ -231,6 +231,10 @@ Question types: `single`, `multi`, `truefalse`, `short`, `predict`. Every
 question needs an `explanation`. Never add free-text LLM grading. Answer keys
 stay server-side; public GETs never include `answer`, `aliases`, or
 `explanation`. Validate with `tools/qa_learning.py`.
+
+When the recorded attempt cap is used up, the UI offers an unrecorded practice
+run. It uses the same questions and timer but creates no attempt row and cannot
+count as a pass. The API uses `{"practice": true}` on start and submit.
 
 ---
 
