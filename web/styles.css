@@ -618,6 +618,11 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
 }
 .course-hero .tagline { color: var(--text); font-size: 16.5px; max-width: 60ch; }
 .course-hero .desc { color: var(--dim); font-size: 14.5px; margin-top: 10px; max-width: 66ch; }
+.course-hero .course-outcome {
+  color: var(--text); font-size: 14.5px; margin-top: 10px; max-width: 66ch;
+  padding-left: 12px; border-left: 2px solid var(--accent);
+}
+.course-hero .course-prereq { color: var(--dim); font-size: 13.5px; margin-top: 8px; }
 .course-hero .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
 .course-hero .big-ring { padding-top: 4px; }
 

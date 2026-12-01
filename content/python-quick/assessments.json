@@ -1,0 +1,517 @@
+{
+  "checks": [
+    {
+      "id": "pq-01-check",
+      "session": "01-values",
+      "after": "the-idea",
+      "title": "Check: types and truth",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does `bool(\"0\")` return?",
+          "options": [
+            "False",
+            "True",
+            "0",
+            "TypeError"
+          ],
+          "answer": 1,
+          "explanation": "Truthiness looks at emptiness, not at what the text says. A one-character string is non-empty, so it is True."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "When should you use `is` rather than `==`?",
+          "options": [
+            "For every comparison",
+            "For numbers and strings",
+            "For `None`, `True`, `False`, and sentinels",
+            "For lists and dicts"
+          ],
+          "answer": 2,
+          "explanation": "`is` compares identity. It is the right test for singleton sentinels, not for values that merely compare equal."
+        }
+      ]
+    },
+    {
+      "id": "pq-02-check",
+      "session": "02-control-flow",
+      "after": "the-idea",
+      "title": "Check: branch shape",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does a guard clause do?",
+          "options": [
+            "Nests the happy path deeper",
+            "Returns early for a case the function will not handle",
+            "Catches every exception",
+            "Repeats the loop"
+          ],
+          "answer": 1,
+          "explanation": "A guard returns or raises early, so the normal path stays at the left margin and each failure is explicit."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`elif` is a safe place to handle an unexpected value.",
+          "answer": false,
+          "explanation": "An `elif`/`else` fallback can swallow a value that should be rejected. Return or raise explicitly for unexpected input."
+        }
+      ]
+    },
+    {
+      "id": "pq-03-check",
+      "session": "03-functions",
+      "after": "the-idea",
+      "title": "Check: function contracts",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Why is `def f(items=[])` a bug waiting to happen?",
+          "options": [
+            "Lists cannot be defaults",
+            "The same list is shared across calls",
+            "It makes the function slower",
+            "It changes the return type"
+          ],
+          "answer": 1,
+          "explanation": "Defaults are evaluated once at definition. A mutable default accumulates state between calls; use None and create the list inside."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Which function is easiest to test?",
+          "options": [
+            "One that reads a file and prints a summary",
+            "One that takes data and returns a value",
+            "One that reads a global and mutates it",
+            "One that sleeps and retries"
+          ],
+          "answer": 1,
+          "explanation": "Explicit inputs and a return value make the behaviour easy to assert without touching the filesystem, clock, or terminal."
+        }
+      ]
+    },
+    {
+      "id": "pq-04-check",
+      "session": "04-collections",
+      "after": "the-idea",
+      "title": "Check: choosing a structure",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which structure is best for 'have I seen this value'?",
+          "options": [
+            "A list",
+            "A set",
+            "A tuple",
+            "A string"
+          ],
+          "answer": 1,
+          "explanation": "A set answers membership in roughly constant time and enforces uniqueness. A list scan grows with the number of items."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "How do you make a top-N sort deterministic when counts tie?",
+          "options": [
+            "Sort only by count",
+            "Add a second key such as the name",
+            "Use a set",
+            "Reverse the list"
+          ],
+          "answer": 1,
+          "explanation": "A stable, documented tie-break keeps output identical across runs. Sorting by count alone leaves tied order up to the input order."
+        }
+      ]
+    },
+    {
+      "id": "pq-05-check",
+      "session": "05-files",
+      "after": "the-idea",
+      "title": "Check: file hygiene",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Why specify `encoding=\"utf-8\"` when opening a text file?",
+          "options": [
+            "It makes reads faster",
+            "It avoids platform-default decoding surprises",
+            "It compresses the file",
+            "It is required by pathlib"
+          ],
+          "answer": 1,
+          "explanation": "The platform default can vary. Explicit UTF-8 makes the tool behave the same on every machine."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "What is the advantage of iterating a file handle over `read_text().splitlines()`?",
+          "options": [
+            "It is the only way to read a file",
+            "It uses memory proportional to one line, not the whole file",
+            "It skips malformed lines automatically",
+            "It preserves binary data"
+          ],
+          "answer": 1,
+          "explanation": "Iteration streams the file. Reading everything into memory can be a problem for large logs."
+        }
+      ]
+    },
+    {
+      "id": "pq-06-check",
+      "session": "06-json-errors",
+      "after": "the-idea",
+      "title": "Check: parse, then validate",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does `json.loads(\"null\")` return?",
+          "options": [
+            "An empty list",
+            "None",
+            "An error",
+            "The string 'null'"
+          ],
+          "answer": 1,
+          "explanation": "JSON null maps to Python None. A parser must validate the top-level type before iterating."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Which exception should you catch for malformed JSON text?",
+          "options": [
+            "Exception",
+            "json.JSONDecodeError",
+            "KeyError",
+            "SystemExit"
+          ],
+          "answer": 1,
+          "explanation": "Catch the narrow exception. Catching Exception hides programming errors along with the parse failure."
+        }
+      ]
+    },
+    {
+      "id": "pq-07-check",
+      "session": "07-cli",
+      "after": "the-idea",
+      "title": "Check: command-line behaviour",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which stream should a usage error go to?",
+          "options": [
+            "stdout",
+            "stderr",
+            "A log file",
+            "The exit code"
+          ],
+          "answer": 1,
+          "explanation": "stderr keeps diagnostics out of pipelines. stdout is for the result the caller asked for."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "What exit code should a command-line usage error use by convention?",
+          "options": [
+            "0",
+            "1",
+            "2",
+            "127"
+          ],
+          "answer": 2,
+          "explanation": "2 is the conventional usage error used by argparse. 1 is a general runtime failure; 0 means success."
+        }
+      ]
+    },
+    {
+      "id": "pq-08-check",
+      "session": "08-tests",
+      "after": "the-idea",
+      "title": "Check: assertions that catch regressions",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "How do you assert that a function rejects bad input?",
+          "options": [
+            "Call it and ignore the result",
+            "Use `pytest.raises` with the expected exception",
+            "Assert the result is None",
+            "Wrap it in a try/except that passes"
+          ],
+          "answer": 1,
+          "explanation": "The expected exception type is the contract. A passing try/except does not prove the right failure occurred."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Which assertion is strongest?",
+          "options": [
+            "assert result",
+            "assert result is not None",
+            "assert result == [(\"api\", 2)]",
+            "assert len(result) > 0"
+          ],
+          "answer": 2,
+          "explanation": "The exact value encodes both the content and the order. The others pass for many incorrect results."
+        }
+      ]
+    },
+    {
+      "id": "pq-09-check",
+      "session": "09-modules",
+      "after": "the-idea",
+      "title": "Check: import boundaries",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What should `python -m triage` run?",
+          "options": [
+            "Any file named triage.py in the current directory",
+            "The `triage/__main__.py` module in the package",
+            "The installed tests",
+            "The README"
+          ],
+          "answer": 1,
+          "explanation": "`-m package` executes the package's `__main__.py`. That file should call the same `main()` as the console script."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Why is printing at import time a problem?",
+          "options": [
+            "It is slower",
+            "Importers and tests get unexpected output and side effects",
+            "Python forbids it",
+            "It breaks the type checker"
+          ],
+          "answer": 1,
+          "explanation": "Import should define names. Side effects at import make modules hard to reuse and test; put them in a function."
+        }
+      ]
+    },
+    {
+      "id": "pq-10-check",
+      "session": "10-capstone",
+      "after": "the-idea",
+      "title": "Check: finishing",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What proves the tool is installable?",
+          "options": [
+            "It runs in the source checkout",
+            "It installs into a clean environment and runs from outside the source tree",
+            "It has a README",
+            "It passes one manual test"
+          ],
+          "answer": 1,
+          "explanation": "A clean install removes the source tree from the path and exposes missing files or undeclared dependencies."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "What should happen to a malformed log line?",
+          "options": [
+            "It is silently dropped",
+            "It is counted and reported with its line number",
+            "The tool crashes",
+            "It is written to stdout as an error"
+          ],
+          "answer": 1,
+          "explanation": "Silent drops make the summary lie. Count and report the bad input so the operator can decide."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "pq-final",
+    "kind": "exam",
+    "title": "Python Quick — final",
+    "pass": 0.8,
+    "minutes": 25,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "pq-e01",
+        "type": "single",
+        "session": "01-values",
+        "prompt": "Which value is falsy?",
+        "options": [
+          "\"0\"",
+          "[0]",
+          "0.0",
+          "\" \""
+        ],
+        "answer": 2,
+        "explanation": "0.0 is zero, so it is falsy. The string \"0\", the list [0], and the space string are all non-empty and truthy."
+      },
+      {
+        "id": "pq-e02",
+        "type": "single",
+        "session": "01-values",
+        "prompt": "What does `parse_port` need to reject?",
+        "options": [
+          "Only non-numeric text",
+          "Non-numeric text, empty input, and out-of-range numbers",
+          "Only values above 1024",
+          "Only negative numbers"
+        ],
+        "answer": 1,
+        "explanation": "A port is an integer in a range. Text, empty input, and values outside 1-65535 are all invalid."
+      },
+      {
+        "id": "pq-e03",
+        "type": "single",
+        "session": "02-control-flow",
+        "prompt": "Why prefer an early return over a deep `else` ladder?",
+        "options": [
+          "It runs faster",
+          "It keeps the happy path visible and each refusal explicit",
+          "It avoids exceptions",
+          "It is required by PEP 8"
+        ],
+        "answer": 1,
+        "explanation": "The shape is the point: handle the cases you will not process, then let the normal path continue."
+      },
+      {
+        "id": "pq-e04",
+        "type": "single",
+        "session": "02-control-flow",
+        "prompt": "A line contains both WARN and ERROR. What should `classify` do if ERROR wins?",
+        "options": [
+          "Return warn because it appears first",
+          "Return error before the warn check",
+          "Return both",
+          "Raise an error"
+        ],
+        "answer": 1,
+        "explanation": "Order the checks by priority. If ERROR wins, test it before WARN and document the rule."
+      },
+      {
+        "id": "pq-e05",
+        "type": "single",
+        "session": "03-functions",
+        "prompt": "What is a pure function?",
+        "options": [
+          "A function with no arguments",
+          "A function whose result depends only on its arguments and which has no side effects",
+          "A function that returns None",
+          "A function in a module"
+        ],
+        "answer": 1,
+        "explanation": "Same inputs, same output, no hidden state or I/O. Pure functions are the easiest part of a tool to test."
+      },
+      {
+        "id": "pq-e06",
+        "type": "single",
+        "session": "04-collections",
+        "prompt": "Which structure counts occurrences by key?",
+        "options": [
+          "A list of unique values",
+          "A dict mapping key to count",
+          "A set of keys",
+          "A tuple of pairs"
+        ],
+        "answer": 1,
+        "explanation": "A dict is the natural counter. `Counter` is a dict subclass that does the same job with less code."
+      },
+      {
+        "id": "pq-e07",
+        "type": "single",
+        "session": "05-files",
+        "prompt": "What does `with path.open(...) as handle:` guarantee?",
+        "options": [
+          "The file is parsed as JSON",
+          "The file is closed when the block exits, including on error",
+          "The file is locked for writing",
+          "The file is read into memory"
+        ],
+        "answer": 1,
+        "explanation": "The context manager closes the file on normal exit and on exception. It does not imply parsing or locking."
+      },
+      {
+        "id": "pq-e08",
+        "type": "single",
+        "session": "06-json-errors",
+        "prompt": "A record is missing `source`. What should the error message name?",
+        "options": [
+          "Only 'invalid input'",
+          "The record index and the missing field",
+          "The whole file contents",
+          "The Python traceback"
+        ],
+        "answer": 1,
+        "explanation": "Context lets the operator find the record and fix it. A generic message forces a manual search."
+      },
+      {
+        "id": "pq-e09",
+        "type": "single",
+        "session": "07-cli",
+        "prompt": "Where should the tool print its summary?",
+        "options": [
+          "stderr",
+          "stdout",
+          "Both",
+          "A log file"
+        ],
+        "answer": 1,
+        "explanation": "stdout carries the result a pipeline expects. Diagnostics and errors go to stderr."
+      },
+      {
+        "id": "pq-e10",
+        "type": "single",
+        "session": "08-tests",
+        "prompt": "What makes a failing test useful?",
+        "options": [
+          "It is long",
+          "It names the behaviour and shows the expected versus actual value",
+          "It uses mocks everywhere",
+          "It always passes"
+        ],
+        "answer": 1,
+        "explanation": "A useful failure tells you what broke without reading the source. The assertion message and test name carry that."
+      },
+      {
+        "id": "pq-e11",
+        "type": "single",
+        "session": "09-modules",
+        "prompt": "Which command runs a package's `__main__.py`?",
+        "options": [
+          "python package.py",
+          "python -m package",
+          "python package/__init__.py",
+          "python -c package"
+        ],
+        "answer": 1,
+        "explanation": "`-m package` imports the package and runs its `__main__` module. Running a file directly changes the import path."
+      },
+      {
+        "id": "pq-e12",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "What is the best final check for the capstone?",
+        "options": [
+          "It runs on your machine",
+          "A fresh environment installs it and follows the README to a working run",
+          "The code is long",
+          "The tests use no fixtures"
+        ],
+        "answer": 1,
+        "explanation": "The clean install and documented run are reproducible by someone else. Your machine has state that can hide missing steps."
+      }
+    ]
+  }
+}

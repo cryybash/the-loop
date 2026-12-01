@@ -1,0 +1,641 @@
+{
+  "checks": [
+    {
+      "id": "wq-01-check",
+      "session": "01-git",
+      "after": "the-idea",
+      "title": "Check: commits and branches",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What is a branch in Git?",
+          "options": [
+            "A copy of the repository",
+            "A movable name for a commit",
+            "A remote server",
+            "A list of changed files"
+          ],
+          "answer": 1,
+          "explanation": "A branch is a pointer to a commit. Creating one is cheap because it does not copy history."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Adding a file to `.gitignore` removes it from history if it was already committed.",
+          "answer": false,
+          "explanation": "Ignore rules affect untracked files. A tracked file stays tracked, and a committed secret remains in history."
+        }
+      ]
+    },
+    {
+      "id": "wq-02-check",
+      "session": "02-http",
+      "after": "the-idea",
+      "title": "Check: methods and statuses",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which method is safe and idempotent?",
+          "options": [
+            "POST",
+            "GET",
+            "PATCH",
+            "CONNECT"
+          ],
+          "answer": 1,
+          "explanation": "GET should not change state and repeating it should have the same effect. POST is neither safe nor idempotent."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "A static server returns `501` for `POST /`. What does that mean?",
+          "options": [
+            "The path does not exist",
+            "The server does not implement that method for that resource",
+            "The client is not authenticated",
+            "The request body is too large"
+          ],
+          "answer": 1,
+          "explanation": "501 is 'not implemented'. A missing path is 404; the method is understood but unsupported here."
+        }
+      ]
+    },
+    {
+      "id": "wq-03-check",
+      "session": "03-api",
+      "after": "the-idea",
+      "title": "Check: API contract",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What should a successful create return?",
+          "options": [
+            "200 with no body",
+            "201 with a Location header and the created representation",
+            "204 with the new ID in a cookie",
+            "302 to the list"
+          ],
+          "answer": 1,
+          "explanation": "201 Created names the new resource with Location and usually returns its representation."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "A PATCH omits a field. What must the spec decide?",
+          "options": [
+            "Whether omitted means unchanged or cleared",
+            "The HTTP version",
+            "The database engine",
+            "The log format"
+          ],
+          "answer": 0,
+          "explanation": "PATCH semantics are a contract. Without a rule, clients and servers guess differently."
+        }
+      ]
+    },
+    {
+      "id": "wq-04-check",
+      "session": "04-data",
+      "after": "the-idea",
+      "title": "Check: constraints",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What makes SQLite enforce foreign keys?",
+          "options": [
+            "Declaring the key in the schema",
+            "A per-connection `PRAGMA foreign_keys=ON`",
+            "Creating an index",
+            "Using a transaction"
+          ],
+          "answer": 1,
+          "explanation": "The schema declares the key, but enforcement is a connection setting. Without the pragma, orphan rows are accepted."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "A `UNIQUE` column in SQLite allows multiple rows with which value?",
+          "options": [
+            "An empty string",
+            "NULL",
+            "Zero",
+            "The same duplicate value"
+          ],
+          "answer": 1,
+          "explanation": "SQL treats NULLs as distinct for uniqueness, so multiple NULLs are allowed. Use a check or a sentinel if that is wrong."
+        }
+      ]
+    },
+    {
+      "id": "wq-05-check",
+      "session": "05-tests",
+      "after": "the-idea",
+      "title": "Check: tests that catch regressions",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Where should a mock go in a unit test?",
+          "options": [
+            "Around the function under test",
+            "At the boundary you do not control",
+            "Around every assertion",
+            "Everywhere, to keep tests fast"
+          ],
+          "answer": 1,
+          "explanation": "Mock the network, clock, or filesystem boundary. Mocking the function under test tests the mock."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Which assertion is most likely to catch a real regression?",
+          "options": [
+            "assert result",
+            "assert result is not None",
+            "assert result == expected_value",
+            "assert True"
+          ],
+          "answer": 2,
+          "explanation": "The exact expected value encodes the behaviour. Truthiness checks pass for many wrong results."
+        }
+      ]
+    },
+    {
+      "id": "wq-06-check",
+      "session": "06-package",
+      "after": "the-idea",
+      "title": "Check: packaging",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Why use a `src/` layout?",
+          "options": [
+            "It makes imports faster",
+            "It keeps the checkout from masking a packaging bug",
+            "It removes the need for tests",
+            "It pins dependencies"
+          ],
+          "answer": 1,
+          "explanation": "With the package under `src/`, a clean environment can only import the installed package, which exposes missing files."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "What is the purpose of an upper bound like `<1` on a dependency?",
+          "options": [
+            "To make installs slower",
+            "To avoid an untested future major release",
+            "To pin the exact version",
+            "To remove the lock file"
+          ],
+          "answer": 1,
+          "explanation": "A major release may break the API. The bound says which range you have tested; a lock file records one exact resolution."
+        }
+      ]
+    },
+    {
+      "id": "wq-07-check",
+      "session": "07-service",
+      "after": "the-idea",
+      "title": "Check: the HTTP boundary",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A request body misses a required field. Which status is appropriate by default in FastAPI?",
+          "options": [
+            "200",
+            "201",
+            "422",
+            "500"
+          ],
+          "answer": 2,
+          "explanation": "The request is well-formed HTTP but fails validation, so 422 is the default. Map it to the documented error shape."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Where should storage logic live relative to the endpoint?",
+          "options": [
+            "Inside the route function",
+            "In a store module behind a boundary",
+            "In the Pydantic model",
+            "In the README"
+          ],
+          "answer": 1,
+          "explanation": "A store boundary keeps SQL and transactions in one place and makes the handler easy to test."
+        }
+      ]
+    },
+    {
+      "id": "wq-08-check",
+      "session": "08-persistence",
+      "after": "the-idea",
+      "title": "Check: transactions and parameters",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A bookmark insert succeeds but the tag insert fails. What should happen?",
+          "options": [
+            "The bookmark stays without tags",
+            "The whole operation rolls back",
+            "The server retries forever",
+            "The database ignores the failure"
+          ],
+          "answer": 1,
+          "explanation": "One logical operation belongs in one transaction. A partial write leaves inconsistent state."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Why use `?` placeholders instead of f-strings in SQL?",
+          "options": [
+            "They are shorter",
+            "They bind values separately and prevent injection",
+            "They make queries faster than indexes",
+            "They avoid transactions"
+          ],
+          "answer": 1,
+          "explanation": "Binding keeps data out of the query structure. String formatting lets input become SQL."
+        }
+      ]
+    },
+    {
+      "id": "wq-09-check",
+      "session": "09-config",
+      "after": "the-idea",
+      "title": "Check: config and access",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Production starts with no token set. What should the service do?",
+          "options": [
+            "Use a default token",
+            "Start and log a warning",
+            "Refuse to start",
+            "Allow all writes"
+          ],
+          "answer": 2,
+          "explanation": "Fail closed. A default token is a public token, and a warning is easy to miss."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "A caller is authenticated but not allowed to delete. Which status fits?",
+          "options": [
+            "401",
+            "403",
+            "404",
+            "500"
+          ],
+          "answer": 1,
+          "explanation": "401 means missing or invalid credentials; 403 means the identity is known but the action is forbidden."
+        }
+      ]
+    },
+    {
+      "id": "wq-10-check",
+      "session": "10-observability",
+      "after": "the-idea",
+      "title": "Check: traceable requests",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What is the point of a request ID?",
+          "options": [
+            "It authenticates the caller",
+            "It ties one request's log, response, and errors together",
+            "It replaces a password",
+            "It makes the response smaller"
+          ],
+          "answer": 1,
+          "explanation": "The ID is a correlation key. It is not a secret and must not be used for authorization."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Why keep liveness and readiness separate?",
+          "options": [
+            "They use different ports by law",
+            "A dependency outage should not restart a healthy process",
+            "Readiness is only for databases",
+            "Liveness checks are optional"
+          ],
+          "answer": 1,
+          "explanation": "Liveness says the process is alive; readiness says it can serve. Mixing them can cause restart loops during an outage."
+        }
+      ]
+    },
+    {
+      "id": "wq-11-check",
+      "session": "11-readme",
+      "after": "the-idea",
+      "title": "Check: docs that work",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What belongs near the top of a README?",
+          "options": [
+            "The full history of the project",
+            "The copy-paste install and run commands",
+            "A list of every dependency's license",
+            "The author's biography"
+          ],
+          "answer": 1,
+          "explanation": "The first five minutes are for getting it running. History and detail come after the working path."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "What makes a runbook step usable under stress?",
+          "options": [
+            "A general suggestion",
+            "A command with the expected result",
+            "A link to a wiki",
+            "A note to ask the author"
+          ],
+          "answer": 1,
+          "explanation": "The operator needs an action and a way to tell whether it worked. 'Check the logs' is a hint."
+        }
+      ]
+    },
+    {
+      "id": "wq-12-check",
+      "session": "12-capstone",
+      "after": "the-idea",
+      "title": "Check: shipping evidence",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which proves the service survives a restart?",
+          "options": [
+            "The code has a database module",
+            "A row created before the restart is returned after it",
+            "The README says it persists",
+            "The tests mock the database"
+          ],
+          "answer": 1,
+          "explanation": "The proof is an observed row before and after a real restart, not a claim or a mock."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Why test from a clean checkout?",
+          "options": [
+            "To make the test slower",
+            "To prove the docs and packaging do not depend on your local state",
+            "To avoid writing tests",
+            "To reset Git"
+          ],
+          "answer": 1,
+          "explanation": "A clean checkout removes the virtualenv, database, and caches that can hide missing steps."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "wq-final",
+    "kind": "exam",
+    "title": "Software Engineering Quick — final",
+    "pass": 0.8,
+    "minutes": 25,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "wq-e01",
+        "type": "single",
+        "session": "01-git",
+        "prompt": "What does `git diff --staged` compare?",
+        "options": [
+          "Working tree and index",
+          "Index and HEAD",
+          "Two branches",
+          "Remote and local"
+        ],
+        "answer": 1,
+        "explanation": "`--staged` shows what the next commit would add, comparing the index with HEAD."
+      },
+      {
+        "id": "wq-e02",
+        "type": "single",
+        "session": "01-git",
+        "prompt": "A secret was committed and then deleted in a later commit. What is required?",
+        "options": [
+          "Nothing; it is gone",
+          "Rotate the secret and decide whether to rewrite history",
+          "Add it to .gitignore",
+          "Rename the file"
+        ],
+        "answer": 1,
+        "explanation": "The old commit still contains it. Rotate first; history rewriting is a separate, deliberate decision."
+      },
+      {
+        "id": "wq-e03",
+        "type": "single",
+        "session": "02-http",
+        "prompt": "Which pair correctly describes POST?",
+        "options": [
+          "Safe and idempotent",
+          "Not safe, not idempotent",
+          "Safe, not idempotent",
+          "Not safe, idempotent"
+        ],
+        "answer": 1,
+        "explanation": "POST may change state and repeating it may create another resource. A retry needs an idempotency key or a check."
+      },
+      {
+        "id": "wq-e04",
+        "type": "single",
+        "session": "02-http",
+        "prompt": "A server returns `200` with `{\"error\": \"not found\"}`. What is wrong?",
+        "options": [
+          "Nothing",
+          "The status code hides the failure from clients and metrics",
+          "The JSON is invalid",
+          "It should be 201"
+        ],
+        "answer": 1,
+        "explanation": "The status is part of the contract. A 404 should be a 404 so caches, clients, and monitoring can act on it."
+      },
+      {
+        "id": "wq-e05",
+        "type": "single",
+        "session": "03-api",
+        "prompt": "Which URL follows resource-oriented design?",
+        "options": [
+          "/getBookmarks",
+          "/bookmarks?limit=20",
+          "/create-bookmark",
+          "/bookmarks/doDelete"
+        ],
+        "answer": 1,
+        "explanation": "The noun is the resource; query parameters shape the collection. Verbs belong in methods."
+      },
+      {
+        "id": "wq-e06",
+        "type": "single",
+        "session": "03-api",
+        "prompt": "What should a `409` communicate?",
+        "options": [
+          "The server crashed",
+          "The request conflicts with the current state, such as a duplicate",
+          "The client is unauthenticated",
+          "The path is missing"
+        ],
+        "answer": 1,
+        "explanation": "409 is a state conflict. A duplicate URL or a version mismatch fits; a bad body is 400/422."
+      },
+      {
+        "id": "wq-e07",
+        "type": "single",
+        "session": "04-data",
+        "prompt": "Why is a foreign key not enough on its own in SQLite?",
+        "options": [
+          "It only works with MySQL",
+          "Enforcement requires `PRAGMA foreign_keys=ON` per connection",
+          "It cannot reference a primary key",
+          "It is only for indexes"
+        ],
+        "answer": 1,
+        "explanation": "The schema declares the rule, but each connection must enable enforcement."
+      },
+      {
+        "id": "wq-e08",
+        "type": "single",
+        "session": "04-data",
+        "prompt": "When should you add an index?",
+        "options": [
+          "For every column",
+          "For a query you run and have measured",
+          "Only on primary keys",
+          "Never; indexes are harmful"
+        ],
+        "answer": 1,
+        "explanation": "Indexes cost write time and space. Add them for measured queries and confirm with the query plan."
+      },
+      {
+        "id": "wq-e09",
+        "type": "single",
+        "session": "05-tests",
+        "prompt": "Which test best documents a rejection rule?",
+        "options": [
+          "A test that calls the function and prints the result",
+          "A test that expects the specific exception and message",
+          "A test with no assertions",
+          "A test that mocks the validator"
+        ],
+        "answer": 1,
+        "explanation": "The expected exception is the contract. Printing or mocking the validator would not prove the rule."
+      },
+      {
+        "id": "wq-e10",
+        "type": "single",
+        "session": "06-package",
+        "prompt": "What does a console script entry point let a user do?",
+        "options": [
+          "Run the package as a command after install",
+          "Bypass tests",
+          "Skip the virtualenv",
+          "Publish to PyPI automatically"
+        ],
+        "answer": 0,
+        "explanation": "The entry point creates a command that calls a function in the installed package."
+      },
+      {
+        "id": "wq-e11",
+        "type": "single",
+        "session": "07-service",
+        "prompt": "Why keep route handlers thin?",
+        "options": [
+          "FastAPI requires it",
+          "Validation, storage, and policy are easier to test separately",
+          "Thin handlers use less memory",
+          "It removes the need for status codes"
+        ],
+        "answer": 1,
+        "explanation": "Separating concerns makes each piece testable and keeps the boundary visible."
+      },
+      {
+        "id": "wq-e12",
+        "type": "single",
+        "session": "08-persistence",
+        "prompt": "What does a transaction guarantee for a multi-row create?",
+        "options": [
+          "Every row is written, or none is",
+          "The rows are written faster",
+          "The rows are encrypted",
+          "The response is cached"
+        ],
+        "answer": 0,
+        "explanation": "Atomicity. A failure rolls the whole logical operation back, so no partial state remains."
+      },
+      {
+        "id": "wq-e13",
+        "type": "single",
+        "session": "09-config",
+        "prompt": "Which value should never be committed?",
+        "options": [
+          "The database schema",
+          "A bearer token or password",
+          "The port number",
+          "The Python version"
+        ],
+        "answer": 1,
+        "explanation": "Secrets belong in the environment or a secret manager, never in Git."
+      },
+      {
+        "id": "wq-e14",
+        "type": "single",
+        "session": "10-observability",
+        "prompt": "Which log line is safe and useful?",
+        "options": [
+          "The full request body and Authorization header",
+          "method, path, status, duration, request ID",
+          "The user's password hashed with SHA-256",
+          "Only the word 'error'"
+        ],
+        "answer": 1,
+        "explanation": "It supports debugging without secrets or personal data. The others leak, or say nothing."
+      },
+      {
+        "id": "wq-e15",
+        "type": "single",
+        "session": "11-readme",
+        "prompt": "A README's install command fails in a clean checkout. What is the likely problem?",
+        "options": [
+          "The reader is wrong",
+          "The docs depend on local state or an unstated step",
+          "Git is broken",
+          "The service is too small"
+        ],
+        "answer": 1,
+        "explanation": "A clean checkout exposes missing prerequisites, undeclared files, and steps that only existed in the author's environment."
+      },
+      {
+        "id": "wq-e16",
+        "type": "single",
+        "session": "12-capstone",
+        "prompt": "What is the strongest evidence that the capstone is shippable?",
+        "options": [
+          "A screenshot of the running server",
+          "A clean checkout followed by the README, with tests and a restart proof",
+          "A long README",
+          "A passing test that mocks everything"
+        ],
+        "answer": 1,
+        "explanation": "The clean checkout plus tests plus observed persistence is reproducible. A screenshot or a mock-heavy test is not."
+      }
+    ]
+  }
+}

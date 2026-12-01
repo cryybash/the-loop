@@ -1,0 +1,72 @@
+slug: networking-quick
+title: Networking Quick
+tagline: Read one packet, then explain the whole conversation
+description: >
+  Eight sessions that turn "the network is broken" into a claim you can test.
+  You start with one packet and its headers, then follow an exchange from ARP to
+  TLS and write down what each layer decided. Every capture is on your own
+  machine or a lab host. No scanning networks you do not own.
+accent: "#79c0ff"
+language: networking
+status: active
+group: Core
+order: 2
+focus: [tcp-ip, packets, troubleshooting]
+track: networking
+variant: quick
+level: foundation
+prerequisites: []
+hours: 16
+outcome: "Capture a client-to-server exchange and explain each layer's decision."
+capstone: 08-capstone
+weeks:
+  - slug: week-1
+    title: The wire
+    subtitle: frames, addresses, subnets, transport
+    outcome: Read a packet as nested headers and do subnet math without a calculator.
+    sessions:
+      - slug: 01-layers
+        title: One packet, four headers
+        day: 1
+        minutes: 75
+        type: build
+      - slug: 02-ethernet-arp
+        title: Ethernet and ARP
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-ip-cidr
+        title: IP addresses and CIDR
+        day: 3
+        minutes: 75
+        type: build
+      - slug: 04-tcp-udp
+        title: TCP and UDP
+        day: 4
+        minutes: 90
+        type: build
+  - slug: week-2
+    title: The conversation
+    subtitle: names, requests, captures, proof
+    outcome: Follow one exchange from name lookup to response and prove where it failed.
+    sessions:
+      - slug: 05-dns
+        title: DNS and names
+        day: 5
+        minutes: 75
+        type: build
+      - slug: 06-http-tls
+        title: HTTP and TLS
+        day: 6
+        minutes: 90
+        type: build
+      - slug: 07-capture
+        title: The capture lab
+        day: 7
+        minutes: 90
+        type: build
+      - slug: 08-capstone
+        title: Explain a full exchange
+        day: 8
+        minutes: 120
+        type: project

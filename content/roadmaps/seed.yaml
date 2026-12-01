@@ -50,3 +50,381 @@
           session: 11-evidence-reporting
         - title: Publish two public writeups
           note: Redact client names, IPs, credentials, and flags.
+
+- slug: linux-sysadmin-sre
+  title: Linux Sysadmin → SRE
+  subtitle: Run it, observe it, automate it, keep it up
+  accent: "#8bd5ca"
+  milestones:
+    - title: Host
+      note: The shell is the interface. Permissions are the first security control.
+      nodes:
+        - title: Shell and paths
+          course: linux-admin-quick
+          session: 01-shell
+        - title: Permissions you can prove
+          course: linux-admin-quick
+          session: 03-permissions
+        - title: The network underneath the host
+          course: networking
+          session: 01-layers
+        - title: Boot sequence and targets
+          course: linux-admin-deep
+          session: 01-boot
+        - title: Disks, LVM, and mounts
+          course: linux-admin-deep
+          session: 04-storage
+    - title: Services
+      note: A service is a unit, an owner, an address, and a log stream.
+      nodes:
+        - title: Units and the service manager
+          course: linux-admin-quick
+          session: 05-systemd
+        - title: Logs and the journal
+          course: linux-admin-quick
+          session: 06-logs
+        - title: SSH and keys
+          course: linux-admin-quick
+          session: 08-ssh
+        - title: Unit dependencies and overrides
+          course: linux-admin-deep
+          session: 07-systemd
+        - title: Timers and scheduled work
+          course: linux-admin-deep
+          session: 08-timers
+        - title: Structured queries and correlation
+          course: linux-admin-deep
+          session: 10-journald
+    - title: Operate it
+      note: If someone else cannot follow the runbook, the service is not finished.
+      nodes:
+        - title: Run the service
+          course: linux-admin-quick
+          session: 09-service
+        - title: Harden it and write the runbook
+          course: linux-admin-quick
+          session: 10-hardening
+        - title: Backups and restore drills
+          course: linux-admin-deep
+          session: 20-backups
+        - title: Alerts that deserve a page
+          course: linux-admin-deep
+          session: 22-alerting
+        - title: Bare OS to monitored service
+          course: linux-admin-deep
+          session: 30-capstone
+        - title: Rebuild the host from the runbook
+          note: Start from a fresh VM, follow only the written steps, and fix every place you had to remember something.
+
+- slug: network-foundations-soc
+  title: Network Foundations → SOC
+  subtitle: Read the wire first, then defend it
+  accent: "#79c0ff"
+  milestones:
+    - title: The wire
+      note: You cannot triage an alert you cannot picture on the wire.
+      nodes:
+        - title: One packet, four headers
+          course: networking-quick
+          session: 01-layers
+        - title: Subnet math and the route table
+          course: networking-quick
+          session: 03-ip-cidr
+        - title: TCP, UDP, and the states that matter
+          course: networking-quick
+          session: 04-tcp-udp
+    - title: The conversation
+      note: Names and requests are where most "network" incidents actually live.
+      nodes:
+        - title: DNS and negative answers
+          course: networking-quick
+          session: 05-dns
+        - title: HTTP and TLS
+          course: networking-quick
+          session: 06-http-tls
+        - title: Capture and explain an exchange
+          course: networking-quick
+          session: 08-capstone
+        - title: QoS and queueing
+          course: networking
+          session: 15-qos
+        - title: TLS handshake internals
+          course: networking
+          session: 18-tls-internals
+        - title: Packet analysis at scale
+          course: networking
+          session: 20-packet-analysis
+        - title: Explain and reproduce a full exchange
+          course: networking
+          session: 24-capstone
+    - title: Defensive practice
+      note: Take the wire reading into an alert queue and prove a disposition.
+      nodes:
+        - title: SOC workflow and triage
+          course: cyber-blue
+          session: 01-soc-triage
+        - title: Blue Team Labs — try one alert
+          url: https://blueteamlabs.online/
+          note: Pick one alert, write the timeline, and defend the disposition.
+
+- slug: security-foundations
+  title: Security Foundations
+  subtitle: Model it, control it, prove it, then pick a side
+  accent: "#ff7b72"
+  milestones:
+    - title: Model
+      note: Name the assets and the boundaries before you buy a tool.
+      nodes:
+        - title: Threat modeling
+          course: security-quick
+          session: 01-threat-model
+        - title: CIA and risk
+          course: security-quick
+          session: 02-cia-risk
+        - title: Legal and ethical scope
+          course: security-quick
+          session: 09-legal
+    - title: Control
+      note: Identity, access, and crypto are the controls every path reuses.
+      nodes:
+        - title: Identity and authentication
+          course: security-quick
+          session: 03-identity
+        - title: Authorization
+          course: security-quick
+          session: 04-authorization
+        - title: Crypto primitives
+          course: security-quick
+          session: 05-crypto
+        - title: Secure design
+          course: cyber-core
+          session: 16-secure-design
+        - title: Supply chain
+          course: cyber-core
+          session: 17-supply-chain
+        - title: Cloud identity and exposure
+          course: cyber-core
+          session: 18-cloud
+        - title: Container least privilege
+          course: cyber-core
+          session: 19-container
+        - title: API authorization review
+          course: cyber-core
+          session: 20-api
+    - title: Prove
+      note: A finding without evidence and a report is not finished work.
+      nodes:
+        - title: Logging and detection
+          course: security-quick
+          session: 07-logging
+        - title: Incident basics
+          course: security-quick
+          session: 08-incident
+        - title: Threat model and control map
+          course: security-quick
+          session: 10-capstone
+        - title: Network security and segmentation
+          course: cyber-core
+          session: 13-network-security
+        - title: Host security
+          course: cyber-core
+          session: 14-host-security
+        - title: Detection engineering
+          course: cyber-core
+          session: 21-detection-engineering
+        - title: Threat hunting
+          course: cyber-core
+          session: 22-threat-hunting
+        - title: Incident response
+          course: cyber-core
+          session: 23-incident-response
+        - title: Security program capstone
+          course: cyber-core
+          session: 24-capstone
+    - title: Choose a direction
+      note: The quick course is the trunk. Pick one deep path next.
+      nodes:
+        - title: Blue team — SOC triage
+          course: cyber-blue
+          session: 01-soc-triage
+        - title: Red team — initial access concepts
+          course: cyber-red
+          session: 01-initial-access
+        - title: PortSwigger — one AppSec topic
+          url: https://portswigger.net/web-security
+          note: Finish the labs for one topic and write the fix you would ship.
+
+- slug: software-engineer
+  title: Software Engineer
+  subtitle: From a blank repo to a service someone else can run
+  accent: "#bc8cff"
+  milestones:
+    - title: Language
+      note: Fluency first. The service is hard enough without fighting syntax.
+      nodes:
+        - title: The core data model
+          course: python-reboot
+          session: 01-core-data-model
+        - title: Functions
+          course: python-reboot
+          session: 05-functions
+        - title: Tests and types
+          course: python-reboot
+          session: 11-pytest
+    - title: Contract
+      note: Write down the promise before you write the endpoint.
+      nodes:
+        - title: Git and the commit graph
+          course: swe-quick
+          session: 01-git
+        - title: HTTP as a contract
+          course: swe-quick
+          session: 02-http
+        - title: Design the API
+          course: swe-quick
+          session: 03-api
+    - title: Build
+      note: Data, endpoints, and a boundary that survives a restart.
+      nodes:
+        - title: Model the data
+          course: swe-quick
+          session: 04-data
+        - title: Build the service
+          course: swe-quick
+          session: 07-service
+        - title: Persistence and boundaries
+          course: swe-quick
+          session: 08-persistence
+        - title: Schema and migrations
+          course: swe-deep
+          session: 06-schema-migrations
+        - title: Transactions and isolation
+          course: swe-deep
+          session: 07-transactions
+        - title: Authentication and sessions
+          course: swe-deep
+          session: 13-authn
+        - title: Authorization and tenancy
+          course: swe-deep
+          session: 14-authz
+    - title: Operate
+      note: A clean checkout and a runbook are the proof.
+      nodes:
+        - title: README and runbook
+          course: swe-quick
+          session: 11-readme
+        - title: Ship the service
+          course: swe-quick
+          session: 12-capstone
+        - title: CI and reproducible builds
+          course: swe-deep
+          session: 25-ci
+        - title: Containers for delivery
+          course: swe-deep
+          session: 27-containers
+        - title: Deploy and roll back
+          course: swe-deep
+          session: 28-deploy
+        - title: Ship and hand over the service
+          course: swe-deep
+          session: 32-capstone
+        - title: Hand the runbook to someone else
+          note: Watch them start, break, and recover the service without your help. Fix every undocumented step.
+
+- slug: python-foundations
+  title: Python Foundations
+  subtitle: From a blank file to a tested tool, then deeper
+  accent: "#ffc45c"
+  milestones:
+    - title: Fluency
+      note: Predict the value before you run the file.
+      nodes:
+        - title: Values, types, and truth
+          course: python-quick
+          session: 01-values
+        - title: Control flow and guard clauses
+          course: python-quick
+          session: 02-control-flow
+        - title: Functions and boundaries
+          course: python-quick
+          session: 03-functions
+    - title: The tool
+      note: Files, JSON, and a command someone else can run.
+      nodes:
+        - title: Files and paths
+          course: python-quick
+          session: 05-files
+        - title: JSON and honest errors
+          course: python-quick
+          session: 06-json-errors
+        - title: Ship the triage tool
+          course: python-quick
+          session: 10-capstone
+    - title: Go deeper
+      note: Rebuild the reflexes, then point them at real work.
+      nodes:
+        - title: Exceptions and files
+          course: python-reboot
+          session: 07-exceptions
+        - title: Tests and types
+          course: python-reboot
+          session: 11-pytest
+        - title: The triage CLI
+          course: python-reboot
+          session: 23-docs
+    - title: Prove it
+      note: A tool with tests and a README is the first portfolio piece.
+      nodes:
+        - title: Add a second command
+          note: Extend the capstone with one feature, a test, and a README update. Ship it in one commit.
+
+- slug: computer-science-foundations
+  title: Computer Science Foundations
+  subtitle: The ideas under the code, built once by hand
+  accent: "#a5d6ff"
+  milestones:
+    - title: Representation
+      note: See the bits before you trust the value.
+      nodes:
+        - title: Bits, bytes, and representation
+          course: cs-quick
+          session: 01-binary
+        - title: Abstraction and interfaces
+          course: cs-quick
+          session: 02-abstraction
+        - title: Memory and lifetime
+          course: cs-quick
+          session: 05-memory
+    - title: Structure
+      note: The data structure is the shape of the solution.
+      nodes:
+        - title: Algorithms and correctness
+          course: cs-quick
+          session: 03-algorithms
+        - title: Data structures
+          course: cs-quick
+          session: 04-data-structures
+        - title: Cost and Big-O
+          course: cs-quick
+          session: 07-complexity
+    - title: Build a language
+      note: A tokenizer, a parser, and an evaluator make the ideas concrete.
+      nodes:
+        - title: Tokenizer and parser
+          course: cs-quick
+          session: 08-tokenizer
+        - title: Evaluator and environment
+          course: cs-quick
+          session: 09-evaluator
+        - title: Extend and explain the interpreter
+          course: cs-quick
+          session: 10-capstone
+    - title: Go deeper
+      note: Read a systems text and rebuild one structure from scratch.
+      nodes:
+        - title: OSTEP — read one chapter on memory
+          url: https://pages.cs.wisc.edu/~remzi/OSTEP/
+          note: Summarise the chapter and connect it to the interpreter you built.
+        - title: Crafting Interpreters — reading
+          url: https://craftinginterpreters.com/
+          note: Compare your tree-walk evaluator with the book's design.

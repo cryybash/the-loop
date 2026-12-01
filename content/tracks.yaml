@@ -1,0 +1,150 @@
+# Track registry — one quick and one deep course per track.
+#
+# `missing` is an honest placeholder, not a pass: it names the course that does
+# not exist yet and why. Remove the key when the course ships. QA accepts a
+# missing course only when the reason is non-empty.
+
+tracks:
+  - slug: python
+    title: Programming / Python
+    school: Foundations
+    quick: python-quick
+    deep: python-reboot
+
+  - slug: cs
+    title: CS foundations
+    school: Foundations
+    quick: cs-quick
+    deep: cs-deep
+    missing:
+      deep: "Not authored yet; cs-quick is the entry point."
+
+  - slug: swe
+    title: Software engineering
+    school: Software and systems
+    quick: swe-quick
+    deep: swe-deep
+
+  - slug: c-systems
+    title: C and systems programming
+    school: Software and systems
+    quick: c-quick
+    deep: c-systems
+    missing:
+      quick: "Not authored yet; c-systems is the deep path."
+
+  - slug: linux-admin
+    title: Linux sysadmin
+    school: Linux and operations
+    quick: linux-admin-quick
+    deep: linux-admin-deep
+
+  - slug: networking
+    title: Networking
+    school: Linux and operations
+    quick: networking-quick
+    deep: networking
+    missing:
+      quick: "Not authored yet; networking is the deep path."
+
+  - slug: security-core
+    title: Security core
+    school: Security
+    quick: security-quick
+    deep: cyber-core
+    missing:
+      quick: "Not authored yet; cyber-core is the deep path."
+
+  - slug: red
+    title: Red team / offensive
+    school: Security
+    quick: red-quick
+    deep: cyber-red
+    missing:
+      quick: "Not authored yet; cyber-red is the deep path."
+
+  - slug: blue
+    title: Blue team / DFIR
+    school: Security
+    quick: blue-quick
+    deep: cyber-blue
+    missing:
+      quick: "Not authored yet; cyber-blue is the deep path."
+
+  - slug: appsec
+    title: AppSec / web security
+    school: Security
+    quick: appsec-quick
+    deep: cyber-appsec
+    missing:
+      quick: "Not authored yet; cyber-appsec is the deep path."
+
+  - slug: exploit
+    title: Exploit development / RE
+    school: Security
+    quick: exploit-quick
+    deep: cyber-exploit
+    missing:
+      quick: "Not authored yet; cyber-exploit is the deep path."
+
+  - slug: malware
+    title: Malware analysis
+    school: Security
+    quick: malware-quick
+    deep: malware-deep
+    missing:
+      quick: "Not authored yet."
+      deep: "Not authored yet."
+
+  - slug: netsec
+    title: Network security / SOC
+    school: Security
+    quick: netsec-quick
+    deep: netsec-deep
+    missing:
+      quick: "Not authored yet."
+      deep: "Not authored yet."
+
+  - slug: cloudsec
+    title: Cloud security
+    school: Security
+    quick: cloudsec-quick
+    deep: cloudsec-deep
+    missing:
+      quick: "Not authored yet."
+      deep: "Not authored yet."
+
+  - slug: grc
+    title: GRC / security management
+    school: Security
+    quick: grc-quick
+    deep: grc-deep
+    missing:
+      quick: "Not authored yet."
+      deep: "Not authored yet."
+
+  - slug: embedded
+    title: Embedded systems
+    school: Embedded
+    quick: embedded-quick
+    deep: embedded-deep
+    missing:
+      quick: "Not authored yet."
+      deep: "Not authored yet."
+
+  - slug: linux-embedded
+    title: Linux embedded
+    school: Embedded
+    quick: linux-embedded-quick
+    deep: linux-embedded-deep
+    missing:
+      quick: "Not authored yet."
+      deep: "Not authored yet."
+
+  - slug: iotsec
+    title: IoT / embedded security
+    school: Embedded
+    quick: iotsec-quick
+    deep: cyber-embedded
+    missing:
+      quick: "Not authored yet; cyber-embedded is the deep path."

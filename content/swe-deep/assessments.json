@@ -1,0 +1,841 @@
+{
+  "checks": [],
+  "tests": [
+    {
+      "id": "swe-t1",
+      "kind": "test",
+      "title": "Module 1 — Code and data",
+      "weeks": [
+        "week-1",
+        "week-2"
+      ],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "sdt1-01",
+          "type": "single",
+          "session": "01-python-core",
+          "prompt": "Why keep I/O out of import time?",
+          "options": [
+            "It is slower",
+            "Importers and tests get unexpected side effects",
+            "Python forbids it",
+            "It breaks typing"
+          ],
+          "answer": 1,
+          "explanation": "Import should define names. Side effects make modules hard to reuse and test."
+        },
+        {
+          "id": "sdt1-02",
+          "type": "single",
+          "session": "02-types-tests",
+          "prompt": "What is the advantage of a type checker plus tests?",
+          "options": [
+            "They replace each other",
+            "They catch different classes of failure at different times",
+            "They make code longer",
+            "They remove the need for review"
+          ],
+          "answer": 1,
+          "explanation": "Types catch shape errors before runtime; tests check behaviour. Use both."
+        },
+        {
+          "id": "sdt1-03",
+          "type": "single",
+          "session": "03-git-workflow",
+          "prompt": "What does `git revert` do?",
+          "options": [
+            "Deletes the branch",
+            "Creates a new commit that undoes a previous one",
+            "Rewrites history",
+            "Stashes changes"
+          ],
+          "answer": 1,
+          "explanation": "Revert adds a commit with the inverse change, which is safe on a shared branch."
+        },
+        {
+          "id": "sdt1-04",
+          "type": "single",
+          "session": "04-debug",
+          "prompt": "What makes a bug reproduction useful?",
+          "options": [
+            "It is described in prose",
+            "It is a command or test that fails reliably",
+            "It happens once",
+            "It requires production"
+          ],
+          "answer": 1,
+          "explanation": "A reliable reproduction is the basis for diagnosis and for proving the fix."
+        },
+        {
+          "id": "sdt1-05",
+          "type": "single",
+          "session": "05-sql",
+          "prompt": "Why can a join return more rows than expected?",
+          "options": [
+            "SQL is random",
+            "One row matches multiple rows in the other table",
+            "The index is missing",
+            "The database is locked"
+          ],
+          "answer": 1,
+          "explanation": "A one-to-many relationship multiplies rows. Aggregate or deduplicate deliberately."
+        },
+        {
+          "id": "sdt1-06",
+          "type": "single",
+          "session": "06-schema-migrations",
+          "prompt": "Why split a column backfill from making it NOT NULL?",
+          "options": [
+            "It is faster",
+            "A single migration can fail or lock while old rows are still null",
+            "SQL forbids it",
+            "It avoids tests"
+          ],
+          "answer": 1,
+          "explanation": "Backfill first, verify, then enforce the constraint. This keeps the change reversible and the service running."
+        },
+        {
+          "id": "sdt1-07",
+          "type": "single",
+          "session": "07-transactions",
+          "prompt": "What does a transaction protect?",
+          "options": [
+            "Network calls",
+            "A group of database changes as one atomic unit",
+            "The HTTP response",
+            "The log file"
+          ],
+          "answer": 1,
+          "explanation": "The transaction commits all changes or none. It does not cover external side effects."
+        },
+        {
+          "id": "sdt1-08",
+          "type": "single",
+          "session": "08-modeling",
+          "prompt": "Why keep the API response shape separate from the table row?",
+          "options": [
+            "It is required by SQL",
+            "It prevents storage details and secrets from leaking and lets each side evolve",
+            "It makes queries faster",
+            "It removes migrations"
+          ],
+          "answer": 1,
+          "explanation": "A deliberate mapping keeps the contract stable and the database free to change."
+        }
+      ]
+    },
+    {
+      "id": "swe-t2",
+      "kind": "test",
+      "title": "Module 2 — API and identity",
+      "weeks": [
+        "week-3",
+        "week-4"
+      ],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "sdt2-01",
+          "type": "single",
+          "session": "09-http",
+          "prompt": "A create succeeds. Which status and header fit?",
+          "options": [
+            "200 and no header",
+            "201 and Location",
+            "204 and Set-Cookie",
+            "302 and Retry-After"
+          ],
+          "answer": 1,
+          "explanation": "201 Created names the new resource with Location."
+        },
+        {
+          "id": "sdt2-02",
+          "type": "single",
+          "session": "10-rest",
+          "prompt": "Why use a cursor instead of an offset for pagination?",
+          "options": [
+            "It is shorter",
+            "It stays stable when rows are inserted before the current page",
+            "It removes the need for sorting",
+            "It encrypts the page"
+          ],
+          "answer": 1,
+          "explanation": "Offsets shift when data changes, causing duplicates or gaps. A cursor anchors to a value."
+        },
+        {
+          "id": "sdt2-03",
+          "type": "single",
+          "session": "11-validation",
+          "prompt": "Why map validation errors into one envelope?",
+          "options": [
+            "To make them longer",
+            "So clients can handle every failure the same way",
+            "To hide the field name",
+            "To avoid status codes"
+          ],
+          "answer": 1,
+          "explanation": "A stable error shape is part of the contract. Pydantic's default shape leaks the framework."
+        },
+        {
+          "id": "sdt2-04",
+          "type": "single",
+          "session": "12-versioning",
+          "prompt": "What makes a field removal safe?",
+          "options": [
+            "Deleting it immediately",
+            "A deprecation period with a date, owner, and client migration",
+            "Renaming it without notice",
+            "Returning null"
+          ],
+          "answer": 1,
+          "explanation": "Compatibility is a process. The old shape must survive long enough for clients to move."
+        },
+        {
+          "id": "sdt2-05",
+          "type": "single",
+          "session": "13-authn",
+          "prompt": "How should a password be stored?",
+          "options": [
+            "SHA-256",
+            "AES with a server key",
+            "Argon2id with a per-user salt",
+            "Base64"
+          ],
+          "answer": 2,
+          "explanation": "Passwords need a memory-hard salted hash. Fast hashes and reversible encryption are wrong."
+        },
+        {
+          "id": "sdt2-06",
+          "type": "single",
+          "session": "14-authz",
+          "prompt": "What does object-level authorization check?",
+          "options": [
+            "The route role only",
+            "That the caller may act on this specific object",
+            "The HTTP method",
+            "The API key format"
+          ],
+          "answer": 1,
+          "explanation": "The decision is about principal, action, and object. Route checks alone miss the object."
+        },
+        {
+          "id": "sdt2-07",
+          "type": "single",
+          "session": "15-secrets",
+          "prompt": "What should happen when a required secret is missing in production?",
+          "options": [
+            "Use a default",
+            "Log a warning and continue",
+            "Refuse to start",
+            "Generate one at boot"
+          ],
+          "answer": 2,
+          "explanation": "Fail closed. A default or generated secret is unpredictable and often public."
+        },
+        {
+          "id": "sdt2-08",
+          "type": "single",
+          "session": "16-appsec",
+          "prompt": "What is the right level to fix an injection bug?",
+          "options": [
+            "The input validator only",
+            "The sink, by binding or encoding for its context",
+            "The WAF",
+            "The client"
+          ],
+          "answer": 1,
+          "explanation": "Fix the sink. Input filtering can help but does not make an unsafe query or output safe."
+        }
+      ]
+    },
+    {
+      "id": "swe-t3",
+      "kind": "test",
+      "title": "Module 3 — Async and observability",
+      "weeks": [
+        "week-5",
+        "week-6"
+      ],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "sdt3-01",
+          "type": "single",
+          "session": "17-queues",
+          "prompt": "What does at-least-once delivery mean?",
+          "options": [
+            "Every message is delivered once",
+            "A message may be delivered more than once",
+            "Messages may be lost",
+            "Order is guaranteed"
+          ],
+          "answer": 1,
+          "explanation": "The consumer must handle duplicates. Exactly-once is a property of the whole system, not the queue alone."
+        },
+        {
+          "id": "sdt3-02",
+          "type": "single",
+          "session": "18-workers",
+          "prompt": "What is a dead-letter queue for?",
+          "options": [
+            "Retrying forever",
+            "Holding messages that cannot succeed after bounded retries",
+            "Encrypting jobs",
+            "Speeding up workers"
+          ],
+          "answer": 1,
+          "explanation": "Dead letter preserves failed work for inspection instead of blocking the queue or looping."
+        },
+        {
+          "id": "sdt3-03",
+          "type": "single",
+          "session": "19-idempotency",
+          "prompt": "What happens when the same idempotency key arrives with a different body?",
+          "options": [
+            "It creates a second record",
+            "It is rejected as a conflict",
+            "It overwrites the first",
+            "It is ignored silently"
+          ],
+          "answer": 1,
+          "explanation": "The key identifies one operation. A different body is a client error, not a replay."
+        },
+        {
+          "id": "sdt3-04",
+          "type": "single",
+          "session": "20-scheduling",
+          "prompt": "Why does a scheduled job need a lock?",
+          "options": [
+            "To make it faster",
+            "So two workers do not run the same job at once",
+            "To encrypt the job",
+            "To change the time zone"
+          ],
+          "answer": 1,
+          "explanation": "Without a lock, a restart or a second worker can double-fire the job."
+        },
+        {
+          "id": "sdt3-05",
+          "type": "single",
+          "session": "21-logging",
+          "prompt": "Which log line is safe?",
+          "options": [
+            "The full request body and Authorization header",
+            "method, route, status, duration, request ID",
+            "The user's password hash",
+            "Only the word error"
+          ],
+          "answer": 1,
+          "explanation": "Structured fields support debugging without secrets or personal data."
+        },
+        {
+          "id": "sdt3-06",
+          "type": "single",
+          "session": "22-metrics",
+          "prompt": "Why avoid a user ID as a metric label?",
+          "options": [
+            "It is inaccurate",
+            "It creates unbounded cardinality and memory growth",
+            "It is encrypted",
+            "It breaks the dashboard"
+          ],
+          "answer": 1,
+          "explanation": "Every unique label value creates a series. Keep labels bounded and aggregate the rest."
+        },
+        {
+          "id": "sdt3-07",
+          "type": "single",
+          "session": "23-tracing",
+          "prompt": "What does a span represent?",
+          "options": [
+            "A log line",
+            "One unit of work with a start, duration, and parent",
+            "A database table",
+            "A deployment"
+          ],
+          "answer": 1,
+          "explanation": "Spans nest into a trace. The parent-child structure shows where time went."
+        },
+        {
+          "id": "sdt3-08",
+          "type": "single",
+          "session": "24-slo",
+          "prompt": "What is an error budget?",
+          "options": [
+            "The money for incidents",
+            "The allowed amount of unreliability implied by the SLO",
+            "The number of bugs",
+            "The backup size"
+          ],
+          "answer": 1,
+          "explanation": "If the SLO allows 99.9%, the remaining 0.1% is the budget for change and failure."
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "swe-final",
+    "kind": "exam",
+    "title": "Software Engineering Deep — final",
+    "pass": 0.8,
+    "minutes": 75,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "sde-01",
+        "type": "single",
+        "session": "01-python-core",
+        "prompt": "What should a service module do at import time?",
+        "options": [
+          "Open the database",
+          "Define names and constants, nothing more",
+          "Start the HTTP server",
+          "Read secrets from disk"
+        ],
+        "answer": 1,
+        "explanation": "Import-time I/O makes tests and reuse unpredictable. Do the work in a function called by main()."
+      },
+      {
+        "id": "sde-02",
+        "type": "single",
+        "session": "02-types-tests",
+        "prompt": "A type checker passes but a behaviour test fails. What does that tell you?",
+        "options": [
+          "The type checker is broken",
+          "The shape is valid but the behaviour is wrong",
+          "The test is flaky",
+          "Nothing"
+        ],
+        "answer": 1,
+        "explanation": "Types encode shape; tests encode behaviour. They are complementary."
+      },
+      {
+        "id": "sde-03",
+        "type": "single",
+        "session": "03-git-workflow",
+        "prompt": "Why is a revert commit safer than rewriting a shared branch?",
+        "options": [
+          "It is faster",
+          "It preserves history and does not force collaborators to rebase",
+          "It removes secrets",
+          "It deletes the branch"
+        ],
+        "answer": 1,
+        "explanation": "Rewriting shared history breaks everyone's clone. A revert is additive and reviewable."
+      },
+      {
+        "id": "sde-04",
+        "type": "single",
+        "session": "04-debug",
+        "prompt": "What is the first step in debugging a failing service?",
+        "options": [
+          "Restart it",
+          "Reproduce the failure with a command or test",
+          "Upgrade dependencies",
+          "Change the timeout"
+        ],
+        "answer": 1,
+        "explanation": "Without a reproduction you cannot tell whether a change fixed anything."
+      },
+      {
+        "id": "sde-05",
+        "type": "single",
+        "session": "05-sql",
+        "prompt": "When is a full table scan acceptable?",
+        "options": [
+          "Never",
+          "When the table is small or the query needs most rows anyway",
+          "When the index is missing",
+          "When the database is new"
+        ],
+        "answer": 1,
+        "explanation": "Scans are not automatically bad. The plan should match the data size and the query."
+      },
+      {
+        "id": "sde-06",
+        "type": "single",
+        "session": "06-schema-migrations",
+        "prompt": "What makes a migration safe to run while the service is live?",
+        "options": [
+          "It locks every table",
+          "It is additive and backward-compatible for one release",
+          "It deletes old columns first",
+          "It runs in one transaction with a long lock"
+        ],
+        "answer": 1,
+        "explanation": "Expand, migrate, then contract. The old code must tolerate the new schema during the rollout."
+      },
+      {
+        "id": "sde-07",
+        "type": "single",
+        "session": "07-transactions",
+        "prompt": "What does a lost update look like?",
+        "options": [
+          "Two readers see the same value",
+          "Two writers read the same value and one overwrites the other",
+          "A transaction rolls back",
+          "A query times out"
+        ],
+        "answer": 1,
+        "explanation": "Read-modify-write without isolation or locking loses one update. Use the right isolation or an atomic update."
+      },
+      {
+        "id": "sde-08",
+        "type": "single",
+        "session": "08-modeling",
+        "prompt": "What is an invariant?",
+        "options": [
+          "A cached value",
+          "A rule that must always be true",
+          "A database index",
+          "A log field"
+        ],
+        "answer": 1,
+        "explanation": "Invariants belong in one enforcement point, and tests should try to break them."
+      },
+      {
+        "id": "sde-09",
+        "type": "single",
+        "session": "09-http",
+        "prompt": "A request is well formed but fails validation. Which status?",
+        "options": [
+          "200",
+          "201",
+          "400 or 422",
+          "500"
+        ],
+        "answer": 2,
+        "explanation": "The client sent something the server cannot accept. Use the documented error status."
+      },
+      {
+        "id": "sde-10",
+        "type": "single",
+        "session": "10-rest",
+        "prompt": "What should a filter do when the value is unknown?",
+        "options": [
+          "Return everything",
+          "Return an empty result or a documented error",
+          "Ignore it",
+          "Crash"
+        ],
+        "answer": 1,
+        "explanation": "The behaviour is part of the contract. Pick one, document it, and test it."
+      },
+      {
+        "id": "sde-11",
+        "type": "single",
+        "session": "11-validation",
+        "prompt": "Where should validation run?",
+        "options": [
+          "Only in the browser",
+          "At the server boundary before storage",
+          "In the database trigger only",
+          "In the logs"
+        ],
+        "answer": 1,
+        "explanation": "Client validation is a convenience. The server must validate every request before it reaches storage or side effects."
+      },
+      {
+        "id": "sde-12",
+        "type": "single",
+        "session": "12-versioning",
+        "prompt": "A client depends on a field you want to remove. What is the safest path?",
+        "options": [
+          "Remove it now",
+          "Deprecate it, keep it for a period, and tell clients",
+          "Rename it silently",
+          "Return an empty value"
+        ],
+        "answer": 1,
+        "explanation": "Compatibility is a migration, not a surprise. Communicate and keep the old shape for the agreed window."
+      },
+      {
+        "id": "sde-13",
+        "type": "single",
+        "session": "13-authn",
+        "prompt": "Why must a session be invalid after logout?",
+        "options": [
+          "To free memory",
+          "Because it is a bearer credential; a stolen copy would otherwise stay valid",
+          "To rotate the password",
+          "To change the user ID"
+        ],
+        "answer": 1,
+        "explanation": "Logout is a revocation decision. A token that survives it is a second session for an attacker."
+      },
+      {
+        "id": "sde-14",
+        "type": "single",
+        "session": "14-authz",
+        "prompt": "A request is authenticated but not allowed. Which status?",
+        "options": [
+          "401",
+          "403",
+          "404",
+          "500"
+        ],
+        "answer": 1,
+        "explanation": "401 means missing or invalid credentials; 403 means the identity is known but forbidden."
+      },
+      {
+        "id": "sde-15",
+        "type": "single",
+        "session": "15-secrets",
+        "prompt": "Where should a secret live?",
+        "options": [
+          "In the repository, encrypted with a key in the repository",
+          "In the environment or a secret manager",
+          "In the README",
+          "In the container image"
+        ],
+        "answer": 1,
+        "explanation": "Secrets belong in a controlled store, injected at runtime, and never committed or baked into an image."
+      },
+      {
+        "id": "sde-16",
+        "type": "single",
+        "session": "16-appsec",
+        "prompt": "What is the difference between a mitigation and a fix?",
+        "options": [
+          "There is none",
+          "A fix removes the vulnerable path; a mitigation reduces exposure",
+          "A mitigation is always better",
+          "A fix is only for the frontend"
+        ],
+        "answer": 1,
+        "explanation": "A WAF or input filter can reduce risk while the unsafe sink remains. The fix changes the sink."
+      },
+      {
+        "id": "sde-17",
+        "type": "single",
+        "session": "17-queues",
+        "prompt": "Why does at-least-once delivery require idempotent consumers?",
+        "options": [
+          "Messages are encrypted",
+          "A duplicate can arrive after a crash or retry",
+          "Queues are slow",
+          "Ordering is guaranteed"
+        ],
+        "answer": 1,
+        "explanation": "The duplicate is normal, not exceptional. The consumer must make the effect safe to repeat."
+      },
+      {
+        "id": "sde-18",
+        "type": "single",
+        "session": "18-workers",
+        "prompt": "What should a worker do on shutdown?",
+        "options": [
+          "Exit immediately",
+          "Stop taking new work and finish or return the in-flight job",
+          "Delete the queue",
+          "Ignore signals"
+        ],
+        "answer": 1,
+        "explanation": "A clean shutdown avoids lost work and duplicate side effects."
+      },
+      {
+        "id": "sde-19",
+        "type": "single",
+        "session": "19-idempotency",
+        "prompt": "Where should an idempotency key be stored?",
+        "options": [
+          "In the client only",
+          "In a durable store with the result and an expiry",
+          "In a log line",
+          "In a cookie"
+        ],
+        "answer": 1,
+        "explanation": "The server needs to recognize a replay and return the original result. A durable record is the proof."
+      },
+      {
+        "id": "sde-20",
+        "type": "single",
+        "session": "20-scheduling",
+        "prompt": "What does a missed-run policy decide?",
+        "options": [
+          "Which time zone to display",
+          "Whether a skipped run is caught up or dropped",
+          "How long the job takes",
+          "Who owns the job"
+        ],
+        "answer": 1,
+        "explanation": "The policy makes downtime behaviour explicit instead of accidental."
+      },
+      {
+        "id": "sde-21",
+        "type": "single",
+        "session": "21-logging",
+        "prompt": "What is a request ID for?",
+        "options": [
+          "Authentication",
+          "Correlating one request across logs, traces, and errors",
+          "Encryption",
+          "Rate limiting"
+        ],
+        "answer": 1,
+        "explanation": "The ID is a correlation key. It is not a secret and is not authorization."
+      },
+      {
+        "id": "sde-22",
+        "type": "single",
+        "session": "22-metrics",
+        "prompt": "Which metric set best explains a service?",
+        "options": [
+          "Only CPU",
+          "Traffic, errors, latency, and saturation",
+          "The number of files",
+          "The Git commit count"
+        ],
+        "answer": 1,
+        "explanation": "The four signals cover demand, failure, user experience, and resource pressure."
+      },
+      {
+        "id": "sde-23",
+        "type": "single",
+        "session": "23-tracing",
+        "prompt": "What does a slow parent span with a fast child suggest?",
+        "options": [
+          "The child is broken",
+          "Time is spent outside the instrumented child, or in queueing",
+          "The trace is invalid",
+          "Nothing"
+        ],
+        "answer": 1,
+        "explanation": "A trace shows where time is not accounted for. Add spans or check queueing and external calls."
+      },
+      {
+        "id": "sde-24",
+        "type": "single",
+        "session": "24-slo",
+        "prompt": "Why is an SLO of 100% a bad target?",
+        "options": [
+          "It is illegal",
+          "It leaves no error budget for change and makes every incident a failure",
+          "It is too cheap",
+          "It requires no monitoring"
+        ],
+        "answer": 1,
+        "explanation": "Reliability is a trade with delivery. A budget makes the trade explicit."
+      },
+      {
+        "id": "sde-25",
+        "type": "single",
+        "session": "25-ci",
+        "prompt": "What should a CI pipeline block on?",
+        "options": [
+          "A code review comment",
+          "Lint, types, tests, and a build that must succeed",
+          "A deployment to production",
+          "A vendor dashboard"
+        ],
+        "answer": 1,
+        "explanation": "The gate should catch the failures the team agreed matter before merge."
+      },
+      {
+        "id": "sde-26",
+        "type": "single",
+        "session": "26-packaging",
+        "prompt": "Why record an artifact digest?",
+        "options": [
+          "To make it larger",
+          "To identify exactly what was deployed and detect tampering",
+          "To speed up the build",
+          "To avoid versioning"
+        ],
+        "answer": 1,
+        "explanation": "The digest is the identity of the bytes. A tag can move; a digest does not."
+      },
+      {
+        "id": "sde-27",
+        "type": "single",
+        "session": "27-containers",
+        "prompt": "Why run a container as a non-root user?",
+        "options": [
+          "It is required by Docker",
+          "A compromise gets fewer privileges on the host and in the container",
+          "It makes the image smaller",
+          "It enables networking"
+        ],
+        "answer": 1,
+        "explanation": "Least privilege reduces the impact of a process compromise. Root in a container is still powerful."
+      },
+      {
+        "id": "sde-28",
+        "type": "single",
+        "session": "28-deploy",
+        "prompt": "What makes a deploy gate real?",
+        "options": [
+          "A log warning",
+          "A failed health check that stops the rollout and triggers rollback",
+          "A dashboard",
+          "A README"
+        ],
+        "answer": 1,
+        "explanation": "A gate must change the outcome. If a failing check still deploys, it is decoration."
+      },
+      {
+        "id": "sde-29",
+        "type": "single",
+        "session": "29-performance",
+        "prompt": "Why change only one thing between load tests?",
+        "options": [
+          "To finish faster",
+          "To attribute the change in the result to that thing",
+          "To avoid rebooting",
+          "To reduce noise to zero"
+        ],
+        "answer": 1,
+        "explanation": "Multiple changes produce a result you cannot explain. Measure, change one variable, measure again."
+      },
+      {
+        "id": "sde-30",
+        "type": "single",
+        "session": "30-caching",
+        "prompt": "What must a cache document?",
+        "options": [
+          "Only the TTL",
+          "The key, the invalidation rule, and the staleness bound",
+          "The vendor",
+          "The disk size"
+        ],
+        "answer": 1,
+        "explanation": "A cache is a correctness decision. The rule defines how stale a read can be."
+      },
+      {
+        "id": "sde-31",
+        "type": "single",
+        "session": "31-docs",
+        "prompt": "What is the test of a runbook?",
+        "options": [
+          "It is long",
+          "Someone else can start, check, and recover the service without asking you",
+          "It has diagrams",
+          "It is in the repo"
+        ],
+        "answer": 1,
+        "explanation": "The document is the interface. If the reader needs your memory, it is incomplete."
+      },
+      {
+        "id": "sde-32",
+        "type": "single",
+        "session": "32-capstone",
+        "prompt": "What proves a release is reversible?",
+        "options": [
+          "A rollback section in the README",
+          "A previous version deployed after the new one fails",
+          "A database backup only",
+          "A code review"
+        ],
+        "answer": 1,
+        "explanation": "The rollback is tested when the new version is broken. A documented command is not proof until it runs."
+      }
+    ]
+  }
+}

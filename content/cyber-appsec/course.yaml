@@ -12,6 +12,12 @@ status: later
 group: Security
 order: 10
 focus: [web, api, code-review]
+track: appsec
+variant: deep
+level: intermediate
+prerequisites: [appsec-quick]
+hours: 70
+outcome: "Complete a secure code review with a tested remediation patch."
 weeks:
   - slug: week-1
     title: Map and break the surface

@@ -1,0 +1,83 @@
+slug: security-quick
+title: Security Quick
+tagline: The vocabulary and controls every security path shares
+description: >
+  Ten sessions that give you the shared trunk under red, blue, AppSec, and GRC:
+  threat models, identity, authorization, crypto primitives, web basics, logging,
+  incident response, and legal scope. Every exercise uses a system you own or a
+  lab you are authorised to test. The capstone is a threat model and control map,
+  not a screenshot.
+accent: "#ff7b72"
+language: security
+status: active
+group: Security
+order: 5
+focus: [threat-model, identity, controls]
+track: security-core
+variant: quick
+level: foundation
+prerequisites: []
+hours: 18
+outcome: "Produce a threat model and a control map for a small system."
+capstone: 10-capstone
+weeks:
+  - slug: week-1
+    title: Think like a defender
+    subtitle: assets, identity, access, crypto
+    outcome: Name what you are protecting and which control actually protects it.
+    sessions:
+      - slug: 01-threat-model
+        title: Threat modeling
+        day: 1
+        minutes: 90
+        type: build
+      - slug: 02-cia-risk
+        title: CIA and risk
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-identity
+        title: Identity and authentication
+        day: 3
+        minutes: 75
+        type: build
+      - slug: 04-authorization
+        title: Authorization
+        day: 4
+        minutes: 75
+        type: build
+      - slug: 05-crypto
+        title: Crypto primitives
+        day: 5
+        minutes: 90
+        type: build
+  - slug: week-2
+    title: Prove it
+    subtitle: web, logs, incidents, scope
+    outcome: Turn a finding into evidence, a fix, and an authorised report.
+    sessions:
+      - slug: 06-web
+        title: Web basics and bug families
+        day: 6
+        minutes: 90
+        type: build
+      - slug: 07-logging
+        title: Logging and detection
+        day: 7
+        minutes: 75
+        type: build
+      - slug: 08-incident
+        title: Incident basics
+        day: 8
+        minutes: 90
+        type: build
+      - slug: 09-legal
+        title: Legal and ethical scope
+        day: 9
+        minutes: 75
+        type: build
+      - slug: 10-capstone
+        title: Threat model and control map
+        day: 10
+        minutes: 120
+        type: project

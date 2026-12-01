@@ -1,0 +1,92 @@
+slug: swe-quick
+title: Software Engineering Quick
+tagline: From a blank repo to a tested local service
+description: >
+  Twelve sessions that take one small bookmarks service from a Git commit to a
+  running, tested, documented local deployment. You write the API spec before the
+  code, model the data before the endpoint, test the boundary, package the tool,
+  and leave a runbook someone else can follow. No cloud account, no telemetry.
+accent: "#bc8cff"
+language: python
+status: active
+group: Software
+order: 11
+focus: [git, api, testing, delivery]
+track: swe
+variant: quick
+level: foundation
+prerequisites: [python-reboot]
+hours: 22
+outcome: "Ship a tested local service with a documented API and a runbook."
+capstone: 12-capstone
+weeks:
+  - slug: week-1
+    title: The contract
+    subtitle: version, request, spec, data, tests, package
+    outcome: Write a small service's contract before writing its endpoints.
+    sessions:
+      - slug: 01-git
+        title: Git and the commit graph
+        day: 1
+        minutes: 75
+        type: build
+      - slug: 02-http
+        title: HTTP as a contract
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-api
+        title: Design the API
+        day: 3
+        minutes: 90
+        type: build
+      - slug: 04-data
+        title: Model the data
+        day: 4
+        minutes: 90
+        type: build
+      - slug: 05-tests
+        title: Tests that earn their keep
+        day: 5
+        minutes: 90
+        type: build
+      - slug: 06-package
+        title: Package the tool
+        day: 6
+        minutes: 75
+        type: build
+  - slug: week-2
+    title: The service
+    subtitle: endpoints, storage, config, logs, docs
+    outcome: Run the service locally and hand over a runbook that works.
+    sessions:
+      - slug: 07-service
+        title: Build the service
+        day: 7
+        minutes: 90
+        type: build
+      - slug: 08-persistence
+        title: Persistence and boundaries
+        day: 8
+        minutes: 90
+        type: build
+      - slug: 09-config
+        title: Config and access
+        day: 9
+        minutes: 75
+        type: build
+      - slug: 10-observability
+        title: Logs, IDs, and health
+        day: 10
+        minutes: 75
+        type: build
+      - slug: 11-readme
+        title: README and runbook
+        day: 11
+        minutes: 75
+        type: build
+      - slug: 12-capstone
+        title: Ship the service
+        day: 12
+        minutes: 120
+        type: project

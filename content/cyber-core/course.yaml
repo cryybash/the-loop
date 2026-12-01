@@ -1,332 +1,609 @@
 slug: cyber-core
 title: Security Core
 tagline: The twelve sessions every path needs
-description: >
-  Before you pick a specialty, you need a lab you trust, a Linux host you can read,
-  a network you can draw, and a report you can hand to someone. Every exercise here
-  runs inside your own isolated VMs, under a scope document you wrote yourself. This
-  is the shared trunk under the red, blue, exploit and embedded paths.
-accent: "#ff7b72"
+description: 'Twenty-four sessions: the shared trunk under red, blue, AppSec, exploit, and GRC. Start
+  with a lab and a threat model, then work through identity, cryptography, network and host security,
+  risk, secure design, supply chain, cloud, containers, APIs, detection, hunting, and incident response.
+  Every exercise uses a system you own or a lab you are authorised to test.'
+accent: '#ff7b72'
 language: security
-status: later
+status: active
 group: Security
 order: 5
-focus: [lab, methodology, reporting]
+focus:
+- lab
+- methodology
+- reporting
+track: security-core
+variant: deep
+level: intermediate
+prerequisites:
+- security-quick
+hours: 50
+outcome: Produce a threat model, control map, and tested detection for a small system.
 weeks:
-  - slug: week-1
-    title: Operate safely and see the system
-    subtitle: authorization, isolation, and a host that talks back
-    outcome: Stand up an isolated lab, write your own rules of engagement, and read a Linux host and a network as an operator.
-    sessions:
-      - slug: 01-lab-legal
-        title: Lab, legality, and rules of engagement
-        day: 1
-        minutes: 120
-        type: build
-        objective: Build an isolated lab and write the authorization document that makes practice legal.
-        build: >
-          Stand up two VMs on a host-only segment with snapshots and no bridges, then
-          write `roe.yaml` and `scope.md` naming assets, window, prohibited techniques,
-          and the isolation checks that prove the segment is closed.
-        done_when:
-          - 'the lab subnet is absent from the host routing table and the target cannot reach the internet'
-          - '`roe.yaml` names every target, the window, the out-of-scope hosts, and three prohibited techniques'
-          - 'a rule-to-control table covers all eight rules from the source list with evidence for each'
-        sources:
-          - title: Nmap book — legal issues and authorization
-            url: https://nmap.org/book/legal-issues.html
-            kind: primary
-          - title: EFF — CFAA and the legal backdrop for security testing
-            url: https://www.eff.org/issues/cfaa
-            kind: primary
-          - title: TryHackMe — guided rooms for a first lab target
-            url: https://tryhackme.com/
-            kind: practice
+- slug: week-1
+  title: Operate safely and see the system
+  subtitle: authorization, isolation, and a host that talks back
+  outcome: Stand up an isolated lab, write your own rules of engagement, and read a Linux host and a network
+    as an operator.
+  sessions:
+  - slug: 01-lab-legal
+    title: Lab, legality, and rules of engagement
+    day: 1
+    minutes: 120
+    type: build
+    objective: Build an isolated lab and write the authorization document that makes practice legal.
+    build: 'Stand up two VMs on a host-only segment with snapshots and no bridges, then write `roe.yaml`
+      and `scope.md` naming assets, window, prohibited techniques, and the isolation checks that prove
+      the segment is closed.
 
-      - slug: 02-linux
-        title: Linux for operators
-        day: 2
-        minutes: 90
-        type: build
-        objective: Read a Linux host the way an operator does — identity, privilege, persistence, and proof.
-        build: >
-          Enumerate a snapshot-backed lab VM with `id`, `sudo -l`, systemd units,
-          timers, cron, and `/proc`, and find the two persistence mechanisms planted
-          in it. Write `findings.md` with the command, the output line, and the
-          detection for each.
-        done_when:
-          - 'both mechanisms are named with the exact file path or unit and the line that gives it away'
-          - 'every claim cites a command you ran and its output, not a screenshot'
-          - 'the host is restored from snapshot and `systemctl list-timers` plus `crontab -l` come back clean'
-        sources:
-          - title: HackTricks — Linux privilege escalation and persistence
-            url: https://book.hacktricks.wiki/
-            kind: primary
-          - title: GTFOBins — legitimate binaries that break out
-            url: https://gtfobins.github.io/
-            kind: primary
-          - title: OverTheWire — Bandit, for shell fluency under pressure
-            url: https://overthewire.org/wargames/
-            kind: practice
+      '
+    done_when:
+    - the lab subnet is absent from the host routing table and the target cannot reach the internet
+    - '`roe.yaml` names every target, the window, the out-of-scope hosts, and three prohibited techniques'
+    - a rule-to-control table covers all eight rules from the source list with evidence for each
+    sources:
+    - title: Nmap book — legal issues and authorization
+      url: https://nmap.org/book/legal-issues.html
+      kind: primary
+    - title: EFF — CFAA and the legal backdrop for security testing
+      url: https://www.eff.org/issues/cfaa
+      kind: primary
+    - title: TryHackMe — guided rooms for a first lab target
+      url: https://tryhackme.com/
+      kind: practice
+  - slug: 02-linux
+    title: Linux for operators
+    day: 2
+    minutes: 90
+    type: build
+    objective: Read a Linux host the way an operator does — identity, privilege, persistence, and proof.
+    build: 'Enumerate a snapshot-backed lab VM with `id`, `sudo -l`, systemd units, timers, cron, and
+      `/proc`, and find the two persistence mechanisms planted in it. Write `findings.md` with the command,
+      the output line, and the detection for each.
 
-      - slug: 03-networking-attackers
-        title: Networking for attackers
-        day: 3
-        minutes: 90
-        type: build
-        objective: Map an unknown network from one foothold, then draw it well enough that someone else can navigate.
-        build: >
-          From a lab host with no documentation, enumerate interfaces, routes,
-          neighbours, listening sockets, and reachable hosts, then produce
-          `topology.md` with a diagram and one paragraph per segment.
-        done_when:
-          - 'the diagram names every reachable subnet, gateway, and host you actually touched'
-          - 'each host carries the command and port list that justify its existence'
-          - 'the hypervisor gateway is marked out of scope and you can say why you never scanned it'
-        sources:
-          - title: Nmap book — host discovery, ports, and scan strategy
-            url: https://nmap.org/book/
-            kind: primary
-          - title: roadmap.sh — cyber security network section
-            url: https://roadmap.sh/cyber-security
-            kind: primary
-          - title: SANS posters — network and protocol cheat sheets
-            url: https://www.sans.org/posters/
-            kind: practice
+      '
+    done_when:
+    - both mechanisms are named with the exact file path or unit and the line that gives it away
+    - every claim cites a command you ran and its output, not a screenshot
+    - the host is restored from snapshot and `systemctl list-timers` plus `crontab -l` come back clean
+    sources:
+    - title: HackTricks — Linux privilege escalation and persistence
+      url: https://book.hacktricks.wiki/
+      kind: primary
+    - title: GTFOBins — legitimate binaries that break out
+      url: https://gtfobins.github.io/
+      kind: primary
+    - title: OverTheWire — Bandit, for shell fluency under pressure
+      url: https://overthewire.org/wargames/
+      kind: practice
+  - slug: 03-networking-attackers
+    title: Networking for attackers
+    day: 3
+    minutes: 90
+    type: build
+    objective: Map an unknown network from one foothold, then draw it well enough that someone else can
+      navigate.
+    build: 'From a lab host with no documentation, enumerate interfaces, routes, neighbours, listening
+      sockets, and reachable hosts, then produce `topology.md` with a diagram and one paragraph per segment.
 
-      - slug: 04-recon-osint
-        title: Recon and OSINT (passive)
-        day: 4
-        minutes: 75
-        type: build
-        objective: Build a target dossier from public sources without sending a packet to the target.
-        build: >
-          Assemble `dossier.md` using only passive sources: DNS records, certificate
-          transparency, job posts, ASN data, and public filings. Every fact carries a
-          source URL and a confidence mark.
-        done_when:
-          - 'no probe reached the target''s infrastructure, and the dossier says how you know'
-          - 'the dossier names three hosts, two technologies, and one plausible person, each with evidence'
-          - 'every item is marked verified, inferred, or stale, with the date you checked it'
-        sources:
-          - title: SANS OSINT and reconnaissance posters
-            url: https://www.sans.org/posters/
-            kind: primary
-          - title: HackTricks — external recon methodology
-            url: https://book.hacktricks.wiki/
-            kind: primary
-          - title: TryHackMe — OSINT rooms
-            url: https://tryhackme.com/
-            kind: practice
+      '
+    done_when:
+    - the diagram names every reachable subnet, gateway, and host you actually touched
+    - each host carries the command and port list that justify its existence
+    - the hypervisor gateway is marked out of scope and you can say why you never scanned it
+    sources:
+    - title: Nmap book — host discovery, ports, and scan strategy
+      url: https://nmap.org/book/
+      kind: primary
+    - title: roadmap.sh — cyber security network section
+      url: https://roadmap.sh/cyber-security
+      kind: primary
+    - title: SANS posters — network and protocol cheat sheets
+      url: https://www.sans.org/posters/
+      kind: practice
+  - slug: 04-recon-osint
+    title: Recon and OSINT (passive)
+    day: 4
+    minutes: 75
+    type: build
+    objective: Build a target dossier from public sources without sending a packet to the target.
+    build: 'Assemble `dossier.md` using only passive sources: DNS records, certificate transparency, job
+      posts, ASN data, and public filings. Every fact carries a source URL and a confidence mark.
 
-  - slug: week-2
-    title: Attack surface and primitives
-    subtitle: ports, pages, tokens, and scripts
-    outcome: Map a lab target's surface — ports, services, web app, auth — and script the repeating parts.
-    sessions:
-      - slug: 05-scanning
-        title: Scanning and enumeration
-        day: 5
-        minutes: 90
-        type: build
-        objective: Turn a port list into a service map and a prioritised target list.
-        build: >
-          Run a staged nmap workflow (`-sn`, `-sS`, `-sV`, `-sC`, then targeted
-          scripts) against your lab segment and write `scan-report.md` with the flags,
-          what each stage added, and the top three targets.
-        done_when:
-          - 'the report states which flags you used, why, and what `-T4` cost you in noise'
-          - 'every open port has a service, a version, and a hypothesis about what it enables'
-          - 'the scan targeted only in-scope addresses, with the ROE line and target file quoted'
-        sources:
-          - title: Nmap book — the full methodology
-            url: https://nmap.org/book/
-            kind: primary
-          - title: Hack The Box Academy — enumeration paths
-            url: https://academy.hackthebox.com/
-            kind: practice
-          - title: TryHackMe — guided scanning rooms
-            url: https://tryhackme.com/
-            kind: practice
+      '
+    done_when:
+    - no probe reached the target's infrastructure, and the dossier says how you know
+    - the dossier names three hosts, two technologies, and one plausible person, each with evidence
+    - every item is marked verified, inferred, or stale, with the date you checked it
+    sources:
+    - title: SANS OSINT and reconnaissance posters
+      url: https://www.sans.org/posters/
+      kind: primary
+    - title: HackTricks — external recon methodology
+      url: https://book.hacktricks.wiki/
+      kind: primary
+    - title: TryHackMe — OSINT rooms
+      url: https://tryhackme.com/
+      kind: practice
+- slug: week-2
+  title: Attack surface and primitives
+  subtitle: ports, pages, tokens, and scripts
+  outcome: Map a lab target's surface — ports, services, web app, auth — and script the repeating parts.
+  sessions:
+  - slug: 05-scanning
+    title: Scanning and enumeration
+    day: 5
+    minutes: 90
+    type: build
+    objective: Turn a port list into a service map and a prioritised target list.
+    build: 'Run a staged nmap workflow (`-sn`, `-sS`, `-sV`, `-sC`, then targeted scripts) against your
+      lab segment and write `scan-report.md` with the flags, what each stage added, and the top three
+      targets.
 
-      - slug: 06-web-fundamentals
-        title: Web fundamentals
-        day: 6
-        minutes: 90
-        type: build
-        objective: Intercept, replay, and modify a request until the app's surface is a list, not a mystery.
-        build: >
-          Proxy a lab application through Burp, map every endpoint and parameter you
-          can reach, then replay one request with a modified value and document the
-          server-side difference. Produce `surface.md` with the raw pairs.
-        done_when:
-          - '`surface.md` lists endpoints, auth requirements, and input types with the request that proved each'
-          - 'one replay shows a server-side difference, with both raw responses attached'
-          - 'the proxy history contains nothing outside the lab host — no telemetry, no real sites'
-        sources:
-          - title: OWASP Web Security Testing Guide — the methodology
-            url: https://owasp.org/www-project-web-security-testing-guide/
-            kind: primary
-          - title: OWASP Cheat Sheet Series — the fix for each bug
-            url: https://cheatsheetseries.owasp.org/
-            kind: primary
-          - title: PortSwigger Web Security Academy — free labs
-            url: https://portswigger.net/web-security
-            kind: practice
+      '
+    done_when:
+    - the report states which flags you used, why, and what `-T4` cost you in noise
+    - every open port has a service, a version, and a hypothesis about what it enables
+    - the scan targeted only in-scope addresses, with the ROE line and target file quoted
+    sources:
+    - title: Nmap book — the full methodology
+      url: https://nmap.org/book/
+      kind: primary
+    - title: Hack The Box Academy — enumeration paths
+      url: https://academy.hackthebox.com/
+      kind: practice
+    - title: TryHackMe — guided scanning rooms
+      url: https://tryhackme.com/
+      kind: practice
+  - slug: 06-web-fundamentals
+    title: Web fundamentals
+    day: 6
+    minutes: 90
+    type: build
+    objective: Intercept, replay, and modify a request until the app's surface is a list, not a mystery.
+    build: 'Proxy a lab application through Burp, map every endpoint and parameter you can reach, then
+      replay one request with a modified value and document the server-side difference. Produce `surface.md`
+      with the raw pairs.
 
-      - slug: 07-auth-crypto
-        title: Auth and crypto primitives
-        day: 7
-        minutes: 75
-        type: build
-        objective: Tell hash, encryption, and encoding apart, then break a weak token lab.
-        build: >
-          Write a small JWT issuer and verifier, then attack your own verifier with
-          `alg: none` and a forged claim, and fix it with an algorithm allowlist. Build
-          a password store with MD5, crack it, rebuild it with scrypt, and measure the
-          difference.
-        done_when:
-          - 'the forged token is accepted by the vulnerable verifier and rejected by the fixed one, with both logs shown'
-          - 'you crack three MD5 passwords from a 200-word list and can state the guesses/second'
-          - 'the scrypt rebuild reports cost per hash and the projected cost of a 10-million-guess attack'
-        sources:
-          - title: OWASP WSTG — authentication and session testing
-            url: https://owasp.org/www-project-web-security-testing-guide/
-            kind: primary
-          - title: OWASP Cheat Sheets — password storage and JWT handling
-            url: https://cheatsheetseries.owasp.org/
-            kind: primary
-          - title: PortSwigger Academy — authentication and JWT labs
-            url: https://portswigger.net/web-security
-            kind: practice
+      '
+    done_when:
+    - '`surface.md` lists endpoints, auth requirements, and input types with the request that proved each'
+    - one replay shows a server-side difference, with both raw responses attached
+    - the proxy history contains nothing outside the lab host — no telemetry, no real sites
+    sources:
+    - title: OWASP Web Security Testing Guide — the methodology
+      url: https://owasp.org/www-project-web-security-testing-guide/
+      kind: primary
+    - title: OWASP Cheat Sheet Series — the fix for each bug
+      url: https://cheatsheetseries.owasp.org/
+      kind: primary
+    - title: PortSwigger Web Security Academy — free labs
+      url: https://portswigger.net/web-security
+      kind: practice
+  - slug: 07-auth-crypto
+    title: Auth and crypto primitives
+    day: 7
+    minutes: 75
+    type: build
+    objective: Tell hash, encryption, and encoding apart, then break a weak token lab.
+    build: 'Write a small JWT issuer and verifier, then attack your own verifier with `alg: none` and
+      a forged claim, and fix it with an algorithm allowlist. Build a password store with MD5, crack it,
+      rebuild it with scrypt, and measure the difference.
 
-      - slug: 08-scripting
-        title: Scripting for security
-        day: 8
-        minutes: 90
-        type: build
-        objective: Automate one repeated task and make it fail safely.
-        build: >
-          Write `portcheck.py` that reads a target file, attempts TCP connects with a
-          timeout, and writes JSONL results, with `--dry-run` and a rate limit. Run it
-          against the lab and reconcile the output with nmap.
-        done_when:
-          - '`--dry-run` prints the plan and opens zero sockets'
-          - 'output is one JSON record per attempt, with timestamp, target, result, and error'
-          - 'your results agree with nmap on three hosts, and any disagreement is explained'
-        sources:
-          - title: Python standard library — socket, json, argparse
-            url: https://docs.python.org/3/library/
-            kind: primary
-          - title: OverTheWire — shell and scripting drills
-            url: https://overthewire.org/wargames/
-            kind: practice
-          - title: Exercism — Python track for interleaved practice
-            url: https://exercism.org/tracks/python
-            kind: practice
+      '
+    done_when:
+    - the forged token is accepted by the vulnerable verifier and rejected by the fixed one, with both
+      logs shown
+    - you crack three MD5 passwords from a 200-word list and can state the guesses/second
+    - the scrypt rebuild reports cost per hash and the projected cost of a 10-million-guess attack
+    sources:
+    - title: OWASP WSTG — authentication and session testing
+      url: https://owasp.org/www-project-web-security-testing-guide/
+      kind: primary
+    - title: OWASP Cheat Sheets — password storage and JWT handling
+      url: https://cheatsheetseries.owasp.org/
+      kind: primary
+    - title: PortSwigger Academy — authentication and JWT labs
+      url: https://portswigger.net/web-security
+      kind: practice
+  - slug: 08-scripting
+    title: Scripting for security
+    day: 8
+    minutes: 90
+    type: build
+    objective: Automate one repeated task and make it fail safely.
+    build: 'Write `portcheck.py` that reads a target file, attempts TCP connects with a timeout, and writes
+      JSONL results, with `--dry-run` and a rate limit. Run it against the lab and reconcile the output
+      with nmap.
 
-  - slug: week-3
-    title: Detection, evidence, capstone
-    subtitle: prove it happened, then prove you can explain it
-    outcome: Detect what you did, map it to ATT&CK, and hand over a client-ready report.
-    sessions:
-      - slug: 09-logging-detection
-        title: Logging and detection
-        day: 9
-        minutes: 90
-        type: build
-        objective: Write three detections for things you actually did in this course.
-        build: >
-          Take one action from sessions 2–8, find its traces in `auth.log`, the web
-          server log, and auditd, then write three Sigma-style rules with the
-          false-positive case you observed in the lab.
-        done_when:
-          - 'each rule names its log source, the fields, and the exact event that fires it'
-          - 'each rule has a false positive you reproduced, and a filter that removes it'
-          - 'replaying the action makes all three fire and the baseline run makes none'
-        sources:
-          - title: SigmaHQ — vendor-neutral detection rules
-            url: https://github.com/SigmaHQ/sigma
-            kind: primary
-          - title: detection.fyi — searchable Sigma rules
-            url: https://detection.fyi/
-            kind: practice
-          - title: Atomic Red Team — generate the telemetry you want to detect
-            url: https://atomicredteam.io/
-            kind: practice
+      '
+    done_when:
+    - '`--dry-run` prints the plan and opens zero sockets'
+    - output is one JSON record per attempt, with timestamp, target, result, and error
+    - your results agree with nmap on three hosts, and any disagreement is explained
+    sources:
+    - title: Python standard library — socket, json, argparse
+      url: https://docs.python.org/3/library/
+      kind: primary
+    - title: OverTheWire — shell and scripting drills
+      url: https://overthewire.org/wargames/
+      kind: practice
+    - title: Exercism — Python track for interleaved practice
+      url: https://exercism.org/tracks/python
+      kind: practice
+- slug: week-3
+  title: Detection, evidence, capstone
+  subtitle: prove it happened, then prove you can explain it
+  outcome: Detect what you did, map it to ATT&CK, and hand over a client-ready report.
+  sessions:
+  - slug: 09-logging-detection
+    title: Logging and detection
+    day: 9
+    minutes: 90
+    type: build
+    objective: Write three detections for things you actually did in this course.
+    build: 'Take one action from sessions 2–8, find its traces in `auth.log`, the web server log, and
+      auditd, then write three Sigma-style rules with the false-positive case you observed in the lab.
 
-      - slug: 10-attck
-        title: ATT&CK and the kill chain
-        day: 10
-        minutes: 60
-        type: read
-        objective: Speak the shared vocabulary — map an intrusion to techniques and tactics.
-        build: >
-          Take a published walkthrough and build a technique matrix: tactic, technique
-          ID, the observable that proves it, and the data source. Then map your own lab
-          chain into the same table.
-        done_when:
-          - 'every technique has an ID from attack.mitre.org, not a remembered name'
-          - 'your own chain covers at least six techniques across four tactics'
-          - 'each row names the log or sensor that would show it'
-        sources:
-          - title: MITRE ATT&CK — the enterprise matrix
-            url: https://attack.mitre.org/
-            kind: primary
-          - title: ATT&CK Navigator — visualise coverage
-            url: https://mitre-attack.github.io/attack-navigator/
-            kind: practice
-          - title: The DFIR Report — real intrusions, end to end
-            url: https://www.thedfirreport.com/
-            kind: practice
+      '
+    done_when:
+    - each rule names its log source, the fields, and the exact event that fires it
+    - each rule has a false positive you reproduced, and a filter that removes it
+    - replaying the action makes all three fire and the baseline run makes none
+    sources:
+    - title: SigmaHQ — vendor-neutral detection rules
+      url: https://github.com/SigmaHQ/sigma
+      kind: primary
+    - title: detection.fyi — searchable Sigma rules
+      url: https://detection.fyi/
+      kind: practice
+    - title: Atomic Red Team — generate the telemetry you want to detect
+      url: https://atomicredteam.io/
+      kind: practice
+  - slug: 10-attck
+    title: ATT&CK and the kill chain
+    day: 10
+    minutes: 60
+    type: read
+    objective: Speak the shared vocabulary — map an intrusion to techniques and tactics.
+    build: 'Take a published walkthrough and build a technique matrix: tactic, technique ID, the observable
+      that proves it, and the data source. Then map your own lab chain into the same table.
 
-      - slug: 11-evidence-reporting
-        title: Evidence and reporting
-        day: 11
-        minutes: 75
-        type: build
-        objective: Write a finding a client can act on without asking you a question.
-        build: >
-          Write one finding end to end: title, CVSS 3.1 vector, affected asset,
-          reproduction steps, evidence, business impact, remediation with a
-          verification step. Then write the executive summary paragraph above it.
-        done_when:
-          - 'the CVSS vector computes to the score you claim, and the string is in the document'
-          - 'a stranger can reproduce the issue from the steps without your notes'
-          - 'remediation includes how the client proves it is fixed'
-        sources:
-          - title: FIRST — CVSS 3.1 specification and calculator
-            url: https://www.first.org/cvss/
-            kind: primary
-          - title: MITRE CWE — name the weakness, don't invent one
-            url: https://cwe.mitre.org/
-            kind: primary
-          - title: SANS posters — report and scoring references
-            url: https://www.sans.org/posters/
-            kind: practice
+      '
+    done_when:
+    - every technique has an ID from attack.mitre.org, not a remembered name
+    - your own chain covers at least six techniques across four tactics
+    - each row names the log or sensor that would show it
+    sources:
+    - title: MITRE ATT&CK — the enterprise matrix
+      url: https://attack.mitre.org/
+      kind: primary
+    - title: ATT&CK Navigator — visualise coverage
+      url: https://mitre-attack.github.io/attack-navigator/
+      kind: practice
+    - title: The DFIR Report — real intrusions, end to end
+      url: https://www.thedfirreport.com/
+      kind: practice
+  - slug: 11-evidence-reporting
+    title: Evidence and reporting
+    day: 11
+    minutes: 75
+    type: build
+    objective: Write a finding a client can act on without asking you a question.
+    build: 'Write one finding end to end: title, CVSS 3.1 vector, affected asset, reproduction steps,
+      evidence, business impact, remediation with a verification step. Then write the executive summary
+      paragraph above it.
 
-      - slug: 12-capstone
-        title: Capstone
-        day: 12
-        minutes: 150
-        type: ship
-        objective: Run recon, foothold, escalation, and report in one sitting, and hand over the artifact.
-        build: >
-          Against your own lab, go from an unauthenticated position to root or SYSTEM
-          through at least two services, keeping a timestamped command log. Deliver the
-          report, the reconstructed timeline, and the three detections that would have
-          caught you.
-        done_when:
-          - 'the timeline is rebuilt from log timestamps, not from memory'
-          - 'there is one finding per weakness used, each with a fix the client can verify'
-          - 'the lab is restored from snapshot and the report says so, with the snapshot name'
-        sources:
-          - title: MITRE ATT&CK — technique mapping for the report
-            url: https://attack.mitre.org/
-            kind: primary
-          - title: FIRST — CVSS scoring for each finding
-            url: https://www.first.org/cvss/
-            kind: primary
-          - title: Hack The Box Academy — end-to-end lab paths
-            url: https://academy.hackthebox.com/
-            kind: practice
+      '
+    done_when:
+    - the CVSS vector computes to the score you claim, and the string is in the document
+    - a stranger can reproduce the issue from the steps without your notes
+    - remediation includes how the client proves it is fixed
+    sources:
+    - title: FIRST — CVSS 3.1 specification and calculator
+      url: https://www.first.org/cvss/
+      kind: primary
+    - title: MITRE CWE — name the weakness, don't invent one
+      url: https://cwe.mitre.org/
+      kind: primary
+    - title: SANS posters — report and scoring references
+      url: https://www.sans.org/posters/
+      kind: practice
+  - slug: 12-capstone
+    title: Capstone
+    day: 12
+    minutes: 150
+    type: ship
+    objective: Run recon, foothold, escalation, and report in one sitting, and hand over the artifact.
+    build: 'Against your own lab, go from an unauthenticated position to root or SYSTEM through at least
+      two services, keeping a timestamped command log. Deliver the report, the reconstructed timeline,
+      and the three detections that would have caught you.
+
+      '
+    done_when:
+    - the timeline is rebuilt from log timestamps, not from memory
+    - there is one finding per weakness used, each with a fix the client can verify
+    - the lab is restored from snapshot and the report says so, with the snapshot name
+    sources:
+    - title: MITRE ATT&CK — technique mapping for the report
+      url: https://attack.mitre.org/
+      kind: primary
+    - title: FIRST — CVSS scoring for each finding
+      url: https://www.first.org/cvss/
+      kind: primary
+    - title: Hack The Box Academy — end-to-end lab paths
+      url: https://academy.hackthebox.com/
+      kind: practice
+- slug: week-4
+  title: Depth and operations
+  order: 4
+  subtitle: network, host, risk, supply chain, cloud, detection
+  outcome: Turn the shared trunk into a tested control set and a defensible report.
+  sessions:
+  - slug: 13-network-security
+    title: Network security
+    day: 13
+    minutes: 90
+    type: build
+    objective: Read a network path as an attack surface and place controls at the boundaries.
+    build: Map a small lab network, list the allowed flows, add a default-deny policy between two segments,
+      and record what the policy does and does not stop.
+    done_when:
+    - the flow map names source, destination, port, and purpose
+    - the ruleset allows the intended flows and denies the rest
+    - the report names one threat the segmentation does not address
+    sources:
+    - title: NIST — Cybersecurity Framework 2.0
+      url: https://www.nist.gov/cyberframework
+      kind: primary
+    - title: MITRE ATT&CK
+      url: https://attack.mitre.org/
+      kind: primary
+    - title: Blue Team Labs Online
+      url: https://blueteamlabs.online/
+      kind: practice
+  - slug: 14-host-security
+    title: Host security
+    day: 14
+    minutes: 90
+    type: build
+    objective: Reduce a host's exposure and prove the reduction with commands, not a checklist.
+    build: Inventory users, services, listening sockets, and kernel settings on a VM. Remove or disable
+      three unnecessary exposures and record before/after evidence.
+    done_when:
+    - ss and systemctl show the reduced surface
+    - each removed exposure has a before/after command
+    - the remaining exposures have an owner or a reason
+    sources:
+    - title: NIST — Cybersecurity Framework 2.0
+      url: https://www.nist.gov/cyberframework
+      kind: primary
+    - title: Microsoft Learn — security
+      url: https://learn.microsoft.com/training/
+      kind: practice
+    - title: Blue Team Labs Online
+      url: https://blueteamlabs.online/
+      kind: practice
+  - slug: 15-risk
+    title: Risk
+    day: 15
+    minutes: 90
+    type: build
+    objective: Score five risks consistently and defend the treatment choice for each.
+    build: Build a risk register for a small system with likelihood, impact, owner, treatment, and review
+      date. Include one accepted risk with a written reason.
+    done_when:
+    - the scale anchors are written before scoring
+    - every risk has an owner and a date
+    - the accepted risk explains why the cost of treatment is not justified
+    sources:
+    - title: NIST — Cybersecurity Framework 2.0
+      url: https://www.nist.gov/cyberframework
+      kind: primary
+    - title: NIST SP 800-30 — risk assessment
+      url: https://csrc.nist.gov/pubs/sp/800/30/r1/final
+      kind: primary
+    - title: CWE Top 25
+      url: https://cwe.mitre.org/top25/
+      kind: practice
+  - slug: 16-secure-design
+    title: Secure design
+    day: 16
+    minutes: 90
+    type: build
+    objective: Turn a threat model into design decisions with tests.
+    build: Take a small feature, write the abuse cases, and choose three controls (validation, authorization,
+      logging). Add one test or check per control.
+    done_when:
+    - each control maps to a threat and a test
+    - the design names what is deliberately out of scope
+    - one control is rejected because a simpler one covers the risk
+    sources:
+    - title: OWASP ASVS
+      url: https://owasp.org/www-project-application-security-verification-standard/
+      kind: primary
+    - title: NIST — Cybersecurity Framework 2.0
+      url: https://www.nist.gov/cyberframework
+      kind: primary
+    - title: OWASP Web Security Testing Guide
+      url: https://owasp.org/www-project-web-security-testing-guide/
+      kind: primary
+  - slug: 17-supply-chain
+    title: Supply chain
+    day: 17
+    minutes: 90
+    type: build
+    objective: Inventory a project's dependencies and prove one artifact's origin.
+    build: Generate a dependency inventory, check one package's provenance and signature or hash, and
+      write the update and rollback policy for a vulnerable dependency.
+    done_when:
+    - the inventory lists direct and transitive dependencies with versions
+    - one artifact's hash or signature is verified
+    - the policy says who can approve an emergency update
+    sources:
+    - title: SLSA — supply chain levels
+      url: https://slsa.dev/
+      kind: primary
+    - title: CWE Top 25
+      url: https://cwe.mitre.org/top25/
+      kind: practice
+    - title: NIST — Cybersecurity Framework 2.0
+      url: https://www.nist.gov/cyberframework
+      kind: primary
+  - slug: 18-cloud
+    title: Cloud
+    day: 18
+    minutes: 90
+    type: build
+    objective: Map a small cloud account's identity and exposure before changing anything.
+    build: In a free-tier or local emulator, inventory identities, roles, public storage, and logging.
+      Compare the result with the shared-responsibility model.
+    done_when:
+    - the report separates provider controls from customer controls
+    - one over-privileged identity is identified with evidence
+    - logging and retention are checked, not assumed
+    sources:
+    - title: Microsoft Learn — security
+      url: https://learn.microsoft.com/training/
+      kind: practice
+    - title: AWS Skill Builder
+      url: https://skillbuilder.aws/
+      kind: practice
+    - title: NIST — Cybersecurity Framework 2.0
+      url: https://www.nist.gov/cyberframework
+      kind: primary
+  - slug: 19-container
+    title: Container
+    day: 19
+    minutes: 90
+    type: build
+    objective: Run a container with least privilege and prove the isolation that matters.
+    build: Run a service rootless with a read-only root filesystem, a non-root user, and a dropped capability
+      set. Inspect namespaces, mounts, and the process user.
+    done_when:
+    - the container runs as non-root with a read-only root
+    - the namespace and capability evidence is recorded
+    - one escape or misconfiguration is explained and mitigated
+    sources:
+    - title: Kubernetes documentation — security
+      url: https://kubernetes.io/docs/concepts/security/
+      kind: primary
+    - title: Podman documentation
+      url: https://docs.podman.io/
+      kind: primary
+    - title: NIST — Cybersecurity Framework 2.0
+      url: https://www.nist.gov/cyberframework
+      kind: primary
+  - slug: 20-api
+    title: Api
+    day: 20
+    minutes: 90
+    type: build
+    objective: Review an API for object-level authorization, input handling, and rate limits.
+    build: Use a local API or a lab. Map endpoints, test object-level access with two accounts, and record
+      one validation and one rate-limit finding with a fix.
+    done_when:
+    - the endpoint map includes actor, action, and object
+    - the cross-account request is refused by the server
+    - the fix is verified by repeating the request
+    sources:
+    - title: OWASP API Security Top 10
+      url: https://owasp.org/API-Security/editions/2023/en/0x11-t10/
+      kind: primary
+    - title: OWASP ASVS
+      url: https://owasp.org/www-project-application-security-verification-standard/
+      kind: primary
+    - title: PortSwigger Web Security Academy
+      url: https://portswigger.net/web-security
+      kind: practice
+  - slug: 21-detection-engineering
+    title: Detection engineering
+    day: 21
+    minutes: 90
+    type: build
+    objective: Write a detection, test it with synthetic evidence, and measure its false positives.
+    build: Pick one ATT&CK technique relevant to your lab. Write the data source, condition, window, and
+      response. Test with benign and malicious synthetic events.
+    done_when:
+    - the rule names the technique and the data source
+    - the benign burst does not fire and the malicious one does
+    - the false-positive rate or a bounded estimate is recorded
+    sources:
+    - title: MITRE ATT&CK
+      url: https://attack.mitre.org/
+      kind: primary
+    - title: NIST SP 800-92 — log management
+      url: https://csrc.nist.gov/pubs/sp/800/92/final
+      kind: primary
+    - title: Blue Team Labs Online
+      url: https://blueteamlabs.online/
+      kind: practice
+  - slug: 22-threat-hunting
+    title: Threat hunting
+    day: 22
+    minutes: 90
+    type: build
+    objective: Form one hypothesis, query for it, and write a negative result you can defend.
+    build: Choose a hypothesis about your lab, write the query, run it against a bounded data set, and
+      record what you found or why the data cannot answer it.
+    done_when:
+    - the hypothesis is falsifiable and time-bounded
+    - the query and data window are reproducible
+    - a negative result names the data gap that limits it
+    sources:
+    - title: MITRE ATT&CK
+      url: https://attack.mitre.org/
+      kind: primary
+    - title: NIST SP 800-92 — log management
+      url: https://csrc.nist.gov/pubs/sp/800/92/final
+      kind: primary
+    - title: Blue Team Labs Online
+      url: https://blueteamlabs.online/
+      kind: practice
+  - slug: 23-incident-response
+    title: Incident response
+    day: 23
+    minutes: 90
+    type: build
+    objective: Take a synthetic alert through triage, containment, and a report with evidence.
+    build: Run a tabletop or lab scenario. Build a timeline from two sources, propose containment, and
+      write the report with scope, evidence, and open questions.
+    done_when:
+    - each timeline entry has a timestamp and a source
+    - the containment action preserves evidence
+    - the report names one decision that needs an owner
+    sources:
+    - title: NIST SP 800-61 — incident handling
+      url: https://csrc.nist.gov/pubs/sp/800/61/r2/final
+      kind: primary
+    - title: MITRE ATT&CK
+      url: https://attack.mitre.org/
+      kind: primary
+    - title: Blue Team Labs Online
+      url: https://blueteamlabs.online/
+      kind: practice
+  - slug: 24-capstone
+    title: Capstone
+    day: 24
+    minutes: 120
+    type: project
+    objective: Deliver a threat model, control map, and one tested detection for a small system.
+    build: 'Combine the course artifacts: threat model, risk register, control map with evidence, and
+      a detection tested on synthetic data. Hand it to someone who did not build it.'
+    done_when:
+    - every in-scope threat maps to a control, owner, and test
+    - the detection fires on the synthetic case and not on the benign one
+    - the accepted gaps have a reason and a review date
+    sources:
+    - title: NIST — Cybersecurity Framework 2.0
+      url: https://www.nist.gov/cyberframework
+      kind: primary
+    - title: OWASP ASVS
+      url: https://owasp.org/www-project-application-security-verification-standard/
+      kind: primary
+    - title: MITRE ATT&CK
+      url: https://attack.mitre.org/
+      kind: primary
+capstone: 24-capstone

@@ -1,0 +1,82 @@
+slug: python-quick
+title: Python Quick
+tagline: Ten sessions to a small tool you can actually use
+description: >
+  A short, complete path from values and control flow to a tested log-triage
+  command. This is not a truncated Python Reboot: it is a separate entry point for
+  someone who needs to read and write small scripts now. Every session builds one
+  piece of the final tool. No TodoList tutorials.
+accent: "#ffc45c"
+language: python
+status: active
+group: Core
+order: 1
+focus: [fluency, files, cli]
+track: python
+variant: quick
+level: foundation
+prerequisites: []
+hours: 16
+outcome: "Write, test, and run a small log-triage command from a blank file."
+capstone: 10-capstone
+weeks:
+  - slug: week-1
+    title: The language you already half-know
+    subtitle: values, flow, functions, collections
+    outcome: Write a 30-line script without notes and predict its output.
+    sessions:
+      - slug: 01-values
+        title: Values, types, and truth
+        day: 1
+        minutes: 75
+        type: build
+      - slug: 02-control-flow
+        title: Control flow and guard clauses
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-functions
+        title: Functions and boundaries
+        day: 3
+        minutes: 75
+        type: build
+      - slug: 04-collections
+        title: Lists, dicts, and sets
+        day: 4
+        minutes: 75
+        type: build
+      - slug: 05-files
+        title: Files and paths
+        day: 5
+        minutes: 75
+        type: build
+  - slug: week-2
+    title: The tool
+    subtitle: JSON, CLI, tests, package
+    outcome: Ship a tested command that reads a log and prints a summary.
+    sessions:
+      - slug: 06-json-errors
+        title: JSON and honest errors
+        day: 6
+        minutes: 75
+        type: build
+      - slug: 07-cli
+        title: A command-line interface
+        day: 7
+        minutes: 75
+        type: build
+      - slug: 08-tests
+        title: The first test file
+        day: 8
+        minutes: 75
+        type: build
+      - slug: 09-modules
+        title: Modules and packaging
+        day: 9
+        minutes: 75
+        type: build
+      - slug: 10-capstone
+        title: Ship the triage tool
+        day: 10
+        minutes: 120
+        type: project

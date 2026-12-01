@@ -1,0 +1,715 @@
+{
+  "checks": [],
+  "tests": [
+    {
+      "id": "cc-t1",
+      "kind": "test",
+      "title": "Module 1 — Lab and attack surface",
+      "weeks": [
+        "week-1",
+        "week-2"
+      ],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "cc-t1-01",
+          "type": "single",
+          "session": "01-lab-legal",
+          "prompt": "What makes a lab exercise authorised?",
+          "options": [
+            "The VM is local",
+            "Written permission or ownership plus a defined scope",
+            "The tool is open source",
+            "The test is non-destructive"
+          ],
+          "answer": 1,
+          "explanation": "Ownership or explicit permission with a scope is the boundary. Local and non-destructive do not create authority."
+        },
+        {
+          "id": "cc-t1-02",
+          "type": "single",
+          "session": "02-linux",
+          "prompt": "Which command shows a process's open files?",
+          "options": [
+            "lsblk",
+            "lsof -p PID",
+            "ip route",
+            "systemctl cat"
+          ],
+          "answer": 1,
+          "explanation": "`lsof -p` lists open files for a process. It is a fast way to see configuration, sockets, and logs a service holds."
+        },
+        {
+          "id": "cc-t1-03",
+          "type": "single",
+          "session": "03-networking-attackers",
+          "prompt": "What does an attacker gain from network position?",
+          "options": [
+            "Application authorization",
+            "Visibility and the ability to intercept or redirect traffic on a path",
+            "A password hash",
+            "A signing key"
+          ],
+          "answer": 1,
+          "explanation": "Position enables observation and manipulation. It does not grant application permissions by itself."
+        },
+        {
+          "id": "cc-t1-04",
+          "type": "single",
+          "session": "04-recon-osint",
+          "prompt": "What should a target dossier exclude?",
+          "options": [
+            "Public DNS records",
+            "Personal data not needed for the authorized test",
+            "Service versions",
+            "Certificate expiry"
+          ],
+          "answer": 1,
+          "explanation": "Collect the minimum needed for scope. Personal data increases risk and is not evidence of a vulnerability."
+        },
+        {
+          "id": "cc-t1-05",
+          "type": "single",
+          "session": "05-scanning",
+          "prompt": "A port is filtered. What does that mean?",
+          "options": [
+            "The service is definitely down",
+            "The scan received no clear open/closed answer",
+            "The port is open",
+            "The host is compromised"
+          ],
+          "answer": 1,
+          "explanation": "Filtered means the response was dropped or rejected in a way that prevents a definitive answer. It is not proof of absence."
+        },
+        {
+          "id": "cc-t1-06",
+          "type": "single",
+          "session": "06-web-fundamentals",
+          "prompt": "Which control stops reflected XSS at the sink?",
+          "options": [
+            "Input length limits",
+            "Context-aware output encoding",
+            "A WAF",
+            "Client-side validation"
+          ],
+          "answer": 1,
+          "explanation": "Encode for the output context. Length limits and WAFs do not fix the sink."
+        },
+        {
+          "id": "cc-t1-07",
+          "type": "single",
+          "session": "07-auth-crypto",
+          "prompt": "Which is the right password store?",
+          "options": [
+            "SHA-256 with a salt",
+            "AES encryption",
+            "Argon2id with a per-user salt",
+            "Base64"
+          ],
+          "answer": 2,
+          "explanation": "Passwords need a memory-hard salted hash. Fast hashes and reversible encryption are the wrong tools."
+        },
+        {
+          "id": "cc-t1-08",
+          "type": "single",
+          "session": "08-scripting",
+          "prompt": "Why avoid `shell=True` in a security script?",
+          "options": [
+            "It is slower",
+            "Input can be interpreted by the shell",
+            "It cannot return output",
+            "It requires root"
+          ],
+          "answer": 1,
+          "explanation": "Passing an argument list avoids shell parsing and injection. Use a shell only when you need shell features and control every input."
+        }
+      ]
+    },
+    {
+      "id": "cc-t2",
+      "kind": "test",
+      "title": "Module 2 — Controls, detection, response",
+      "weeks": [
+        "week-3",
+        "week-4"
+      ],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "cc-t2-01",
+          "type": "single",
+          "session": "09-logging-detection",
+          "prompt": "What makes a detection testable?",
+          "options": [
+            "A dashboard",
+            "A data source, condition, window, and response",
+            "A long description",
+            "A vendor product"
+          ],
+          "answer": 1,
+          "explanation": "The four parts let someone implement and test it. Without them it is a goal."
+        },
+        {
+          "id": "cc-t2-02",
+          "type": "single",
+          "session": "10-attck",
+          "prompt": "What is ATT&CK useful for?",
+          "options": [
+            "Assigning a CVSS score",
+            "Describing adversary behaviour and mapping detections",
+            "Encrypting traffic",
+            "Managing passwords"
+          ],
+          "answer": 1,
+          "explanation": "ATT&CK is a knowledge base of tactics and techniques. It helps name behaviour and find coverage gaps."
+        },
+        {
+          "id": "cc-t2-03",
+          "type": "single",
+          "session": "11-evidence-reporting",
+          "prompt": "What makes a finding actionable?",
+          "options": [
+            "A screenshot",
+            "Evidence, impact, and a specific remediation",
+            "A long narrative",
+            "A tool name"
+          ],
+          "answer": 1,
+          "explanation": "The report must let someone reproduce the finding and fix it. Evidence without a fix is incomplete."
+        },
+        {
+          "id": "cc-t2-04",
+          "type": "single",
+          "session": "12-capstone",
+          "prompt": "What should a capstone control map include?",
+          "options": [
+            "Only controls that exist",
+            "Threat, control, owner, test, evidence, and residual risk",
+            "A list of tools",
+            "A compliance certificate"
+          ],
+          "answer": 1,
+          "explanation": "The map connects the threat to a test and to the person accountable for the residual risk."
+        },
+        {
+          "id": "cc-t2-05",
+          "type": "single",
+          "session": "13-network-security",
+          "prompt": "What should the policy between segments default to?",
+          "options": [
+            "Allow all",
+            "Deny, then allow intended flows",
+            "Log only",
+            "Allow DNS only"
+          ],
+          "answer": 1,
+          "explanation": "Default deny makes the boundary explicit and testable. Allowed flows are documented exceptions."
+        },
+        {
+          "id": "cc-t2-06",
+          "type": "single",
+          "session": "14-host-security",
+          "prompt": "Which command shows listening sockets and owning processes?",
+          "options": [
+            "ss -tulpn",
+            "df -h",
+            "free -m",
+            "lsblk"
+          ],
+          "answer": 0,
+          "explanation": "`ss -tulpn` shows sockets, addresses, and PIDs. It is the truth about what is listening."
+        },
+        {
+          "id": "cc-t2-07",
+          "type": "single",
+          "session": "15-risk",
+          "prompt": "What turns a risk register into an owned decision?",
+          "options": [
+            "A high score",
+            "An owner, a treatment, and a review date",
+            "A CVSS vector",
+            "A longer description"
+          ],
+          "answer": 1,
+          "explanation": "Someone must own the treatment and revisit it. Otherwise the register is a list of concerns."
+        },
+        {
+          "id": "cc-t2-08",
+          "type": "single",
+          "session": "16-secure-design",
+          "prompt": "What should every control in a design map to?",
+          "options": [
+            "A framework clause only",
+            "A threat and a test",
+            "A vendor",
+            "A budget line"
+          ],
+          "answer": 1,
+          "explanation": "A control without a threat and a test is decoration. The mapping keeps the design honest."
+        },
+        {
+          "id": "cc-t2-09",
+          "type": "single",
+          "session": "17-supply-chain",
+          "prompt": "What is the minimum proof of a dependency's origin?",
+          "options": [
+            "Its name",
+            "A verified hash or signature plus a known source",
+            "Its popularity",
+            "Its license"
+          ],
+          "answer": 1,
+          "explanation": "Provenance needs a source and an integrity check. Popularity and naming are not proof."
+        },
+        {
+          "id": "cc-t2-10",
+          "type": "single",
+          "session": "18-cloud",
+          "prompt": "In the shared-responsibility model, what does the customer always own?",
+          "options": [
+            "The physical datacenter",
+            "Identity, configuration, and data access decisions",
+            "The hypervisor",
+            "The network hardware"
+          ],
+          "answer": 1,
+          "explanation": "The provider secures the platform; the customer configures identities, access, and data. Misconfiguration is a customer failure."
+        },
+        {
+          "id": "cc-t2-11",
+          "type": "single",
+          "session": "19-container",
+          "prompt": "What does a read-only root filesystem prevent?",
+          "options": [
+            "All network access",
+            "Persistent modification of the image filesystem by the process",
+            "Logging",
+            "DNS resolution"
+          ],
+          "answer": 1,
+          "explanation": "The process cannot write to its root. Writable state must be an explicit volume or tmpfs."
+        },
+        {
+          "id": "cc-t2-12",
+          "type": "single",
+          "session": "20-api",
+          "prompt": "What is object-level authorization?",
+          "options": [
+            "Checking the route role only",
+            "Checking that the caller may act on this specific object",
+            "Checking the HTTP method",
+            "Checking the API key format"
+          ],
+          "answer": 1,
+          "explanation": "The decision is about the principal, the action, and the object. Route-level checks alone miss the object."
+        },
+        {
+          "id": "cc-t2-13",
+          "type": "single",
+          "session": "21-detection-engineering",
+          "prompt": "Why test a detection with a benign burst?",
+          "options": [
+            "To make it fire more",
+            "To measure false positives before deployment",
+            "To slow the query",
+            "To remove the window"
+          ],
+          "answer": 1,
+          "explanation": "A rule that fires on normal activity is noise. The benign case is part of the contract."
+        },
+        {
+          "id": "cc-t2-14",
+          "type": "single",
+          "session": "22-threat-hunting",
+          "prompt": "What makes a hunting hypothesis useful?",
+          "options": [
+            "It is broad",
+            "It is falsifiable and bounded by data and time",
+            "It names a tool",
+            "It has no expected result"
+          ],
+          "answer": 1,
+          "explanation": "A hypothesis must be able to fail. The data window and query make the result checkable."
+        },
+        {
+          "id": "cc-t2-15",
+          "type": "single",
+          "session": "23-incident-response",
+          "prompt": "Why preserve volatile evidence first?",
+          "options": [
+            "It is larger",
+            "It disappears at shutdown",
+            "It is encrypted",
+            "It is easier to copy"
+          ],
+          "answer": 1,
+          "explanation": "Memory, processes, and connections vanish on power-off. Capture them before containment if policy allows."
+        },
+        {
+          "id": "cc-t2-16",
+          "type": "single",
+          "session": "24-capstone",
+          "prompt": "What makes a control map credible?",
+          "options": [
+            "It maps to a framework",
+            "It has an owner and a rerunnable test with evidence",
+            "It is long",
+            "It is approved by a vendor"
+          ],
+          "answer": 1,
+          "explanation": "A control needs accountability and current evidence. The framework label alone proves nothing."
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "cc-final",
+    "kind": "exam",
+    "title": "Security Core — final",
+    "pass": 0.8,
+    "minutes": 60,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "cc-e01",
+        "type": "single",
+        "session": "01-lab-legal",
+        "prompt": "Which document defines targets, techniques, and stop conditions?",
+        "options": [
+          "The incident report",
+          "The rules of engagement",
+          "The risk register",
+          "The control map"
+        ],
+        "answer": 1,
+        "explanation": "Rules of engagement define the authorized boundaries and the emergency stop."
+      },
+      {
+        "id": "cc-e02",
+        "type": "single",
+        "session": "02-linux",
+        "prompt": "Why inspect a host's services before trusting its firewall?",
+        "options": [
+          "Firewalls are always wrong",
+          "A listener may be reachable through an allowed path",
+          "Services do not use ports",
+          "Firewalls encrypt traffic"
+        ],
+        "answer": 1,
+        "explanation": "The listener and the policy are separate controls. A service bound broadly can be reachable through an allowed rule."
+      },
+      {
+        "id": "cc-e03",
+        "type": "single",
+        "session": "03-networking-attackers",
+        "prompt": "What does lateral movement require?",
+        "options": [
+          "A public IP",
+          "A path and credentials or a trust relationship between hosts",
+          "A TLS certificate",
+          "A DNS zone"
+        ],
+        "answer": 1,
+        "explanation": "Lateral movement uses reachable paths plus access. Segmentation and least privilege reduce both."
+      },
+      {
+        "id": "cc-e04",
+        "type": "single",
+        "session": "04-recon-osint",
+        "prompt": "What is the safest default for personal data in a report?",
+        "options": [
+          "Include everything for context",
+          "Collect the minimum and redact what is not needed",
+          "Publish it for transparency",
+          "Store it forever"
+        ],
+        "answer": 1,
+        "explanation": "Data minimization and redaction reduce harm. The report needs evidence, not identities."
+      },
+      {
+        "id": "cc-e05",
+        "type": "single",
+        "session": "05-scanning",
+        "prompt": "What does a closed port tell you?",
+        "options": [
+          "A service is running behind it",
+          "The host responded and no service accepted the connection",
+          "The host is offline",
+          "The firewall is absent"
+        ],
+        "answer": 1,
+        "explanation": "Closed means the host answered but nothing accepted the connection. Filtered is different."
+      },
+      {
+        "id": "cc-e06",
+        "type": "single",
+        "session": "06-web-fundamentals",
+        "prompt": "Which bug lets a user-controlled URL make the server fetch an internal resource?",
+        "options": [
+          "XSS",
+          "CSRF",
+          "SSRF",
+          "SQL injection"
+        ],
+        "answer": 2,
+        "explanation": "Server-side request forgery abuses the server's network position. Allowlists and egress controls are the main defences."
+      },
+      {
+        "id": "cc-e07",
+        "type": "single",
+        "session": "07-auth-crypto",
+        "prompt": "What does a signature prove?",
+        "options": [
+          "The content is true",
+          "Possession of a private key over the signed bytes",
+          "The sender is authorized",
+          "The channel is encrypted"
+        ],
+        "answer": 1,
+        "explanation": "A signature authenticates the signer's key over the data. Truth and authorization are separate questions."
+      },
+      {
+        "id": "cc-e08",
+        "type": "single",
+        "session": "08-scripting",
+        "prompt": "What should a security script do with a secret?",
+        "options": [
+          "Print it for debugging",
+          "Read it from the environment or a secret store and never log it",
+          "Commit it in a config file",
+          "Pass it as a command-line argument"
+        ],
+        "answer": 1,
+        "explanation": "Command lines and logs leak. Read secrets from a controlled source and keep them out of output."
+      },
+      {
+        "id": "cc-e09",
+        "type": "single",
+        "session": "09-logging-detection",
+        "prompt": "What should never be logged?",
+        "options": [
+          "A timestamp",
+          "A user ID",
+          "A session token or password",
+          "A request ID"
+        ],
+        "answer": 2,
+        "explanation": "Logs are copied and retained. Secrets in logs create a second, weaker secret store."
+      },
+      {
+        "id": "cc-e10",
+        "type": "single",
+        "session": "10-attck",
+        "prompt": "What is a detection coverage gap?",
+        "options": [
+          "A technique with no data source or rule that would show it",
+          "A missing dashboard",
+          "A slow query",
+          "A vendor feature"
+        ],
+        "answer": 0,
+        "explanation": "Coverage is about observable behavior. Without data or a rule, the technique is invisible."
+      },
+      {
+        "id": "cc-e11",
+        "type": "single",
+        "session": "11-evidence-reporting",
+        "prompt": "What makes a timeline entry defensible?",
+        "options": [
+          "A timestamp, an event, a source, and confidence",
+          "A guess about intent",
+          "A screenshot only",
+          "The final conclusion"
+        ],
+        "answer": 0,
+        "explanation": "The source and confidence let the next person evaluate the entry."
+      },
+      {
+        "id": "cc-e12",
+        "type": "single",
+        "session": "12-capstone",
+        "prompt": "What should happen to an accepted gap?",
+        "options": [
+          "Delete it",
+          "Mark it done",
+          "Record a reason, owner, and review date",
+          "Move it to a future handoff"
+        ],
+        "answer": 2,
+        "explanation": "Acceptance is a decision. Without an owner and a date it becomes an unowned risk."
+      },
+      {
+        "id": "cc-e13",
+        "type": "single",
+        "session": "13-network-security",
+        "prompt": "What does segmentation not stop?",
+        "options": [
+          "Unauthorized flows across a boundary",
+          "Lateral movement on an allowed path",
+          "A host inside a segment being compromised",
+          "Policy drift"
+        ],
+        "answer": 1,
+        "explanation": "An allowed path is still a path. Host and identity controls remain necessary."
+      },
+      {
+        "id": "cc-e14",
+        "type": "single",
+        "session": "14-host-security",
+        "prompt": "What is the first step in host hardening?",
+        "options": [
+          "Install more tools",
+          "Inventory users, services, and listening sockets",
+          "Disable logging",
+          "Open the firewall"
+        ],
+        "answer": 1,
+        "explanation": "You cannot reduce a surface you have not measured. Inventory first, then remove and restrict."
+      },
+      {
+        "id": "cc-e15",
+        "type": "single",
+        "session": "15-risk",
+        "prompt": "What is residual risk?",
+        "options": [
+          "Risk before controls",
+          "Risk that remains after the chosen controls",
+          "Risk owned by a vendor",
+          "Risk that cannot be measured"
+        ],
+        "answer": 1,
+        "explanation": "Controls reduce but rarely eliminate risk. The remainder is still owned."
+      },
+      {
+        "id": "cc-e16",
+        "type": "single",
+        "session": "16-secure-design",
+        "prompt": "What is an abuse case?",
+        "options": [
+          "A normal user story",
+          "A description of how an actor misuses the feature",
+          "A test fixture",
+          "A deployment step"
+        ],
+        "answer": 1,
+        "explanation": "Abuse cases turn threats into concrete design tests."
+      },
+      {
+        "id": "cc-e17",
+        "type": "single",
+        "session": "17-supply-chain",
+        "prompt": "Why pin and verify dependencies?",
+        "options": [
+          "To make builds slower",
+          "To reduce the chance of an unexpected or tampered artifact",
+          "To avoid tests",
+          "To remove licenses"
+        ],
+        "answer": 1,
+        "explanation": "Pinning and verification limit unexpected change and make tampering detectable."
+      },
+      {
+        "id": "cc-e18",
+        "type": "single",
+        "session": "18-cloud",
+        "prompt": "What is the most common cloud security failure?",
+        "options": [
+          "Provider hardware theft",
+          "Customer identity and configuration mistakes",
+          "DNS existing",
+          "TLS being optional"
+        ],
+        "answer": 1,
+        "explanation": "The provider secures the platform; the customer owns identities, permissions, and data exposure."
+      },
+      {
+        "id": "cc-e19",
+        "type": "single",
+        "session": "19-container",
+        "prompt": "What does dropping capabilities do?",
+        "options": [
+          "Removes kernel privileges the process does not need",
+          "Disables networking",
+          "Encrypts the filesystem",
+          "Removes the image"
+        ],
+        "answer": 0,
+        "explanation": "Capabilities split root's power. Dropping the unused ones reduces the impact of a compromise."
+      },
+      {
+        "id": "cc-e20",
+        "type": "single",
+        "session": "20-api",
+        "prompt": "Why is a hidden admin button not access control?",
+        "options": [
+          "Buttons are always visible",
+          "The endpoint remains reachable with a crafted request",
+          "It slows the UI",
+          "It breaks caching"
+        ],
+        "answer": 1,
+        "explanation": "The server must authorize every request, regardless of what the UI shows."
+      },
+      {
+        "id": "cc-e21",
+        "type": "single",
+        "session": "21-detection-engineering",
+        "prompt": "What is a false positive?",
+        "options": [
+          "A missed malicious event",
+          "A benign event that fires the rule",
+          "A rule with no owner",
+          "A data source outage"
+        ],
+        "answer": 1,
+        "explanation": "False positives are benign events that trigger the rule. False negatives are missed malicious events."
+      },
+      {
+        "id": "cc-e22",
+        "type": "single",
+        "session": "22-threat-hunting",
+        "prompt": "What is a valid negative hunting result?",
+        "options": [
+          "Nothing happened",
+          "The query ran over a bounded window and the data cannot answer the question",
+          "The tool crashed",
+          "The hypothesis was interesting"
+        ],
+        "answer": 1,
+        "explanation": "A negative result is evidence about the data and the query, not proof that nothing happened."
+      },
+      {
+        "id": "cc-e23",
+        "type": "single",
+        "session": "23-incident-response",
+        "prompt": "Why is reimaging a host immediately risky?",
+        "options": [
+          "It takes too long",
+          "It can destroy evidence of scope and cause",
+          "It costs money",
+          "It always violates the law"
+        ],
+        "answer": 1,
+        "explanation": "Preserve volatile data and the disk when policy allows, then contain and rebuild deliberately."
+      },
+      {
+        "id": "cc-e24",
+        "type": "single",
+        "session": "24-capstone",
+        "prompt": "What is the difference between a control and a roadmap item?",
+        "options": [
+          "A control costs more",
+          "A control exists with evidence now; a roadmap item is planned",
+          "A roadmap item has an owner",
+          "There is no difference"
+        ],
+        "answer": 1,
+        "explanation": "The control map records what is true today. Planned work is not evidence."
+      }
+    ]
+  }
+}

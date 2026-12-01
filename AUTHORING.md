@@ -50,6 +50,28 @@ mistakes recur; name them explicitly.
 
 ---
 
+## Course metadata
+
+`course.yaml` now carries the two-tier model. A course is either `quick`
+(orientation, one project, a short final) or `deep` (a project ladder, module
+tests, a capstone). `level` is `foundation`, `intermediate`, or `advanced`.
+`prerequisites` are course slugs; a warning, not a gate.
+
+```yaml
+track: linux-admin          # must exist in content/tracks.yaml
+variant: quick              # quick | deep
+level: foundation
+prerequisites: [networking-quick]
+hours: 18
+outcome: Provision a small host, run one service, and explain its logs.
+capstone: 10-hardening      # deep courses must name a real artifact session
+```
+
+`content/tracks.yaml` declares one quick and one deep course per track. A course
+that does not exist yet is listed under `missing` with a reason, so the gap is
+visible. Remove the reason when the course ships. Run `tools/qa_curriculum.py`
+after any course or roadmap change.
+
 ## File layout
 
 Sessions are `NN-slug.md` where `NN` is the **global day number** within the

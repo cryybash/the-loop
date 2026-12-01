@@ -1,0 +1,770 @@
+slug: swe-deep
+title: Software Engineering Deep
+tagline: A service you can run, observe, deploy, and hand over
+description: 'Thirty-two sessions across eight weeks: a typed Python service from the first commit to
+  a deployed, observable, documented release. You model data, design an API, add identity, move work to
+  workers, instrument the result, build a pipeline, containerise it, deploy it, roll it back, and write
+  the runbook. Local-first and reproducible.'
+accent: '#bc8cff'
+language: python
+status: active
+group: Software
+order: 11
+focus:
+- api
+- data
+- delivery
+track: swe
+variant: deep
+level: intermediate
+prerequisites:
+- swe-quick
+- python-reboot
+hours: 80
+outcome: Ship a tested, observable service with a documented API and a tested rollback.
+capstone: 32-capstone
+weeks:
+- slug: week-1
+  title: Language and tooling
+  subtitle: types, tests, Git, debugging
+  outcome: Write and debug a typed, tested Python service skeleton.
+  sessions:
+  - slug: 01-python-core
+    title: Python for services
+    day: 1
+    minutes: 90
+    type: build
+    objective: Use the language features a service needs without turning the code into a framework.
+    build: Build a small package with dataclasses, type hints, pathlib, and an explicit main. Add one
+      module boundary and one pure function.
+    done_when:
+    - mypy or pyright reports no errors on the package (or every remaining error is explained)
+    - the pure function has a unit test with a boundary case
+    - no module performs I/O at import time
+    sources:
+    - title: Python Packaging User Guide
+      url: https://packaging.python.org/en/latest/
+      kind: primary
+    - title: pytest documentation
+      url: https://docs.pytest.org/
+      kind: primary
+    - title: Julia Evans — debugging and systems
+      url: https://jvns.ca/
+      kind: practice
+  - slug: 02-types-tests
+    title: Types and tests as a contract
+    day: 2
+    minutes: 90
+    type: build
+    objective: Let types and tests encode the same contract and fail for the same reason.
+    build: Add type hints to the package and a test suite with unit and integration tests. Break one type
+      and one behaviour and record which check catches each.
+    done_when:
+    - the type checker and the tests both run from one command
+    - a wrong type is caught before runtime or at the boundary
+    - one integration test uses a temporary resource and cleans it up
+    sources:
+    - title: pytest documentation
+      url: https://docs.pytest.org/
+      kind: primary
+    - title: Python Packaging User Guide
+      url: https://packaging.python.org/en/latest/
+      kind: primary
+    - title: Julia Evans — debugging and systems
+      url: https://jvns.ca/
+      kind: practice
+  - slug: 03-git-workflow
+    title: Git workflow and review
+    day: 3
+    minutes: 75
+    type: build
+    objective: Produce a small, reviewable history and a change you can revert cleanly.
+    build: Create a feature branch with three focused commits, a pull-request description, and a revert
+      commit. Use git bisect on a deliberately broken commit.
+    done_when:
+    - the history has coherent commits with reasons
+    - the revert restores the previous behaviour
+    - bisect identifies the breaking commit without manual guessing
+    sources:
+    - title: Pro Git
+      url: https://git-scm.com/book/en/v2
+      kind: primary
+    - title: GitHub Actions documentation
+      url: https://docs.github.com/en/actions
+      kind: primary
+    - title: Julia Evans — debugging and systems
+      url: https://jvns.ca/
+      kind: practice
+  - slug: 04-debug
+    title: Debugging and profiling
+    day: 4
+    minutes: 90
+    type: build
+    objective: Find a bug and a bottleneck with evidence, then prove the fix.
+    build: Reproduce a failing case, use a debugger or logging to locate it, and profile one slow function.
+      Fix both and show the before/after evidence.
+    done_when:
+    - the reproduction is a command or test, not a memory
+    - the diagnosis names the line or the measured bottleneck
+    - the fix is verified by the same reproduction
+    sources:
+    - title: Julia Evans — debugging and systems
+      url: https://jvns.ca/
+      kind: practice
+    - title: Python docs — pdb
+      url: https://docs.python.org/3/library/pdb.html
+      kind: primary
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+- slug: week-2
+  title: Data
+  subtitle: SQL, schema, transactions, modeling
+  outcome: Model the domain so the database enforces its rules.
+  sessions:
+  - slug: 05-sql
+    title: SQL you will actually use
+    day: 5
+    minutes: 90
+    type: build
+    objective: Write joins, aggregates, and window-free reports without an ORM.
+    build: 'Create a small schema and seed data. Write five queries: filter, join, aggregate, group, and
+      a subquery. Record the query plan for one.'
+    done_when:
+    - each query answers a named question
+    - the join returns the expected count and no duplicates
+    - the plan shows an index or explains why a scan is fine
+    sources:
+    - title: SQLite documentation
+      url: https://www.sqlite.org/docs.html
+      kind: primary
+    - title: PostgreSQL documentation
+      url: https://www.postgresql.org/docs/
+      kind: primary
+    - title: MDN — HTTP
+      url: https://developer.mozilla.org/en-US/docs/Web/HTTP
+      kind: practice
+  - slug: 06-schema-migrations
+    title: Schema and migrations
+    day: 6
+    minutes: 90
+    type: build
+    objective: Change a live schema without losing data or breaking a running service.
+    build: Add a column and backfill it, then make it required in a second migration. Run the migration
+      on a copy with data and record the lock or downtime.
+    done_when:
+    - the migration is forward-only and idempotent where possible
+    - the backfill is separate from the constraint change
+    - a rollback or restore step is tested
+    sources:
+    - title: PostgreSQL documentation
+      url: https://www.postgresql.org/docs/
+      kind: primary
+    - title: SQLite documentation
+      url: https://www.sqlite.org/docs.html
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+  - slug: 07-transactions
+    title: Transactions and isolation
+    day: 7
+    minutes: 90
+    type: build
+    objective: Prove what a transaction protects and what it does not.
+    build: Reproduce a lost update or a dirty read with two connections, then fix it with the right isolation
+      or locking. Record the before/after behaviour.
+    done_when:
+    - the failure is reproduced with two sessions
+    - the fix names the isolation level or lock
+    - the test repeats the scenario and passes
+    sources:
+    - title: PostgreSQL documentation
+      url: https://www.postgresql.org/docs/
+      kind: primary
+    - title: SQLite documentation
+      url: https://www.sqlite.org/docs.html
+      kind: primary
+    - title: Use The Index, Luke
+      url: https://use-the-index-luke.com/
+      kind: practice
+  - slug: 08-modeling
+    title: Domain modeling and boundaries
+    day: 8
+    minutes: 90
+    type: build
+    objective: Draw the domain, choose the aggregates, and keep persistence out of the API shape.
+    build: Model a small domain with entities, invariants, and one repository boundary. Map the database
+      rows to API responses deliberately.
+    done_when:
+    - every invariant has one enforcement point
+    - the API response shape is not the table row
+    - one boundary can be replaced in a test
+    sources:
+    - title: OWASP ASVS
+      url: https://owasp.org/www-project-application-security-verification-standard/
+      kind: primary
+    - title: PostgreSQL documentation
+      url: https://www.postgresql.org/docs/
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+- slug: week-3
+  title: HTTP and API
+  subtitle: requests, resources, validation, versions
+  outcome: Write a contract clients can depend on.
+  sessions:
+  - slug: 09-http
+    title: HTTP for service authors
+    day: 9
+    minutes: 75
+    type: build
+    objective: Use methods, statuses, and headers deliberately instead of returning 200 for everything.
+    build: Extend the service with create, read, update, and delete endpoints. Record the status and headers
+      for success and failure cases.
+    done_when:
+    - methods match the operation and are documented
+    - errors use the documented status and envelope
+    - one cache or idempotency header is explained
+    sources:
+    - title: RFC 9110 — HTTP Semantics
+      url: https://www.rfc-editor.org/rfc/rfc9110.html
+      kind: primary
+    - title: MDN — HTTP
+      url: https://developer.mozilla.org/en-US/docs/Web/HTTP
+      kind: practice
+    - title: FastAPI documentation
+      url: https://fastapi.tiangolo.com/
+      kind: primary
+  - slug: 10-rest
+    title: Resource design and pagination
+    day: 10
+    minutes: 90
+    type: build
+    objective: Design resources, pagination, and filtering that survive growth.
+    build: Write the API contract for a collection with cursor pagination and a filter. Implement it and
+      test page boundaries.
+    done_when:
+    - the cursor is stable across inserts
+    - the page size has a default and a maximum
+    - the filter and sort are documented with examples
+    sources:
+    - title: RFC 9110 — HTTP Semantics
+      url: https://www.rfc-editor.org/rfc/rfc9110.html
+      kind: primary
+    - title: FastAPI documentation
+      url: https://fastapi.tiangolo.com/
+      kind: primary
+    - title: OWASP API Security Top 10
+      url: https://owasp.org/API-Security/editions/2023/en/0x11-t10/
+      kind: primary
+  - slug: 11-validation
+    title: Validation at the boundary
+    day: 11
+    minutes: 90
+    type: build
+    objective: Reject bad input with one error shape and no partial writes.
+    build: Add schema validation to every endpoint, map validation errors into the API envelope, and test
+      each rejection.
+    done_when:
+    - invalid input never reaches the store
+    - the error names the field and a stable code
+    - a valid request with an unknown field follows the documented policy
+    sources:
+    - title: FastAPI documentation
+      url: https://fastapi.tiangolo.com/
+      kind: primary
+    - title: OWASP ASVS
+      url: https://owasp.org/www-project-application-security-verification-standard/
+      kind: primary
+    - title: OWASP API Security Top 10
+      url: https://owasp.org/API-Security/editions/2023/en/0x11-t10/
+      kind: primary
+  - slug: 12-versioning
+    title: Versioning and compatibility
+    day: 12
+    minutes: 90
+    type: build
+    objective: Change a response without breaking an existing client.
+    build: Add a field, deprecate a field, and introduce a version or compatibility rule. Write the migration
+      note for a client.
+    done_when:
+    - the old client behaviour is preserved or explicitly broken
+    - the deprecation has a date and an owner
+    - the documentation and tests agree on the contract
+    sources:
+    - title: RFC 9110 — HTTP Semantics
+      url: https://www.rfc-editor.org/rfc/rfc9110.html
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+    - title: OWASP API Security Top 10
+      url: https://owasp.org/API-Security/editions/2023/en/0x11-t10/
+      kind: primary
+- slug: week-4
+  title: Identity and security
+  subtitle: authentication, authorization, secrets, AppSec
+  outcome: Make access a server-side decision.
+  sessions:
+  - slug: 13-authn
+    title: Authentication and sessions
+    day: 13
+    minutes: 90
+    type: build
+    objective: Implement login, logout, and session expiry without inventing crypto.
+    build: Add password hashing with a standard library or vetted package, a session token, expiry, and
+      logout invalidation. Test the failure paths.
+    done_when:
+    - passwords use a memory-hard hash with a per-user salt
+    - the session is random, expiring, and invalid after logout
+    - a wrong password and an expired session both fail closed
+    sources:
+    - title: OWASP ASVS
+      url: https://owasp.org/www-project-application-security-verification-standard/
+      kind: primary
+    - title: NIST SP 800-63B
+      url: https://pages.nist.gov/800-63-3/sp800-63b.html
+      kind: primary
+    - title: PortSwigger Web Security Academy
+      url: https://portswigger.net/web-security
+      kind: practice
+  - slug: 14-authz
+    title: Authorization and tenancy
+    day: 14
+    minutes: 90
+    type: build
+    objective: Enforce object-level access and a tenant boundary on every request.
+    build: Add roles and an object-level check. Test another user's object and another tenant's object
+      as negative cases.
+    done_when:
+    - the check runs on the server for every object access
+    - cross-user and cross-tenant requests are refused
+    - the denial is logged without the object contents
+    sources:
+    - title: OWASP ASVS
+      url: https://owasp.org/www-project-application-security-verification-standard/
+      kind: primary
+    - title: OWASP API Security Top 10
+      url: https://owasp.org/API-Security/editions/2023/en/0x11-t10/
+      kind: primary
+    - title: PortSwigger Web Security Academy
+      url: https://portswigger.net/web-security
+      kind: practice
+  - slug: 15-secrets
+    title: Secrets and configuration
+    day: 15
+    minutes: 75
+    type: build
+    objective: Keep secrets out of code, logs, and client bundles.
+    build: Move every secret to the environment or a secret store, fail closed when missing, and scan
+      the repo and logs for leaks.
+    done_when:
+    - no secret is tracked or printed
+    - production mode refuses to start without required values
+    - rotation is documented and tested with a fake value
+    sources:
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+    - title: OWASP ASVS
+      url: https://owasp.org/www-project-application-security-verification-standard/
+      kind: primary
+    - title: PortSwigger Web Security Academy
+      url: https://portswigger.net/web-security
+      kind: practice
+  - slug: 16-appsec
+    title: AppSec review
+    day: 16
+    minutes: 90
+    type: project
+    objective: Review the service for the bug families that matter and ship one fix.
+    build: Run a focused review against the OWASP Top 10 and ASVS. Pick one real finding, reproduce it,
+      fix it, and add a regression test.
+    done_when:
+    - the finding is reproducible with a request or test
+    - the fix addresses the sink, not just the input
+    - the regression test fails without the fix
+    sources:
+    - title: OWASP ASVS
+      url: https://owasp.org/www-project-application-security-verification-standard/
+      kind: primary
+    - title: PortSwigger Web Security Academy
+      url: https://portswigger.net/web-security
+      kind: practice
+    - title: OWASP API Security Top 10
+      url: https://owasp.org/API-Security/editions/2023/en/0x11-t10/
+      kind: primary
+- slug: week-5
+  title: Async work
+  subtitle: queues, workers, idempotency, schedules
+  outcome: Move work out of the request without losing it.
+  sessions:
+  - slug: 17-queues
+    title: Queues and delivery semantics
+    day: 17
+    minutes: 90
+    type: build
+    objective: Choose a delivery guarantee and make the producer and consumer agree.
+    build: Add a queue abstraction with at-least-once delivery. Simulate a crash after the work but before
+      the ack, and show the duplicate.
+    done_when:
+    - the guarantee is documented
+    - the crash scenario produces the expected duplicate or loss
+    - the consumer can detect a repeated message
+    sources:
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+    - title: RabbitMQ — reliability
+      url: https://www.rabbitmq.com/reliability.html
+      kind: primary
+  - slug: 18-workers
+    title: Workers and retries
+    day: 18
+    minutes: 90
+    type: build
+    objective: Process jobs with bounded retries, backoff, and a dead-letter path.
+    build: Implement a worker with a retry limit, exponential backoff, and a dead-letter record. Test
+      a permanent failure.
+    done_when:
+    - retries are bounded and backed off
+    - a permanent failure lands in dead letter with a reason
+    - the worker shuts down without losing an in-flight job
+    sources:
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+    - title: Julia Evans — debugging and systems
+      url: https://jvns.ca/
+      kind: practice
+  - slug: 19-idempotency
+    title: Idempotency and exactly-once effects
+    day: 19
+    minutes: 90
+    type: build
+    objective: Make a retried request produce one effect, not two.
+    build: Add an idempotency key to a create endpoint, store the result, and replay the same request.
+      Test a conflicting body with the same key.
+    done_when:
+    - the replay returns the original result
+    - a different body with the same key is rejected
+    - the key has a retention window and an owner
+    sources:
+    - title: RFC 9110 — HTTP Semantics
+      url: https://www.rfc-editor.org/rfc/rfc9110.html
+      kind: primary
+    - title: OWASP API Security Top 10
+      url: https://owasp.org/API-Security/editions/2023/en/0x11-t10/
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+  - slug: 20-scheduling
+    title: Schedules and time
+    day: 20
+    minutes: 75
+    type: build
+    objective: Run periodic work without double-firing or drifting.
+    build: Add a scheduled job with a lock and a missed-run policy. Test two workers starting at once
+      and a clock change.
+    done_when:
+    - only one worker runs the job
+    - the missed-run policy is explicit
+    - the job stores UTC and displays a labelled time zone
+    sources:
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+    - title: Julia Evans — debugging and systems
+      url: https://jvns.ca/
+      kind: practice
+- slug: week-6
+  title: Observability
+  subtitle: logs, metrics, traces, SLOs
+  outcome: Make the service explain itself.
+  sessions:
+  - slug: 21-logging
+    title: Structured logging
+    day: 21
+    minutes: 75
+    type: build
+    objective: Emit one request log line that is useful and safe.
+    build: Add structured logs with request ID, status, duration, and route. Prove a token and a body
+      are not logged.
+    done_when:
+    - the line has stable fields and no secrets
+    - one request is traceable end to end
+    - log volume and retention are bounded
+    sources:
+    - title: OpenTelemetry documentation
+      url: https://opentelemetry.io/docs/
+      kind: primary
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+    - title: OWASP ASVS
+      url: https://owasp.org/www-project-application-security-verification-standard/
+      kind: primary
+  - slug: 22-metrics
+    title: Metrics and dashboards
+    day: 22
+    minutes: 90
+    type: build
+    objective: Instrument the four signals that explain a service.
+    build: Add request count, error count, latency, and saturation metrics. Build a small local dashboard
+      or query and explain one trend.
+    done_when:
+    - the metrics have units and bounded labels
+    - one dashboard query answers a real question
+    - a card label does not explode cardinality
+    sources:
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+    - title: OpenTelemetry documentation
+      url: https://opentelemetry.io/docs/
+      kind: primary
+    - title: Julia Evans — debugging and systems
+      url: https://jvns.ca/
+      kind: practice
+  - slug: 23-tracing
+    title: Tracing and correlation
+    day: 23
+    minutes: 90
+    type: build
+    objective: Follow one request across the API, the store, and a worker.
+    build: Add trace or span IDs, propagate them to the worker, and show one trace with the slowest span
+      identified.
+    done_when:
+    - the trace crosses at least two components
+    - the slowest span is named with a duration
+    - sampling and retention are documented
+    sources:
+    - title: OpenTelemetry documentation
+      url: https://opentelemetry.io/docs/
+      kind: primary
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+    - title: Julia Evans — debugging and systems
+      url: https://jvns.ca/
+      kind: practice
+  - slug: 24-slo
+    title: SLOs and error budgets
+    day: 24
+    minutes: 90
+    type: project
+    objective: Define one SLO, measure it, and write the response to a breach.
+    build: Write an SLO for availability or latency, compute it from the metrics, and define the error
+      budget and the action when it is exhausted.
+    done_when:
+    - the SLI is measurable from existing data
+    - the SLO has a window and a target
+    - the breach action has an owner
+    sources:
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+    - title: OpenTelemetry documentation
+      url: https://opentelemetry.io/docs/
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+- slug: week-7
+  title: Delivery
+  subtitle: CI, packaging, containers, deploy
+  outcome: Ship reproducibly and roll back.
+  sessions:
+  - slug: 25-ci
+    title: Continuous integration
+    day: 25
+    minutes: 90
+    type: build
+    objective: Make every change run the same checks before merge.
+    build: Add a CI pipeline for lint, types, tests, and a build artifact. Make one check fail on a deliberate
+      error and pass after the fix.
+    done_when:
+    - the pipeline runs on every push
+    - a failing check blocks the merge
+    - the artifact is reproducible or its inputs are pinned
+    sources:
+    - title: GitHub Actions documentation
+      url: https://docs.github.com/en/actions
+      kind: primary
+    - title: Python Packaging User Guide
+      url: https://packaging.python.org/en/latest/
+      kind: primary
+    - title: pytest documentation
+      url: https://docs.pytest.org/
+      kind: primary
+  - slug: 26-packaging
+    title: Artifacts and releases
+    day: 26
+    minutes: 75
+    type: build
+    objective: Build an artifact someone can install and identify by version.
+    build: Build a wheel or container image, tag it with a version, and install or run it in a clean environment.
+      Record the digest.
+    done_when:
+    - the artifact installs or runs outside the source tree
+    - the version and digest are recorded
+    - the release notes list the change and the rollback
+    sources:
+    - title: Python Packaging User Guide
+      url: https://packaging.python.org/en/latest/
+      kind: primary
+    - title: Podman documentation
+      url: https://docs.podman.io/
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+  - slug: 27-containers
+    title: Containers for delivery
+    day: 27
+    minutes: 90
+    type: build
+    objective: Package the service with a non-root user, a health check, and a small image.
+    build: Write a container build with a multi-stage or slim base, a non-root user, and a health check.
+      Run it with a volume and a memory limit.
+    done_when:
+    - the container runs as non-root
+    - the health check reflects the service, not just the process
+    - the image does not contain build secrets or caches
+    sources:
+    - title: Podman documentation
+      url: https://docs.podman.io/
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+  - slug: 28-deploy
+    title: Deployment and rollback
+    day: 28
+    minutes: 90
+    type: build
+    objective: Deploy a version and roll back to the previous one with evidence.
+    build: Write a deploy script or compose file with a versioned image, a health gate, and a rollback
+      command. Deploy, break the new version, roll back.
+    done_when:
+    - the deploy refuses a failing health check
+    - the rollback restores the previous version
+    - the runbook records both commands and expected output
+    sources:
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+    - title: Podman documentation
+      url: https://docs.podman.io/
+      kind: primary
+- slug: week-8
+  title: Scale and handover
+  subtitle: performance, caching, docs, capstone
+  outcome: Make the service cheap to run and easy to hand over.
+  sessions:
+  - slug: 29-performance
+    title: Performance under load
+    day: 29
+    minutes: 90
+    type: build
+    objective: Measure a bottleneck and improve one number without guessing.
+    build: Run a small load test, measure latency and throughput, find the bottleneck (database, CPU,
+      or lock), change one thing, and measure again.
+    done_when:
+    - the test method and input size are recorded
+    - only one variable changes between runs
+    - the improvement or lack of it is explained with evidence
+    sources:
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+    - title: Julia Evans — debugging and systems
+      url: https://jvns.ca/
+      kind: practice
+    - title: PostgreSQL documentation
+      url: https://www.postgresql.org/docs/
+      kind: primary
+  - slug: 30-caching
+    title: Caching and invalidation
+    day: 30
+    minutes: 90
+    type: build
+    objective: Add a cache with a stated invalidation rule and a measurable hit rate.
+    build: Cache one read path with a TTL or explicit invalidation. Measure the hit rate and prove stale
+      data is bounded by the rule.
+    done_when:
+    - the cache key and invalidation rule are documented
+    - a stale read is reproduced and bounded
+    - the hit rate is measured, not assumed
+    sources:
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+    - title: PostgreSQL documentation
+      url: https://www.postgresql.org/docs/
+      kind: primary
+  - slug: 31-docs
+    title: Docs, API reference, and runbook
+    day: 31
+    minutes: 75
+    type: build
+    objective: Write the documents a new maintainer and an on-call engineer need.
+    build: Write a README, an API reference generated from the contract, and a runbook. Have someone follow
+      the runbook with no help.
+    done_when:
+    - the README gets a clean checkout to a working request
+    - the API reference matches the implemented statuses
+    - the runbook covers start, health, rollback, and escalation
+    sources:
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+    - title: Python Packaging User Guide
+      url: https://packaging.python.org/en/latest/
+      kind: primary
+  - slug: 32-capstone
+    title: Ship and hand over the service
+    day: 32
+    minutes: 120
+    type: project
+    objective: Deliver a tested, observable service with a migration, a deploy, and a rollback.
+    build: 'Combine the course artifacts: typed package, migrations, API contract, tests, metrics, CI,
+      container, deploy, rollback, and runbook. Rebuild from a clean checkout.'
+    done_when:
+    - a clean checkout installs and passes the test suite
+    - the service deploys, serves, and rolls back from the runbook
+    - the handover includes the known limits and the next three tasks
+    sources:
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+    - title: Python Packaging User Guide
+      url: https://packaging.python.org/en/latest/
+      kind: primary

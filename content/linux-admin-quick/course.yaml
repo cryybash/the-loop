@@ -1,0 +1,83 @@
+slug: linux-admin-quick
+title: Linux Admin Quick
+tagline: The commands and mental model to run a small Linux host
+description: >
+  A short, complete path from shell and permissions to one hardened service.
+  Every exercise runs in a disposable container or VM you own. You learn the
+  host as four things you can inspect — files, processes, units, and logs — then
+  put one small service behind them and write the runbook that lets someone else
+  operate it.
+accent: "#8bd5ca"
+language: linux
+status: active
+group: Systems
+order: 4
+focus: [shell, systemd, operations]
+track: linux-admin
+variant: quick
+level: foundation
+prerequisites: []
+hours: 18
+outcome: "Provision a small host, run one service, and explain its logs."
+capstone: 10-hardening
+weeks:
+  - slug: week-1
+    title: The host
+    subtitle: files, permissions, processes, units
+    outcome: Move around a filesystem, change permissions, read a process, and find its logs.
+    sessions:
+      - slug: 01-shell
+        title: The shell is the interface
+        day: 1
+        minutes: 75
+        type: build
+      - slug: 02-files
+        title: Files, paths, and links
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-permissions
+        title: Permissions and ownership
+        day: 3
+        minutes: 75
+        type: build
+      - slug: 04-processes
+        title: Processes and signals
+        day: 4
+        minutes: 75
+        type: build
+      - slug: 05-systemd
+        title: Units and the service manager
+        day: 5
+        minutes: 90
+        type: build
+  - slug: week-2
+    title: The service
+    subtitle: logs, packages, access, hardening
+    outcome: Install a package, expose one service over SSH, and leave a runbook.
+    sessions:
+      - slug: 06-logs
+        title: Logs and the journal
+        day: 6
+        minutes: 75
+        type: build
+      - slug: 07-packages
+        title: Packages and repositories
+        day: 7
+        minutes: 75
+        type: build
+      - slug: 08-ssh
+        title: SSH and keys
+        day: 8
+        minutes: 90
+        type: build
+      - slug: 09-service
+        title: Run a service
+        day: 9
+        minutes: 90
+        type: build
+      - slug: 10-hardening
+        title: Harden it and write the runbook
+        day: 10
+        minutes: 120
+        type: project

@@ -205,6 +205,13 @@ def _outline(course: dict[str, Any], done: set[str]) -> dict[str, Any]:
         "focus": course.get("focus", []),
         "group": course.get("group", "Core"),
         "order": course.get("order", 1000),
+        "track": course.get("track", ""),
+        "variant": course.get("variant", ""),
+        "level": course.get("level", ""),
+        "prerequisites": course.get("prerequisites", []),
+        "hours": course.get("hours"),
+        "outcome": course.get("outcome", ""),
+        "capstone": course.get("capstone", ""),
         "weeks": weeks,
         "totals": {
             "sessions": total,

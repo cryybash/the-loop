@@ -1,0 +1,82 @@
+slug: cs-quick
+title: CS Quick
+tagline: The ideas under every program, in one small interpreter
+description: >
+  Ten sessions on the foundations that make the rest of the ladder make sense:
+  binary, abstraction, algorithms, data structures, memory, recursion, and cost.
+  Every idea lands in one small expression interpreter you build yourself. No
+  framework, no cloud, no magic.
+accent: "#a5d6ff"
+language: python
+status: active
+group: Foundations
+order: 0
+focus: [representation, algorithms, memory]
+track: cs
+variant: quick
+level: foundation
+prerequisites: [python-quick]
+hours: 18
+outcome: "Build a small interpreter and explain its data structures and cost."
+capstone: 10-capstone
+weeks:
+  - slug: week-1
+    title: Representation and structure
+    subtitle: bits, abstraction, algorithms, data
+    outcome: Explain how a value is stored and which structure makes an operation cheap.
+    sessions:
+      - slug: 01-binary
+        title: Bits, bytes, and representation
+        day: 1
+        minutes: 75
+        type: build
+      - slug: 02-abstraction
+        title: Abstraction and interfaces
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-algorithms
+        title: Algorithms and correctness
+        day: 3
+        minutes: 75
+        type: build
+      - slug: 04-data-structures
+        title: Data structures
+        day: 4
+        minutes: 90
+        type: build
+      - slug: 05-memory
+        title: Memory and lifetime
+        day: 5
+        minutes: 90
+        type: build
+  - slug: week-2
+    title: The interpreter
+    subtitle: recursion, cost, implementation, proof
+    outcome: Implement and explain a small language with tests.
+    sessions:
+      - slug: 06-recursion
+        title: Recursion and the call stack
+        day: 6
+        minutes: 75
+        type: build
+      - slug: 07-complexity
+        title: Cost and Big-O
+        day: 7
+        minutes: 75
+        type: build
+      - slug: 08-tokenizer
+        title: Tokenizer and parser
+        day: 8
+        minutes: 90
+        type: build
+      - slug: 09-evaluator
+        title: Evaluator and environment
+        day: 9
+        minutes: 90
+        type: build
+      - slug: 10-capstone
+        title: Extend and explain the interpreter
+        day: 10
+        minutes: 120
+        type: project

@@ -1,0 +1,437 @@
+{
+  "checks": [
+    {
+      "id": "nq-01-check",
+      "session": "01-layers",
+      "after": "the-idea",
+      "title": "Check: nested headers",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which layer chooses the destination MAC for a frame on the local link?",
+          "options": [
+            "The application",
+            "TCP",
+            "IP",
+            "Ethernet, using the next-hop decision from IP"
+          ],
+          "answer": 3,
+          "explanation": "IP chooses the next hop; Ethernet needs the MAC for that hop. On a remote destination the MAC is the gateway's, not the server's."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "A large transfer hangs while small pings work. Which is the first plausible cause?",
+          "options": [
+            "DNS failure",
+            "An MTU or fragmentation problem",
+            "The TLS certificate expired",
+            "A missing default route"
+          ],
+          "answer": 1,
+          "explanation": "Small packets fit; large ones expose an MTU mismatch or blocked ICMP that prevents Path MTU Discovery."
+        }
+      ]
+    },
+    {
+      "id": "nq-02-check",
+      "session": "02-ethernet-arp",
+      "after": "the-idea",
+      "title": "Check: link-local resolution",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "truefalse",
+          "prompt": "ARP requests are forwarded by routers to the next network.",
+          "answer": false,
+          "explanation": "ARP is link-local. Each link resolves its own next hop; a router does not forward the broadcast."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "A neighbor entry in `STALE` state means:",
+          "options": [
+            "The MAC is wrong",
+            "The entry is usable but needs confirmation before it is trusted",
+            "The host is offline forever",
+            "The interface is down"
+          ],
+          "answer": 1,
+          "explanation": "Stale entries are still used to send, but the kernel confirms reachability before treating the entry as fresh."
+        }
+      ]
+    },
+    {
+      "id": "nq-03-check",
+      "session": "03-ip-cidr",
+      "after": "the-idea",
+      "title": "Check: subnet math",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "How many usable host addresses are in a `/26`?",
+          "options": [
+            "64",
+            "62",
+            "30",
+            "126"
+          ],
+          "answer": 1,
+          "explanation": "A /26 has 64 addresses: one network and one broadcast, leaving 62 usable hosts."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "How does a host decide whether a destination is on-link?",
+          "options": [
+            "It compares the first three octets",
+            "It looks up the destination's MAC",
+            "It applies the interface prefix and checks the route table",
+            "It asks DNS"
+          ],
+          "answer": 2,
+          "explanation": "The prefix defines the on-link network. The route lookup then decides whether to ARP directly or send to a gateway."
+        }
+      ]
+    },
+    {
+      "id": "nq-04-check",
+      "session": "04-tcp-udp",
+      "after": "the-idea",
+      "title": "Check: transport contracts",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which sequence opens a TCP connection?",
+          "options": [
+            "ACK, SYN, FIN",
+            "SYN, SYN-ACK, ACK",
+            "SYN, ACK, SYN",
+            "FIN, ACK, RST"
+          ],
+          "answer": 1,
+          "explanation": "The client sends SYN, the server replies SYN-ACK, and the client acknowledges with ACK."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "What does `TIME_WAIT` protect against?",
+          "options": [
+            "Late duplicate segments being confused with a new connection",
+            "Packet loss on the local link",
+            "DNS cache poisoning",
+            "ARP spoofing"
+          ],
+          "answer": 0,
+          "explanation": "It keeps the old connection's identity around long enough for late segments to expire instead of landing in a new connection."
+        }
+      ]
+    },
+    {
+      "id": "nq-05-check",
+      "session": "05-dns",
+      "after": "the-idea",
+      "title": "Check: name failures",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does `NXDOMAIN` mean?",
+          "options": [
+            "The resolver timed out",
+            "The name does not exist in the zone",
+            "The server refused the connection",
+            "The TTL expired"
+          ],
+          "answer": 1,
+          "explanation": "NXDOMAIN is an authoritative negative answer: the name does not exist. A timeout or SERVFAIL is a different failure."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Which cache usually decrements the TTL you see in a repeated query?",
+          "options": [
+            "The browser's disk cache",
+            "The recursive resolver",
+            "The authoritative server",
+            "The kernel's ARP table"
+          ],
+          "answer": 1,
+          "explanation": "The recursive resolver caches the answer and returns the remaining TTL. The authoritative server would return the full TTL again."
+        }
+      ]
+    },
+    {
+      "id": "nq-06-check",
+      "session": "06-http-tls",
+      "after": "the-idea",
+      "title": "Check: application and handshake",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A `404` response proves which layer worked?",
+          "options": [
+            "Only DNS",
+            "TCP and HTTP reached an application that answered",
+            "TLS failed",
+            "The default route is missing"
+          ],
+          "answer": 1,
+          "explanation": "A response means the connection and request were processed. 404 is an application-level answer, not a network failure."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "What does SNI let the client tell the server before the certificate is chosen?",
+          "options": [
+            "The requested hostname",
+            "The TLS cipher it will use",
+            "The HTTP method",
+            "The client's MAC address"
+          ],
+          "answer": 0,
+          "explanation": "SNI carries the hostname so a server with many sites can select the right certificate. The certificate must still match that name."
+        }
+      ]
+    },
+    {
+      "id": "nq-07-check",
+      "session": "07-capture",
+      "after": "the-idea",
+      "title": "Check: capture discipline",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which filter runs in the kernel and decides what is recorded?",
+          "options": [
+            "A Wireshark display filter",
+            "A BPF capture filter",
+            "A grep on the pcap",
+            "A DNS filter"
+          ],
+          "answer": 1,
+          "explanation": "Capture filters are BPF and run before packets are written. Display filters only hide packets already in the file."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "`tcpdump` reports packets dropped by the kernel. What does that mean for your evidence?",
+          "options": [
+            "Nothing; the pcap is complete",
+            "The capture may be missing packets, so a gap is not proof of network loss",
+            "The network definitely lost those packets",
+            "The filter was invalid"
+          ],
+          "answer": 1,
+          "explanation": "Drops happen when capture cannot keep up. A missing packet may be a capture artifact, so label the limit before drawing conclusions."
+        }
+      ]
+    },
+    {
+      "id": "nq-08-check",
+      "session": "08-capstone",
+      "after": "the-idea",
+      "title": "Check: evidence over narrative",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which sentence belongs in a capture writeup?",
+          "options": [
+            "The server was probably slow",
+            "Packet 14 shows the SYN-ACK 40 ms after the SYN",
+            "It felt like DNS",
+            "Restarting fixed it"
+          ],
+          "answer": 1,
+          "explanation": "A packet number and a measured interval are checkable evidence. The other statements are guesses or outcomes."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A labelled diagram may include inferred links as long as they are marked as inference.",
+          "answer": true,
+          "explanation": "The honest report distinguishes captured facts from inference. Hiding the difference is what makes a diagram misleading."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "nq-final",
+    "kind": "exam",
+    "title": "Networking Quick — final",
+    "pass": 0.8,
+    "minutes": 25,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "nq-e01",
+        "type": "single",
+        "session": "01-layers",
+        "prompt": "Which header decides the destination host across networks?",
+        "options": [
+          "Ethernet",
+          "IP",
+          "TCP",
+          "HTTP"
+        ],
+        "answer": 1,
+        "explanation": "IP carries the source and destination addresses that routers use to forward between networks."
+      },
+      {
+        "id": "nq-e02",
+        "type": "single",
+        "session": "01-layers",
+        "prompt": "Why does a loopback capture show no Ethernet addresses?",
+        "options": [
+          "Loopback uses a fake MAC",
+          "Traffic never leaves the host, so there is no link-layer header to resolve",
+          "Ethernet is disabled on all Linux hosts",
+          "tcpdump cannot decode loopback"
+        ],
+        "answer": 1,
+        "explanation": "Loopback is an internal interface. There is no physical next hop, so no Ethernet header is needed."
+      },
+      {
+        "id": "nq-e03",
+        "type": "single",
+        "session": "02-ethernet-arp",
+        "prompt": "A frame to a remote web server has which destination MAC?",
+        "options": [
+          "The web server's MAC",
+          "The DNS server's MAC",
+          "The next-hop gateway's MAC",
+          "The broadcast address"
+        ],
+        "answer": 2,
+        "explanation": "Ethernet delivers to the next hop. The router's MAC is the destination on your link; the IP header still names the server."
+      },
+      {
+        "id": "nq-e04",
+        "type": "single",
+        "session": "03-ip-cidr",
+        "prompt": "Which address is the broadcast for `10.20.0.64/26`?",
+        "options": [
+          "10.20.0.63",
+          "10.20.0.64",
+          "10.20.0.127",
+          "10.20.0.128"
+        ],
+        "answer": 2,
+        "explanation": "The block runs from .64 to .127. The first address is the network and the last is the broadcast."
+      },
+      {
+        "id": "nq-e05",
+        "type": "truefalse",
+        "session": "03-ip-cidr",
+        "prompt": "Two addresses in the same /24 are always on-link for every interface.",
+        "answer": false,
+        "explanation": "On-link depends on the interface's prefix and the route table. A host with a /26 does not treat the whole /24 as local."
+      },
+      {
+        "id": "nq-e06",
+        "type": "single",
+        "session": "04-tcp-udp",
+        "prompt": "Which TCP state means both sides have agreed on sequence numbers and can exchange data?",
+        "options": [
+          "LISTEN",
+          "SYN-SENT",
+          "ESTABLISHED",
+          "TIME_WAIT"
+        ],
+        "answer": 2,
+        "explanation": "ESTABLISHED is the open state after the handshake. LISTEN waits, SYN-SENT has not heard back, and TIME_WAIT is closing."
+      },
+      {
+        "id": "nq-e07",
+        "type": "single",
+        "session": "04-tcp-udp",
+        "prompt": "What guarantee does UDP provide about delivery?",
+        "options": [
+          "Ordered delivery",
+          "Retransmission on loss",
+          "None beyond a best-effort datagram",
+          "Exactly-once delivery"
+        ],
+        "answer": 2,
+        "explanation": "UDP is best effort. Ordering, retransmission, and deduplication are the application's responsibility."
+      },
+      {
+        "id": "nq-e08",
+        "type": "single",
+        "session": "05-dns",
+        "prompt": "A resolver returns `SERVFAIL`. What is the most accurate reading?",
+        "options": [
+          "The name definitely does not exist",
+          "The resolver or an authoritative server failed to produce an answer",
+          "The client's TTL is too low",
+          "The destination refused the TCP connection"
+        ],
+        "answer": 1,
+        "explanation": "SERVFAIL is a server-side failure to answer, not a negative existence proof. NXDOMAIN is the does-not-exist answer."
+      },
+      {
+        "id": "nq-e09",
+        "type": "single",
+        "session": "06-http-tls",
+        "prompt": "`curl -v` stops before the TLS handshake. Which layer should you inspect first?",
+        "options": [
+          "The HTTP response body",
+          "The certificate chain",
+          "TCP connectivity and filters to the port",
+          "The DNS TTL"
+        ],
+        "answer": 2,
+        "explanation": "If TLS never starts, the connection did not reach the TLS listener. Check TCP reachability and filtering before certificates."
+      },
+      {
+        "id": "nq-e10",
+        "type": "single",
+        "session": "06-http-tls",
+        "prompt": "A certificate is valid and trusted but the hostname does not match. What does a correct client do?",
+        "options": [
+          "Accept it because the chain is valid",
+          "Reject it unless verification is explicitly disabled",
+          "Fall back to HTTP",
+          "Ignore the name and check the IP"
+        ],
+        "answer": 1,
+        "explanation": "Name verification is part of authentication. A valid chain for a different name does not authenticate the host you asked for."
+      },
+      {
+        "id": "nq-e11",
+        "type": "single",
+        "session": "07-capture",
+        "prompt": "You need only packets to one host and port in the file. Where should that filter go?",
+        "options": [
+          "In the display filter after capture",
+          "In the capture command so the kernel drops the rest",
+          "In the pcap filename",
+          "In /etc/hosts"
+        ],
+        "answer": 1,
+        "explanation": "A capture filter bounds what is recorded, keeping the file small and the evidence focused."
+      },
+      {
+        "id": "nq-e12",
+        "type": "single",
+        "session": "08-capstone",
+        "prompt": "What makes a capstone explanation defensible?",
+        "options": [
+          "It is long",
+          "Every claim points to a packet number or rerunnable command",
+          "It uses the word 'probably' often",
+          "It includes a screenshot of Wireshark"
+        ],
+        "answer": 1,
+        "explanation": "Evidence is checkable. A packet number or command lets a reviewer confirm or refute the claim."
+      }
+    ]
+  }
+}

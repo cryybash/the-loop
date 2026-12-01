@@ -13,6 +13,12 @@ status: next
 group: Systems
 order: 3
 focus: [memory, syscalls, exploitation]
+track: c-systems
+variant: deep
+level: intermediate
+prerequisites: [c-quick]
+hours: 60
+outcome: "Write and debug a small C program with tests and a sanitizer-clean run."
 weeks:
   - slug: week-1
     title: The machine under the syntax

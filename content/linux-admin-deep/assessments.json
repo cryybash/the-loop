@@ -1,0 +1,897 @@
+{
+  "checks": [],
+  "tests": [
+    {
+      "id": "lad-t1",
+      "kind": "test",
+      "title": "Module 1 — Host and services",
+      "weeks": [
+        "week-1",
+        "week-2"
+      ],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "lad-t1-01",
+          "type": "single",
+          "session": "01-boot",
+          "prompt": "Which command shows this boot's error-priority journal entries?",
+          "options": [
+            "journalctl -b -p err",
+            "systemctl status",
+            "dmesg --clear",
+            "cat /proc/cmdline"
+          ],
+          "answer": 0,
+          "explanation": "`-b` anchors to the current boot and `-p err` selects error and more severe priorities."
+        },
+        {
+          "id": "lad-t1-02",
+          "type": "single",
+          "session": "02-users",
+          "prompt": "Which shell should a service account use when it never needs to log in?",
+          "options": [
+            "/bin/bash",
+            "/usr/sbin/nologin",
+            "/bin/sh",
+            "/usr/bin/zsh"
+          ],
+          "answer": 1,
+          "explanation": "A nologin shell prevents interactive login while still allowing the service manager to run the process as that user."
+        },
+        {
+          "id": "lad-t1-03",
+          "type": "single",
+          "session": "03-permissions",
+          "prompt": "Which command prints a file's ACL entries?",
+          "options": [
+            "stat",
+            "getfacl",
+            "chmod",
+            "umask"
+          ],
+          "answer": 1,
+          "explanation": "`getfacl` prints the access and default ACLs. `stat` shows mode bits but not named ACL entries."
+        },
+        {
+          "id": "lad-t1-04",
+          "type": "single",
+          "session": "04-storage",
+          "prompt": "What should an fstab entry use so the mount survives device renaming?",
+          "options": [
+            "/dev/sdb1",
+            "the UUID",
+            "the label only",
+            "the major/minor number"
+          ],
+          "answer": 1,
+          "explanation": "UUIDs are stable across device enumeration order. Labels can be duplicated."
+        },
+        {
+          "id": "lad-t1-05",
+          "type": "single",
+          "session": "05-filesystems",
+          "prompt": "`df -h` shows free blocks but writes fail with 'No space left on device'. What do you check next?",
+          "options": [
+            "df -i",
+            "free -m",
+            "ss -tulpn",
+            "uptime"
+          ],
+          "answer": 0,
+          "explanation": "The inode table can be exhausted while data blocks remain. `df -i` shows inode usage."
+        },
+        {
+          "id": "lad-t1-06",
+          "type": "single",
+          "session": "06-processes",
+          "prompt": "Where do you find a process's cgroup path?",
+          "options": [
+            "/proc/PID/cgroup",
+            "/etc/cgroups",
+            "/var/run/pid",
+            "/proc/PID/environ"
+          ],
+          "answer": 0,
+          "explanation": "`/proc/<pid>/cgroup` lists the cgroup membership the kernel uses for accounting and limits."
+        },
+        {
+          "id": "lad-t1-07",
+          "type": "single",
+          "session": "07-systemd",
+          "prompt": "Which command shows a unit's merged definition including drop-ins?",
+          "options": [
+            "systemctl cat",
+            "systemctl status",
+            "systemctl show",
+            "systemctl list-units"
+          ],
+          "answer": 0,
+          "explanation": "`systemctl cat` prints the unit files and drop-ins in application order."
+        },
+        {
+          "id": "lad-t1-08",
+          "type": "single",
+          "session": "08-timers",
+          "prompt": "Which timer setting runs a missed job after the host was powered off?",
+          "options": [
+            "OnBootSec",
+            "Persistent=true",
+            "AccuracySec",
+            "RandomizedDelaySec"
+          ],
+          "answer": 1,
+          "explanation": "`Persistent=true` stores the last trigger time and runs a catch-up job when the timer starts again."
+        },
+        {
+          "id": "lad-t1-09",
+          "type": "single",
+          "session": "09-logs",
+          "prompt": "Which command reports how much space the journal is using?",
+          "options": [
+            "journalctl --disk-usage",
+            "du -sh /var/log",
+            "df -h",
+            "systemctl status systemd-journald"
+          ],
+          "answer": 0,
+          "explanation": "`--disk-usage` reports the journal's own accounting, including archived files."
+        },
+        {
+          "id": "lad-t1-10",
+          "type": "single",
+          "session": "10-journald",
+          "prompt": "Which query selects entries by a structured field?",
+          "options": [
+            "journalctl | grep ssh",
+            "journalctl _SYSTEMD_UNIT=ssh.service",
+            "journalctl -f",
+            "cat /var/log/auth.log"
+          ],
+          "answer": 1,
+          "explanation": "A field filter matches the stored field exactly. Grepping text can match a message that merely mentions the unit."
+        }
+      ]
+    },
+    {
+      "id": "lad-t2",
+      "kind": "test",
+      "title": "Module 2 — Network and access",
+      "weeks": [
+        "week-3",
+        "week-4"
+      ],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "lad-t2-01",
+          "type": "single",
+          "session": "11-ip",
+          "prompt": "Which runtime setting enables IPv4 forwarding?",
+          "options": [
+            "sysctl -w net.ipv4.ip_forward=1",
+            "ip link set up",
+            "nft add rule",
+            "resolvectl flush-caches"
+          ],
+          "answer": 0,
+          "explanation": "Forwarding is a kernel setting. Persist it in sysctl.d as well as setting it at runtime."
+        },
+        {
+          "id": "lad-t2-02",
+          "type": "single",
+          "session": "12-dns",
+          "prompt": "Which part of `dig` output tells you which server answered?",
+          "options": [
+            "QUESTION SECTION",
+            "SERVER",
+            "ANSWER SECTION",
+            "Query time"
+          ],
+          "answer": 1,
+          "explanation": "The SERVER line names the resolver that responded. The answer section only shows the data."
+        },
+        {
+          "id": "lad-t2-03",
+          "type": "single",
+          "session": "13-firewall",
+          "prompt": "What should the default input policy be on a host that exposes one service?",
+          "options": [
+            "accept",
+            "drop",
+            "reject with a reason",
+            "log only"
+          ],
+          "answer": 1,
+          "explanation": "Default drop, then allow the one path you need. Logging alone does not enforce anything."
+        },
+        {
+          "id": "lad-t2-04",
+          "type": "single",
+          "session": "14-ssh",
+          "prompt": "Which command prints the effective sshd configuration?",
+          "options": [
+            "sshd -T",
+            "ssh -G",
+            "systemctl status ssh",
+            "cat /etc/ssh/sshd_config"
+          ],
+          "answer": 0,
+          "explanation": "`sshd -T` renders the final configuration after includes and defaults. The file alone may not be the effective value."
+        },
+        {
+          "id": "lad-t2-05",
+          "type": "single",
+          "session": "15-tls",
+          "prompt": "Which certificate field must contain the hostname a client requests?",
+          "options": [
+            "Common Name only",
+            "Subject Alternative Name",
+            "Serial number",
+            "Key usage"
+          ],
+          "answer": 1,
+          "explanation": "Modern clients match the requested host against the SAN. A CN-only certificate is often rejected."
+        },
+        {
+          "id": "lad-t2-06",
+          "type": "single",
+          "session": "16-shell",
+          "prompt": "Which shell option makes an unset variable an error?",
+          "options": [
+            "set -e",
+            "set -u",
+            "set -o pipefail",
+            "set -x"
+          ],
+          "answer": 1,
+          "explanation": "`-u` fails on an unset variable. `-e` fails on a command error and `pipefail` propagates pipeline failures."
+        },
+        {
+          "id": "lad-t2-07",
+          "type": "single",
+          "session": "17-python-ops",
+          "prompt": "Why avoid `subprocess.run(cmd, shell=True)` for operator scripts?",
+          "options": [
+            "It is slower",
+            "Input can be interpreted by the shell, causing injection or quoting bugs",
+            "It cannot capture output",
+            "It requires root"
+          ],
+          "answer": 1,
+          "explanation": "Passing an argument list avoids shell parsing. Use `shell=True` only when you deliberately need shell features and control every input."
+        },
+        {
+          "id": "lad-t2-08",
+          "type": "single",
+          "session": "18-config-mgmt",
+          "prompt": "What does idempotent mean for a provisioning step?",
+          "options": [
+            "It runs faster the second time",
+            "Running it again produces no further change",
+            "It never fails",
+            "It only works once"
+          ],
+          "answer": 1,
+          "explanation": "The desired state is reached once; repeats converge rather than duplicate or break."
+        },
+        {
+          "id": "lad-t2-09",
+          "type": "single",
+          "session": "19-containers",
+          "prompt": "What does a rootless container use to map container users to host users?",
+          "options": [
+            "A chroot",
+            "User namespaces",
+            "SELinux only",
+            "A hypervisor"
+          ],
+          "answer": 1,
+          "explanation": "User namespaces let an unprivileged user map a range of UIDs inside the container, which is the basis of rootless containers."
+        },
+        {
+          "id": "lad-t2-10",
+          "type": "single",
+          "session": "20-backups",
+          "prompt": "What proves a backup is usable?",
+          "options": [
+            "The job exited 0",
+            "A restore was performed and verified",
+            "The archive is large",
+            "The backup disk is full"
+          ],
+          "answer": 1,
+          "explanation": "An untested backup is a hypothesis. Restore to a new path and compare content or checksums."
+        }
+      ]
+    },
+    {
+      "id": "lad-t3",
+      "kind": "test",
+      "title": "Module 3 — Reliability and handover",
+      "weeks": [
+        "week-5",
+        "week-6"
+      ],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "lad-t3-01",
+          "type": "single",
+          "session": "21-monitoring",
+          "prompt": "Which set best explains a slow host without an external platform?",
+          "options": [
+            "Load, CPU, memory, disk, sockets",
+            "Users, groups, packages, units, timers",
+            "DNS, TLS, SSH, firewall, routes",
+            "Git, tests, build, deploy, rollback"
+          ],
+          "answer": 0,
+          "explanation": "Those five signals cover contention, pressure, space, and what is listening. The others are configuration or delivery."
+        },
+        {
+          "id": "lad-t3-02",
+          "type": "single",
+          "session": "22-alerting",
+          "prompt": "What makes an alert actionable?",
+          "options": [
+            "A high threshold",
+            "A signal, threshold, window, and an owner with a response",
+            "A dashboard",
+            "A long message"
+          ],
+          "answer": 1,
+          "explanation": "The contract names who acts and what they do. Without that it is a notification, not an alert."
+        },
+        {
+          "id": "lad-t3-03",
+          "type": "single",
+          "session": "23-incident",
+          "prompt": "Why isolate a compromised host before reimaging it?",
+          "options": [
+            "To save power",
+            "To stop spread while preserving evidence",
+            "To update packages",
+            "To free the IP address"
+          ],
+          "answer": 1,
+          "explanation": "Containment limits damage; preserving volatile data and the disk keeps the investigation possible."
+        },
+        {
+          "id": "lad-t3-04",
+          "type": "single",
+          "session": "24-hardening",
+          "prompt": "Which command shows what is actually listening?",
+          "options": [
+            "ss -tulpn",
+            "ufw status",
+            "systemctl list-units",
+            "ip route"
+          ],
+          "answer": 0,
+          "explanation": "`ss -tulpn` shows sockets and owning processes. Firewall status shows policy, not the listener."
+        },
+        {
+          "id": "lad-t3-05",
+          "type": "single",
+          "session": "25-patching",
+          "prompt": "Why test a rollback before applying a patch?",
+          "options": [
+            "To make the patch faster",
+            "Because a rollback that was never tested may not work when needed",
+            "To avoid rebooting",
+            "To reduce package size"
+          ],
+          "answer": 1,
+          "explanation": "The rollback is part of the change. A snapshot or restore path that is only described is not a plan."
+        },
+        {
+          "id": "lad-t3-06",
+          "type": "single",
+          "session": "26-namespaces",
+          "prompt": "Which command lists namespaces and their processes?",
+          "options": [
+            "lsns",
+            "lsblk",
+            "lsof",
+            "lsmod"
+          ],
+          "answer": 0,
+          "explanation": "`lsns` lists namespaces and members. `lsblk` is block devices and `lsof` is open files."
+        },
+        {
+          "id": "lad-t3-07",
+          "type": "single",
+          "session": "27-cgroups",
+          "prompt": "Which unit setting caps a service's memory?",
+          "options": [
+            "MemoryMax",
+            "LimitNOFILE",
+            "Nice",
+            "OOMScoreAdjust"
+          ],
+          "answer": 0,
+          "explanation": "`MemoryMax` sets the cgroup v2 memory limit. `OOMScoreAdjust` influences which process is killed, not the cap."
+        },
+        {
+          "id": "lad-t3-08",
+          "type": "single",
+          "session": "28-performance",
+          "prompt": "What is the first step in performance triage?",
+          "options": [
+            "Upgrade the CPU",
+            "State the symptom and measure it",
+            "Restart the service",
+            "Change the scheduler"
+          ],
+          "answer": 1,
+          "explanation": "Measurement before change. Otherwise you cannot tell whether the change helped or the load moved."
+        },
+        {
+          "id": "lad-t3-09",
+          "type": "single",
+          "session": "29-documentation",
+          "prompt": "What makes a runbook step usable under stress?",
+          "options": [
+            "A general suggestion",
+            "A command and the expected result",
+            "A link to a wiki",
+            "A note to ask the author"
+          ],
+          "answer": 1,
+          "explanation": "The operator needs an action and a way to tell whether it worked."
+        },
+        {
+          "id": "lad-t3-10",
+          "type": "single",
+          "session": "30-capstone",
+          "prompt": "What is the strongest evidence that a host is reproducible?",
+          "options": [
+            "A screenshot of the service",
+            "A fresh VM rebuilt from the runbook alone",
+            "A long checklist",
+            "A passing unit test"
+          ],
+          "answer": 1,
+          "explanation": "The rebuild proves the document and the artifacts are sufficient. A screenshot proves one moment on one machine."
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "lad-final",
+    "kind": "exam",
+    "title": "Linux Admin Deep — final",
+    "pass": 0.8,
+    "minutes": 75,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "lad-e01",
+        "type": "single",
+        "session": "01-boot",
+        "prompt": "On a systemd host, what is PID 1?",
+        "options": [
+          "The kernel",
+          "systemd",
+          "The login shell",
+          "The bootloader"
+        ],
+        "answer": 1,
+        "explanation": "The kernel starts the initramfs, which finds the real root and executes the init process. On a systemd host that is systemd."
+      },
+      {
+        "id": "lad-e02",
+        "type": "single",
+        "session": "02-users",
+        "prompt": "What is the least-privilege shell for a service account?",
+        "options": [
+          "/bin/bash",
+          "/bin/sh",
+          "/usr/sbin/nologin",
+          "/bin/false with a password"
+        ],
+        "answer": 2,
+        "explanation": "A nologin shell blocks interactive login while the service manager can still run a process as that user."
+      },
+      {
+        "id": "lad-e03",
+        "type": "single",
+        "session": "03-permissions",
+        "prompt": "A directory has setgid and a default ACL. What happens to a new file?",
+        "options": [
+          "It inherits the directory group and the default ACL",
+          "It gets mode 777",
+          "It becomes owned by root",
+          "It ignores the ACL"
+        ],
+        "answer": 0,
+        "explanation": "Setgid controls group inheritance; the default ACL is copied to new entries. Together they make shared directories predictable."
+      },
+      {
+        "id": "lad-e04",
+        "type": "single",
+        "session": "04-storage",
+        "prompt": "Which stack shows physical volume, volume group, and logical volume?",
+        "options": [
+          "pvs, vgs, lvs",
+          "lsblk only",
+          "df, du, mount",
+          "fdisk, mkfs, fsck"
+        ],
+        "answer": 0,
+        "explanation": "Those three commands report the LVM layers. `lsblk` shows the block-device view but not the LVM metadata."
+      },
+      {
+        "id": "lad-e05",
+        "type": "single",
+        "session": "05-filesystems",
+        "prompt": "What does `fsck -n` do?",
+        "options": [
+          "Repairs everything automatically",
+          "Checks without making changes",
+          "Formats the filesystem",
+          "Mounts read-write"
+        ],
+        "answer": 1,
+        "explanation": "`-n` answers no to repairs, so the check reports problems without modifying the filesystem."
+      },
+      {
+        "id": "lad-e06",
+        "type": "single",
+        "session": "06-processes",
+        "prompt": "A process is in state `D`. What does that usually mean?",
+        "options": [
+          "Dead and waiting to be reaped",
+          "Uninterruptible sleep, often I/O wait",
+          "Running on a CPU",
+          "Stopped by a debugger"
+        ],
+        "answer": 1,
+        "explanation": "`D` means the process is waiting in the kernel, usually for I/O. It will not respond usefully to a signal until the wait ends."
+      },
+      {
+        "id": "lad-e07",
+        "type": "single",
+        "session": "07-systemd",
+        "prompt": "What does the `@` in `worker@.service` indicate?",
+        "options": [
+          "A commented unit",
+          "A template unit instantiated with an argument",
+          "A user unit",
+          "A masked unit"
+        ],
+        "answer": 1,
+        "explanation": "The `@` marks a template. `worker@one.service` and `worker@two.service` are separate instances of the same file."
+      },
+      {
+        "id": "lad-e08",
+        "type": "single",
+        "session": "08-timers",
+        "prompt": "Why add `RandomizedDelaySec` to a timer?",
+        "options": [
+          "To make the job run early",
+          "To spread many hosts' jobs and avoid a stampede",
+          "To disable persistence",
+          "To log the run"
+        ],
+        "answer": 1,
+        "explanation": "A randomized delay prevents a fleet of identical timers from hitting a service at the same second."
+      },
+      {
+        "id": "lad-e09",
+        "type": "single",
+        "session": "09-logs",
+        "prompt": "Where does a persistent journal live?",
+        "options": [
+          "/run/log/journal",
+          "/var/log/journal",
+          "/tmp/journal",
+          "/etc/systemd/journal"
+        ],
+        "answer": 1,
+        "explanation": "`/run/log/journal` is volatile and disappears at reboot. Persistent storage is under `/var/log/journal`."
+      },
+      {
+        "id": "lad-e10",
+        "type": "single",
+        "session": "10-journald",
+        "prompt": "Why prefer a field filter over `grep` for journal queries?",
+        "options": [
+          "It is always faster",
+          "It matches the stored field exactly instead of arbitrary text",
+          "It works without root",
+          "It compresses the output"
+        ],
+        "answer": 1,
+        "explanation": "A message can mention a unit without being from it. Field filters match structured metadata."
+      },
+      {
+        "id": "lad-e11",
+        "type": "single",
+        "session": "11-ip",
+        "prompt": "What is a veth pair?",
+        "options": [
+          "A virtual disk",
+          "A virtual Ethernet link with two ends",
+          "A firewall table",
+          "A DNS zone"
+        ],
+        "answer": 1,
+        "explanation": "A veth pair connects two network namespaces as if by a cable. Traffic sent into one end appears at the other."
+      },
+      {
+        "id": "lad-e12",
+        "type": "single",
+        "session": "12-dns",
+        "prompt": "What does split DNS mean?",
+        "options": [
+          "Two resolvers return different answers for the same name to different clients",
+          "DNS over TLS",
+          "A zone with two TTLs",
+          "A resolver with no cache"
+        ],
+        "answer": 0,
+        "explanation": "Split or split-horizon DNS gives internal and external clients different views of a name. The client's resolver path decides which answer it sees."
+      },
+      {
+        "id": "lad-e13",
+        "type": "single",
+        "session": "13-firewall",
+        "prompt": "What is the value of a counter on a default-drop rule?",
+        "options": [
+          "It makes the rule faster",
+          "It proves the rule is matching traffic",
+          "It bypasses the rule",
+          "It logs the packet body"
+        ],
+        "answer": 1,
+        "explanation": "Counters are evidence. A drop rule with a non-zero counter is doing work; a zero counter may mean the traffic never arrives."
+      },
+      {
+        "id": "lad-e14",
+        "type": "single",
+        "session": "14-ssh",
+        "prompt": "What does `ProxyJump` provide?",
+        "options": [
+          "A second password prompt",
+          "A connection through a bastion host",
+          "A local port forward only",
+          "A way to disable host keys"
+        ],
+        "answer": 1,
+        "explanation": "`ProxyJump` opens the connection through a bastion, so the final host sees the bastion's network position, not yours."
+      },
+      {
+        "id": "lad-e15",
+        "type": "single",
+        "session": "15-tls",
+        "prompt": "What does `curl --cacert ca.pem` change?",
+        "options": [
+          "It disables verification",
+          "It trusts the given CA for this command",
+          "It pins the server certificate",
+          "It changes the SNI name"
+        ],
+        "answer": 1,
+        "explanation": "`--cacert` adds a trust anchor for one invocation. It does not disable verification or pin a leaf certificate."
+      },
+      {
+        "id": "lad-e16",
+        "type": "single",
+        "session": "16-shell",
+        "prompt": "What is `trap cleanup EXIT` for?",
+        "options": [
+          "To ignore errors",
+          "To run cleanup when the script exits, including on failure",
+          "To start a background job",
+          "To parse arguments"
+        ],
+        "answer": 1,
+        "explanation": "The EXIT trap runs on normal exit and on many failures, which is where locks and temporary files should be removed."
+      },
+      {
+        "id": "lad-e17",
+        "type": "single",
+        "session": "17-python-ops",
+        "prompt": "What should an operator script return for 'healthy', 'degraded', and 'unknown'?",
+        "options": [
+          "Always 0",
+          "Distinct non-zero codes with 0 for healthy",
+          "A string on stdout only",
+          "A traceback"
+        ],
+        "answer": 1,
+        "explanation": "Exit codes are the contract for shells and schedulers. Document each code and keep 0 for success."
+      },
+      {
+        "id": "lad-e18",
+        "type": "single",
+        "session": "18-config-mgmt",
+        "prompt": "A file drifted from the desired state. What should an idempotent provisioner do?",
+        "options": [
+          "Ignore it",
+          "Correct it and report the change",
+          "Fail without a message",
+          "Delete the host"
+        ],
+        "answer": 1,
+        "explanation": "Convergence means restoring the desired state and reporting what changed, so the operator can see drift."
+      },
+      {
+        "id": "lad-e19",
+        "type": "single",
+        "session": "19-containers",
+        "prompt": "Why does a volume survive a container restart?",
+        "options": [
+          "It lives in the container's writable layer",
+          "It is stored outside the container lifecycle",
+          "It is cached in memory",
+          "It is copied to the image"
+        ],
+        "answer": 1,
+        "explanation": "A named volume or bind mount lives on the host. The container's writable layer is replaced with the container."
+      },
+      {
+        "id": "lad-e20",
+        "type": "single",
+        "session": "20-backups",
+        "prompt": "What does a retention policy decide?",
+        "options": [
+          "Which files are backed up",
+          "Which backup generations are kept and when older ones are deleted",
+          "The backup password",
+          "The restore path"
+        ],
+        "answer": 1,
+        "explanation": "Retention is about generations and deletion. What to back up is the scope, which is a separate decision."
+      },
+      {
+        "id": "lad-e21",
+        "type": "single",
+        "session": "21-monitoring",
+        "prompt": "What does load average include besides runnable processes?",
+        "options": [
+          "Only CPU-bound tasks",
+          "Processes in uninterruptible sleep",
+          "Network packets",
+          "Open files"
+        ],
+        "answer": 1,
+        "explanation": "On Linux, load counts runnable and uninterruptible tasks. A high load can be I/O wait, not CPU pressure."
+      },
+      {
+        "id": "lad-e22",
+        "type": "single",
+        "session": "22-alerting",
+        "prompt": "Why add a duration or hysteresis to an alert?",
+        "options": [
+          "To make it fire faster",
+          "To avoid paging on a brief spike",
+          "To remove the threshold",
+          "To hide the metric"
+        ],
+        "answer": 1,
+        "explanation": "A short spike is not an incident. A sustained window or hysteresis reduces noise without hiding a real breach."
+      },
+      {
+        "id": "lad-e23",
+        "type": "single",
+        "session": "23-incident",
+        "prompt": "What is volatile evidence on a host?",
+        "options": [
+          "The disk image",
+          "Memory, running processes, network connections, and open files",
+          "The package list",
+          "The README"
+        ],
+        "answer": 1,
+        "explanation": "Volatile data disappears at shutdown. Capture it before powering off or reimaging when policy allows."
+      },
+      {
+        "id": "lad-e24",
+        "type": "single",
+        "session": "24-hardening",
+        "prompt": "What does `systemd-analyze security` report?",
+        "options": [
+          "The unit's start time",
+          "An exposure score and the sandboxing settings behind it",
+          "The unit's logs",
+          "The unit's dependencies"
+        ],
+        "answer": 1,
+        "explanation": "The score is a heuristic over sandboxing directives. Use it to find missing settings, not as a compliance certificate."
+      },
+      {
+        "id": "lad-e25",
+        "type": "single",
+        "session": "25-patching",
+        "prompt": "What is the point of `unattended-upgrade --dry-run`?",
+        "options": [
+          "To apply updates",
+          "To see what would be applied without changing the system",
+          "To reboot",
+          "To remove old kernels"
+        ],
+        "answer": 1,
+        "explanation": "The dry run validates the configuration and shows the proposed changes before you commit to them."
+      },
+      {
+        "id": "lad-e26",
+        "type": "single",
+        "session": "26-namespaces",
+        "prompt": "What does a PID namespace isolate?",
+        "options": [
+          "Disk I/O",
+          "Process IDs and the process tree",
+          "User names",
+          "IP addresses"
+        ],
+        "answer": 1,
+        "explanation": "A PID namespace gives a process its own PID 1 and hides processes outside it. Network isolation is a separate namespace."
+      },
+      {
+        "id": "lad-e27",
+        "type": "single",
+        "session": "27-cgroups",
+        "prompt": "Where do you look for an OOM event in cgroup v2?",
+        "options": [
+          "memory.events",
+          "cpu.stat",
+          "pids.current",
+          "io.stat"
+        ],
+        "answer": 0,
+        "explanation": "`memory.events` counts OOM kills and high/max events. The journal should also record the kill."
+      },
+      {
+        "id": "lad-e28",
+        "type": "single",
+        "session": "28-performance",
+        "prompt": "Why change only one variable between measurements?",
+        "options": [
+          "To finish faster",
+          "To attribute the change in the result to that variable",
+          "To avoid rebooting",
+          "To reduce noise to zero"
+        ],
+        "answer": 1,
+        "explanation": "With one change, the difference is attributable. Multiple changes produce a result you cannot explain."
+      },
+      {
+        "id": "lad-e29",
+        "type": "single",
+        "session": "29-documentation",
+        "prompt": "What is the test of a handover document?",
+        "options": [
+          "It is long",
+          "Someone else can complete the procedure without asking you",
+          "It has screenshots",
+          "It is stored in Git"
+        ],
+        "answer": 1,
+        "explanation": "The document is the interface. If the reader needs your memory, the handover is incomplete."
+      },
+      {
+        "id": "lad-e30",
+        "type": "single",
+        "session": "30-capstone",
+        "prompt": "Which pair proves the network boundary is what you intended?",
+        "options": [
+          "A firewall config and a screenshot",
+          "`ss -tulpn` and the ruleset output",
+          "A README and a password",
+          "A backup and a restore"
+        ],
+        "answer": 1,
+        "explanation": "The listener shows what is actually bound and the ruleset shows what is allowed. Both are needed to explain the boundary."
+      }
+    ]
+  }
+}

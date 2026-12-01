@@ -203,6 +203,15 @@ def load_courses() -> list[dict[str, Any]]:
                 "group": cfg.get("group", "Core"),
                 "order": cfg.get("order", 10_000),
                 "focus": cfg.get("focus", []),
+                "track": str(cfg.get("track") or ""),
+                "variant": str(cfg.get("variant") or ""),
+                "level": str(cfg.get("level") or ""),
+                "prerequisites": [
+                    str(p) for p in (cfg.get("prerequisites") or []) if str(p).strip()
+                ],
+                "hours": cfg.get("hours"),
+                "outcome": str(cfg.get("outcome") or ""),
+                "capstone": str(cfg.get("capstone") or ""),
                 "weeks": weeks,
             }
         )

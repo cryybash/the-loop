@@ -18,6 +18,8 @@ jobs:
         run: node --check web/app.js
       - name: Offline learning checks
         run: uv run python tools/qa_learning.py
+      - name: Curriculum checks
+        run: uv run python tools/qa_curriculum.py
       - name: End-to-end QA
         run: |
           uv run python serve.py --port 8421 >/tmp/loop.log 2>&1 &

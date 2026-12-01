@@ -12,6 +12,12 @@ status: later
 group: Security
 order: 9
 focus: [firmware, hardware, iot]
+track: iotsec
+variant: deep
+level: advanced
+prerequisites: [iotsec-quick]
+hours: 60
+outcome: "Tear down firmware and write a responsible-disclosure report."
 weeks:
   - slug: week-1
     title: Get a shell, get the firmware

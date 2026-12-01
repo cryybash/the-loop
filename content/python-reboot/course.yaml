@@ -11,6 +11,13 @@ status: active
 group: Core
 order: 1
 focus: [fluency, tooling, scripting]
+track: python
+variant: deep
+level: foundation
+prerequisites: []
+hours: 60
+outcome: "Write, test, and ship a small Python tool from a blank file."
+capstone: 23-docs
 weeks:
   - slug: week-1
     title: Fluency

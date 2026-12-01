@@ -1,0 +1,567 @@
+{
+  "checks": [
+    {
+      "id": "sq-01-check",
+      "session": "01-threat-model",
+      "after": "the-idea",
+      "title": "Check: boundaries and threats",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Where do the interesting threats in a threat model usually live?",
+          "options": [
+            "Inside a single component",
+            "At trust boundaries where data or authority changes hands",
+            "Only in the database",
+            "In the documentation"
+          ],
+          "answer": 1,
+          "explanation": "A boundary is where one party hands data or authority to another. That is where assumptions break and threats become concrete."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Which is a usable actor description?",
+          "options": [
+            "A bad hacker",
+            "An authenticated customer with a valid session",
+            "The internet",
+            "Someone motivated"
+          ],
+          "answer": 1,
+          "explanation": "Name the capability and position, not a stereotype. A concrete actor makes the threat testable."
+        }
+      ]
+    },
+    {
+      "id": "sq-02-check",
+      "session": "02-cia-risk",
+      "after": "the-idea",
+      "title": "Check: risk decisions",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A modified price list is primarily which kind of loss?",
+          "options": [
+            "Confidentiality",
+            "Integrity",
+            "Availability",
+            "Repudiation"
+          ],
+          "answer": 1,
+          "explanation": "The data is still present but no longer trustworthy. That is an integrity loss."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "What turns a risk register into an owned decision?",
+          "options": [
+            "A high score",
+            "An owner, a treatment, and a review date",
+            "A CVSS vector",
+            "A longer description"
+          ],
+          "answer": 1,
+          "explanation": "Someone must own the risk and the treatment, with a date to revisit it. Otherwise it is a list of concerns."
+        }
+      ]
+    },
+    {
+      "id": "sq-03-check",
+      "session": "03-identity",
+      "after": "the-idea",
+      "title": "Check: authentication",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which is the right way to store a password?",
+          "options": [
+            "SHA-256 with a salt",
+            "AES encryption with a server key",
+            "Argon2id with a per-user salt",
+            "Base64 encoding"
+          ],
+          "answer": 2,
+          "explanation": "Passwords need a memory-hard, salted hash. Fast hashes and reversible encryption are the wrong tools."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Why is account recovery part of the authentication review?",
+          "options": [
+            "It is usually faster than login",
+            "It is an alternate path to the same account and must be at least as strong",
+            "It only affects support staff",
+            "It replaces MFA"
+          ],
+          "answer": 1,
+          "explanation": "Recovery authenticates the user by another route. If it is weaker than login, it becomes the easiest way in."
+        }
+      ]
+    },
+    {
+      "id": "sq-04-check",
+      "session": "04-authorization",
+      "after": "the-idea",
+      "title": "Check: object-level decisions",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "An endpoint returns another user's record when the ID is changed. What is missing?",
+          "options": [
+            "A CAPTCHA",
+            "A server-side object-level authorization check",
+            "A longer session timeout",
+            "A WAF rule"
+          ],
+          "answer": 1,
+          "explanation": "The handler must check that the authenticated principal may act on this specific object, not just on the route."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Hiding an admin button in the UI is sufficient access control.",
+          "answer": false,
+          "explanation": "The endpoint remains reachable. The server must decide, regardless of what the UI shows."
+        }
+      ]
+    },
+    {
+      "id": "sq-05-check",
+      "session": "05-crypto",
+      "after": "the-idea",
+      "title": "Check: primitives and misuse",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which primitive proves authenticity to a third party?",
+          "options": [
+            "SHA-256",
+            "HMAC-SHA-256",
+            "An Ed25519 signature",
+            "Base64"
+          ],
+          "answer": 2,
+          "explanation": "A signature uses a private key to sign and a public key to verify, so a third party can check it without sharing the secret."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "What is the risk of reusing a nonce with the same key in AES-GCM?",
+          "options": [
+            "The ciphertext gets longer",
+            "It can expose the authentication key and plaintext relationships",
+            "The key becomes public by design",
+            "Nothing; nonces are optional"
+          ],
+          "answer": 1,
+          "explanation": "Nonce reuse breaks GCM's security guarantees. Uniqueness per key is required, not optional."
+        }
+      ]
+    },
+    {
+      "id": "sq-06-check",
+      "session": "06-web",
+      "after": "the-idea",
+      "title": "Check: web bug families",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which control stops SQL injection at the sink?",
+          "options": [
+            "Input length limits",
+            "Parameterised queries with bound values",
+            "A WAF",
+            "Client-side validation"
+          ],
+          "answer": 1,
+          "explanation": "Binding values keeps data out of the query structure. Length limits and WAFs do not fix the sink."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Why is output encoding context-dependent?",
+          "options": [
+            "Because browsers are inconsistent",
+            "Because HTML, attributes, JavaScript, and SQL each have different syntax",
+            "Because encoding is optional",
+            "Because HTTPS already encodes data"
+          ],
+          "answer": 1,
+          "explanation": "The same characters mean different things in different contexts. The encoder must match the sink."
+        }
+      ]
+    },
+    {
+      "id": "sq-07-check",
+      "session": "07-logging",
+      "after": "the-idea",
+      "title": "Check: detection contracts",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which is a complete detection definition?",
+          "options": [
+            "Watch for bad logins",
+            "Five failed logins for one user from three IPs in ten minutes, alert with the IP list",
+            "Enable logging",
+            "Use a SIEM"
+          ],
+          "answer": 1,
+          "explanation": "It names the data, condition, window, and response. The others are intentions."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "What should never be written to a log?",
+          "options": [
+            "A timestamp",
+            "A user ID",
+            "A session token or password",
+            "A request ID"
+          ],
+          "answer": 2,
+          "explanation": "Logs are copied, shipped, and retained. Secrets in logs create a second, weaker secret store."
+        }
+      ]
+    },
+    {
+      "id": "sq-08-check",
+      "session": "08-incident",
+      "after": "the-idea",
+      "title": "Check: incident discipline",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What belongs in every timeline entry?",
+          "options": [
+            "A guess about the attacker",
+            "A timestamp, an event, a source, and a confidence level",
+            "A screenshot only",
+            "The final conclusion"
+          ],
+          "answer": 1,
+          "explanation": "Evidence and confidence let the next person evaluate the entry. A conclusion without a source is not a timeline."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Why might reimaging a host immediately be a bad first move?",
+          "options": [
+            "It takes too long",
+            "It can destroy the evidence needed to understand scope and cause",
+            "It costs money",
+            "It always violates the law"
+          ],
+          "answer": 1,
+          "explanation": "Preserve volatile data and the disk when policy allows. Cleaning the host can erase how the attacker entered."
+        }
+      ]
+    },
+    {
+      "id": "sq-09-check",
+      "session": "09-legal",
+      "after": "the-idea",
+      "title": "Check: scope and authority",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What makes a security test authorised?",
+          "options": [
+            "The tester owns the tools",
+            "The target is reachable",
+            "The person with authority grants written permission within a defined scope",
+            "The test is non-destructive"
+          ],
+          "answer": 2,
+          "explanation": "Authorization comes from someone who can grant it, in writing, with a scope. Reachability and good intentions are not permission."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A rules-of-engagement document should list forbidden techniques as well as allowed ones.",
+          "answer": true,
+          "explanation": "Explicit exclusions prevent arguments after an outage. The document says what not to do, not only what is permitted."
+        }
+      ]
+    },
+    {
+      "id": "sq-10-check",
+      "session": "10-capstone",
+      "after": "the-idea",
+      "title": "Check: evidence and gaps",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What makes a control row credible?",
+          "options": [
+            "It maps to a framework",
+            "It has an owner and a rerunnable test with evidence",
+            "It is marked complete",
+            "It is written in a spreadsheet"
+          ],
+          "answer": 1,
+          "explanation": "A control needs someone accountable and evidence that it works now. The framework label alone proves nothing."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "How should an accepted gap be recorded?",
+          "options": [
+            "Delete it from the map",
+            "Mark it done",
+            "List it with a reason, an owner, and a review date",
+            "Move it to a future handoff"
+          ],
+          "answer": 2,
+          "explanation": "Acceptance is a decision. Record the reason and when it will be revisited, or it becomes an unowned risk."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "sq-final",
+    "kind": "exam",
+    "title": "Security Quick — final",
+    "pass": 0.8,
+    "minutes": 25,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "sq-e01",
+        "type": "single",
+        "session": "01-threat-model",
+        "prompt": "What does a trust boundary mark?",
+        "options": [
+          "A firewall rule",
+          "A place where data or authority passes between parties",
+          "A subnet",
+          "A password change"
+        ],
+        "answer": 1,
+        "explanation": "Boundaries are where assumptions change. Threats are most useful when attached to one."
+      },
+      {
+        "id": "sq-e02",
+        "type": "single",
+        "session": "01-threat-model",
+        "prompt": "Why is 'the attacker' a weak actor description?",
+        "options": [
+          "It is too long",
+          "It does not name a capability or position, so the threat cannot be tested",
+          "Attackers are always external",
+          "It is illegal to name them"
+        ],
+        "answer": 1,
+        "explanation": "A usable actor has capabilities and access. 'The attacker' hides the assumptions you need to test."
+      },
+      {
+        "id": "sq-e03",
+        "type": "single",
+        "session": "02-cia-risk",
+        "prompt": "A service outage is primarily which kind of loss?",
+        "options": [
+          "Confidentiality",
+          "Integrity",
+          "Availability",
+          "Non-repudiation"
+        ],
+        "answer": 2,
+        "explanation": "The data may be intact; the service cannot be used. That is availability."
+      },
+      {
+        "id": "sq-e04",
+        "type": "single",
+        "session": "02-cia-risk",
+        "prompt": "What is residual risk?",
+        "options": [
+          "Risk before controls",
+          "Risk that remains after the chosen controls",
+          "Risk owned by the vendor",
+          "Risk that cannot be measured"
+        ],
+        "answer": 1,
+        "explanation": "Controls reduce but rarely eliminate risk. The remainder is residual and must still be owned."
+      },
+      {
+        "id": "sq-e05",
+        "type": "single",
+        "session": "03-identity",
+        "prompt": "Which pair is two independent authentication factors?",
+        "options": [
+          "A password and a PIN",
+          "A password and a hardware security key",
+          "Two passwords",
+          "A password and a security question"
+        ],
+        "answer": 1,
+        "explanation": "The key is something you have; the password is something you know. Two passwords are the same factor twice."
+      },
+      {
+        "id": "sq-e06",
+        "type": "single",
+        "session": "03-identity",
+        "prompt": "What should happen to sessions after a password change?",
+        "options": [
+          "They continue until expiry",
+          "They are revoked, or the user is clearly told which remain",
+          "They are extended",
+          "Only admin sessions are revoked"
+        ],
+        "answer": 1,
+        "explanation": "A password change often follows a compromise. Existing sessions are bearer credentials and should not silently survive."
+      },
+      {
+        "id": "sq-e07",
+        "type": "single",
+        "session": "04-authorization",
+        "prompt": "What is the object in the authorization question?",
+        "options": [
+          "The HTTP method",
+          "The specific record or resource being acted on",
+          "The server's IP",
+          "The session cookie"
+        ],
+        "answer": 1,
+        "explanation": "Authorization is a decision about a principal, an action, and a specific object. Route-level checks alone miss the object."
+      },
+      {
+        "id": "sq-e08",
+        "type": "single",
+        "session": "04-authorization",
+        "prompt": "Why can a 404 be preferable to a 403 for a private object?",
+        "options": [
+          "It is faster",
+          "It avoids confirming that the object exists",
+          "It hides the server version",
+          "It disables logging"
+        ],
+        "answer": 1,
+        "explanation": "A 403 confirms existence. A 404 can avoid that disclosure, but the server must still deny the action before the handler runs."
+      },
+      {
+        "id": "sq-e09",
+        "type": "single",
+        "session": "05-crypto",
+        "prompt": "Which construction is a safe MAC from a hash and a key?",
+        "options": [
+          "hash(key + message)",
+          "hash(message + key)",
+          "HMAC",
+          "XOR with the key"
+        ],
+        "answer": 2,
+        "explanation": "HMAC is the standard keyed construction. Naive concatenation has length-extension and related weaknesses."
+      },
+      {
+        "id": "sq-e10",
+        "type": "single",
+        "session": "05-crypto",
+        "prompt": "What does TLS provide by default?",
+        "options": [
+          "Application authorization",
+          "Server authentication, confidentiality, and integrity in transit",
+          "Client authentication for every connection",
+          "Protection of data at rest"
+        ],
+        "answer": 1,
+        "explanation": "TLS authenticates the server and protects the channel. Client auth is optional, and neither authorization nor at-rest protection is included."
+      },
+      {
+        "id": "sq-e11",
+        "type": "single",
+        "session": "06-web",
+        "prompt": "Which bug family lets a user-controlled URL make the server fetch an internal resource?",
+        "options": [
+          "XSS",
+          "CSRF",
+          "SSRF",
+          "SQL injection"
+        ],
+        "answer": 2,
+        "explanation": "Server-side request forgery abuses the server's network position. An allowlist and egress controls are the main defences."
+      },
+      {
+        "id": "sq-e12",
+        "type": "single",
+        "session": "06-web",
+        "prompt": "What is the primary fix for reflected XSS?",
+        "options": [
+          "Input sanitisation only",
+          "Context-aware output encoding",
+          "A longer session timeout",
+          "Disabling JavaScript"
+        ],
+        "answer": 1,
+        "explanation": "Encode at the sink for the context. Input filtering alone cannot know every output context."
+      },
+      {
+        "id": "sq-e13",
+        "type": "single",
+        "session": "07-logging",
+        "prompt": "A detection says 'alert on suspicious logins'. What is missing?",
+        "options": [
+          "A dashboard",
+          "A data source, condition, window, and response",
+          "A ticket number",
+          "A vendor product"
+        ],
+        "answer": 1,
+        "explanation": "Without those four parts it cannot be implemented or tested. It is a goal, not a detection."
+      },
+      {
+        "id": "sq-e14",
+        "type": "single",
+        "session": "08-incident",
+        "prompt": "What is the first question triage should answer?",
+        "options": [
+          "Who is the attacker?",
+          "Is the alert real, and what is exposed right now?",
+          "How much will the fix cost?",
+          "Which tool should we buy?"
+        ],
+        "answer": 1,
+        "explanation": "Triage establishes reality and exposure before deeper attribution or long-term remediation."
+      },
+      {
+        "id": "sq-e15",
+        "type": "single",
+        "session": "09-legal",
+        "prompt": "Which document defines what a tester may and may not do?",
+        "options": [
+          "The incident report",
+          "The rules of engagement",
+          "The risk register",
+          "The control map"
+        ],
+        "answer": 1,
+        "explanation": "Rules of engagement define targets, techniques, windows, data handling, and stop conditions."
+      },
+      {
+        "id": "sq-e16",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "What is the difference between a control and a roadmap item?",
+        "options": [
+          "A control is more expensive",
+          "A control exists and has evidence now; a roadmap item is planned",
+          "A roadmap item has an owner",
+          "There is no difference"
+        ],
+        "answer": 1,
+        "explanation": "The control map records what is true today. Planned work belongs in a roadmap and must not be marked as evidence."
+      }
+    ]
+  }
+}

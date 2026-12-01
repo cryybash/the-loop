@@ -38,9 +38,9 @@ generation from a blank file, immediate feedback, and spaced re-tests.
 |---|---|
 | `app/` | FastAPI + SQLite backend: content loader, progress, notes, flashcards, roadmaps, assessments, coding judge |
 | `web/` | the whole SPA: one HTML shell, one CSS file, one JS file, no build step |
-| `content/` | nine courses, 118 sessions; Python Reboot is the worked example |
+| `content/` | seventeen courses, 262 sessions; six quick courses plus the deep paths |
 | `content/python-reboot/` | 24 prose sessions, 3 local videos, 30 inline checks, 4 module tests, a final exam, 8 coding problems |
-| `tools/` | QA, media validation, source-link checking |
+| `tools/` | QA, curriculum validation, media validation, source-link checking, roadmap import |
 | `AUTHORING.md` | how to write a session, video, assessment, or problem |
 | `serve.py` | starts the local server on `127.0.0.1:8420` |
 
@@ -52,17 +52,30 @@ are complete from day one, so a course can ship before every lesson is prose.
 
 ## The courses
 
-| # | Course | Slug | Sessions | State |
-|---|---|---|---|---|
-| 1 | Python Reboot | `python-reboot` | 24 | prose + videos + assessments + problems |
-| 2 | Networking, Actually | `networking` | 14 | syllabus + two prose sessions |
-| 3 | C for Systems & Security | `c-systems` | 20 | syllabus + two prose sessions |
-| 4 | Security Core | `cyber-core` | 12 | syllabus + two prose sessions |
-| 5 | Red Team Path | `cyber-red` | 10 | syllabus + two prose sessions |
-| 6 | Blue Team / DFIR | `cyber-blue` | 10 | syllabus + two prose sessions |
-| 7 | Exploit Development | `cyber-exploit` | 10 | syllabus + two prose sessions |
-| 8 | Embedded / IoT Security | `cyber-embedded` | 8 | syllabus + two prose sessions |
-| 9 | AppSec / Web | `cyber-appsec` | 10 | syllabus + two prose sessions |
+Courses are **quick** (orientation, one working artifact) or **deep** (capability,
+a project ladder, and a capstone). `content/tracks.yaml` declares one of each per
+track and names the courses that are still missing, so a gap is visible instead of
+implied. `tools/qa_curriculum.py` is the gate.
+
+| # | Course | Slug | Variant | Sessions | State |
+|---|---|---|---|---|---|
+| 1 | Python Reboot | `python-reboot` | deep | 24 | prose + videos + assessments + problems |
+| 2 | Python Quick | `python-quick` | quick | 10 | prose + checks + final |
+| 3 | CS Quick | `cs-quick` | quick | 10 | prose + checks + final |
+| 4 | Linux Admin Quick | `linux-admin-quick` | quick | 10 | prose + checks + final |
+| 5 | Linux Admin Deep | `linux-admin-deep` | deep | 30 | prose capstone + syllabus + 3 tests + final |
+| 6 | Networking Quick | `networking-quick` | quick | 8 | prose + checks + final |
+| 7 | Security Quick | `security-quick` | quick | 10 | prose + checks + final |
+| 8 | Software Engineering Quick | `swe-quick` | quick | 12 | prose + checks + final |
+| 9 | Software Engineering Deep | `swe-deep` | deep | 32 | prose capstone + syllabus + 3 tests + final |
+| 10 | Networking, Actually | `networking` | deep | 24 | prose capstone + syllabus + 2 tests + final |
+| 11 | C for Systems & Security | `c-systems` | deep | 20 | syllabus + two prose sessions |
+| 12 | Security Core | `cyber-core` | deep | 24 | prose capstone + syllabus + 2 tests + final |
+| 13 | Red Team Path | `cyber-red` | deep | 10 | syllabus + two prose sessions |
+| 14 | Blue Team / DFIR | `cyber-blue` | deep | 10 | syllabus + two prose sessions |
+| 15 | Exploit Development | `cyber-exploit` | deep | 10 | syllabus + two prose sessions |
+| 16 | Embedded / IoT Security | `cyber-embedded` | deep | 8 | syllabus + two prose sessions |
+| 17 | AppSec / Web | `cyber-appsec` | deep | 10 | syllabus + two prose sessions |
 
 The courses are a starting point. The app reads whatever is under `content/`;
 delete what you do not want, or add your own.
@@ -193,6 +206,7 @@ uv run ruff check app/ tools/            # lint
 uv run ruff format app/ tools/           # format
 uv run python tools/qa.py --base http://127.0.0.1:8420
 uv run python tools/qa_learning.py       # assessments, problems, judge
+uv run python tools/qa_curriculum.py     # tracks, variants, roadmaps, sessions
 uv run python tools/check_media.py       # local video metadata
 uv run python tools/check_sources.py --list
 ```
@@ -202,6 +216,10 @@ that each one resolves, renders, carries an objective, done-when criteria, and
 at least two sources; it also checks media responses and public payloads.
 `tools/qa_learning.py` validates the assessment bank, locking logic, hidden-case
 split, and runs every reference solution through the real sandbox.
+`tools/qa_curriculum.py` checks the two-tier model: declared tracks and variants,
+course counts, session contracts, capstones, roadmap resolution, and duplicate
+IDs. Shipped (`status: active`) courses must meet the full contract; planned
+courses report the same gaps as warnings.
 `tools/check_media.py` checks duration, captions, transcripts, posters, metadata,
 and size. `tools/check_sources.py` checks source URLs for link rot.
 

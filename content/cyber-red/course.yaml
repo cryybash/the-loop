@@ -13,6 +13,12 @@ status: later
 group: Security
 order: 6
 focus: [adversary-simulation, active-directory, reporting]
+track: red
+variant: deep
+level: intermediate
+prerequisites: [red-quick]
+hours: 70
+outcome: "Run an authorised lab engagement and report it with redacted evidence."
 weeks:
   - slug: week-1
     title: Access and exploitation

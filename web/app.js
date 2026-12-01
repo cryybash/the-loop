@@ -430,6 +430,7 @@ async function viewHome() {
       </div>
       <div class="row" style="gap:6px">
         <span class="chip ${c.status === "active" ? "accent" : ""}">${esc(c.status)}</span>
+        ${c.variant ? `<span class="chip ${c.variant === "quick" ? "green" : "blue"}">${esc(c.variant)}</span>` : ""}
         <span class="chip">${esc(c.group)}</span>
       </div>
       <div class="foot">
@@ -553,10 +554,14 @@ async function viewCourse(slug) {
         <h1>${esc(c.title)}</h1>
         <div class="tagline">${esc(c.tagline)}</div>
         <p class="desc">${esc(c.description)}</p>
+        ${c.outcome ? `<p class="course-outcome"><strong>Outcome:</strong> ${esc(c.outcome)}</p>` : ""}
+        ${(c.prerequisites || []).length ? `<p class="course-prereq">Prerequisites: ${c.prerequisites.map((p) => courseBySlug(p) ? `<a class="accent" href="#/c/${esc(p)}">${esc(p)}</a>` : `<span class="mono">${esc(p)}</span>`).join(", ")}</p>` : ""}
         <div class="chips">
           ${(c.focus || []).map((f) => `<span class="chip">${esc(f)}</span>`).join("")}
+          ${c.variant ? `<span class="chip ${c.variant === "quick" ? "green" : "blue"}">${esc(c.variant)}</span>` : ""}
+          ${c.level ? `<span class="chip">${esc(c.level)}</span>` : ""}
           <span class="chip solid">${c.totals.sessions} sessions</span>
-          <span class="chip">${fmtHours(c.totals.minutes)}</span>
+          <span class="chip">${c.hours ? `${esc(c.hours)} h` : fmtHours(c.totals.minutes)}</span>
           <span class="chip">${c.weeks.length} weeks</span>
           <span class="chip">${esc(c.language)}</span>
         </div>

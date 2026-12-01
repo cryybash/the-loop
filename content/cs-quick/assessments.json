@@ -1,0 +1,655 @@
+{
+  "checks": [
+    {
+      "id": "csq-01-check",
+      "session": "01-binary",
+      "after": "the-idea",
+      "title": "Check: bits and bytes",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "01-binary",
+          "prompt": "How many bytes are in one hexadecimal digit?",
+          "options": [
+            "One byte per digit",
+            "Half a byte",
+            "Two bytes",
+            "It depends on the encoding"
+          ],
+          "answer": 1,
+          "explanation": "One hex digit encodes four bits, so two digits make one byte."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "session": "01-binary",
+          "prompt": "What does 0xFF mean as an unsigned 8-bit value?",
+          "options": [
+            "15",
+            "127",
+            "255",
+            "-1"
+          ],
+          "answer": 2,
+          "explanation": "Each F is 15, so 0xFF is 15*16 + 15 = 255. As signed 8-bit it is -1, but the question says unsigned."
+        }
+      ]
+    },
+    {
+      "id": "csq-02-check",
+      "session": "02-abstraction",
+      "after": "the-idea",
+      "title": "Check: interfaces and leaks",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "02-abstraction",
+          "prompt": "What is the best test of an interface?",
+          "options": [
+            "It has many methods",
+            "A different implementation satisfies the same contract without changing callers",
+            "It is written in a class",
+            "It uses inheritance"
+          ],
+          "answer": 1,
+          "explanation": "Substitution is the point. If callers depend on the implementation, the boundary leaked."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "session": "02-abstraction",
+          "prompt": "Which return value leaks a mutable internal structure?",
+          "options": [
+            "A copy of a list",
+            "An iterator with a documented contract",
+            "The internal dict itself",
+            "A tuple of immutable values"
+          ],
+          "answer": 2,
+          "explanation": "Returning the internal dict lets callers mutate state behind the interface. Return a copy or a controlled view."
+        }
+      ]
+    },
+    {
+      "id": "csq-03-check",
+      "session": "03-algorithms",
+      "after": "the-idea",
+      "title": "Check: invariants",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "03-algorithms",
+          "prompt": "What is the invariant of binary search?",
+          "options": [
+            "The list is always sorted",
+            "If the target exists, it is inside the current range",
+            "The middle element is the target",
+            "The list shrinks by one each step"
+          ],
+          "answer": 1,
+          "explanation": "The range always contains the target if it exists. The algorithm preserves that statement while shrinking the range."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "session": "03-algorithms",
+          "prompt": "What happens if you binary-search an unsorted list?",
+          "options": [
+            "It still works",
+            "It may return a wrong answer; the precondition is violated",
+            "It sorts the list first",
+            "It raises ValueError"
+          ],
+          "answer": 1,
+          "explanation": "Binary search assumes sorted order. Without it, the halving decision is meaningless."
+        }
+      ]
+    },
+    {
+      "id": "csq-04-check",
+      "session": "04-data-structures",
+      "after": "the-idea",
+      "title": "Check: choosing a structure",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "04-data-structures",
+          "prompt": "Why is `list.pop(0)` a poor queue for large inputs?",
+          "options": [
+            "It is not allowed",
+            "It shifts every remaining element, so it is O(n)",
+            "It loses the first element",
+            "It requires a lock"
+          ],
+          "answer": 1,
+          "explanation": "Removing the front shifts the rest. `collections.deque.popleft()` is O(1)."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "session": "04-data-structures",
+          "prompt": "What is the average lookup cost of a hash map?",
+          "options": [
+            "O(1)",
+            "O(log n)",
+            "O(n)",
+            "O(n log n)"
+          ],
+          "answer": 0,
+          "explanation": "Average O(1) with a good hash and load factor. Worst case is O(n) under collisions."
+        }
+      ]
+    },
+    {
+      "id": "csq-05-check",
+      "session": "05-memory",
+      "after": "the-idea",
+      "title": "Check: names and objects",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "05-memory",
+          "prompt": "What does `b = a` do for a list?",
+          "options": [
+            "Copies the list",
+            "Binds a second name to the same object",
+            "Creates a deep copy",
+            "Raises an error"
+          ],
+          "answer": 1,
+          "explanation": "Assignment copies the reference. Mutating through either name is visible through the other."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "session": "05-memory",
+          "prompt": "Which copy is independent for a nested list?",
+          "options": [
+            "`a[:]`",
+            "`a.copy()`",
+            "`copy.deepcopy(a)`",
+            "`list(a)`"
+          ],
+          "answer": 2,
+          "explanation": "Shallow copies share the nested objects. `deepcopy` recursively copies them."
+        }
+      ]
+    },
+    {
+      "id": "csq-06-check",
+      "session": "06-recursion",
+      "after": "the-idea",
+      "title": "Check: base cases and depth",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "06-recursion",
+          "prompt": "What must every recursive function have?",
+          "options": [
+            "A loop",
+            "A base case and a step that moves toward it",
+            "A global variable",
+            "A try/except"
+          ],
+          "answer": 1,
+          "explanation": "Without a base case or progress, the recursion never terminates."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "session": "06-recursion",
+          "prompt": "Why does recursion over 100_000 list items fail in Python?",
+          "options": [
+            "The list is too large",
+            "Each call adds a stack frame and the default recursion limit is around 1000",
+            "Python cannot recurse",
+            "The function returns None"
+          ],
+          "answer": 1,
+          "explanation": "The depth is proportional to the data. Use a loop when the depth is unbounded."
+        }
+      ]
+    },
+    {
+      "id": "csq-07-check",
+      "session": "07-complexity",
+      "after": "the-idea",
+      "title": "Check: growth",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "07-complexity",
+          "prompt": "A nested loop over the same n items is which complexity?",
+          "options": [
+            "O(1)",
+            "O(log n)",
+            "O(n)",
+            "O(n^2)"
+          ],
+          "answer": 3,
+          "explanation": "The inner loop runs n times for each of n outer iterations, so the work grows quadratically."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "session": "07-complexity",
+          "prompt": "Why can an O(n^2) function beat an O(n log n) one at small n?",
+          "options": [
+            "Big-O is wrong",
+            "Constants and lower-order terms dominate at small sizes",
+            "The faster one is broken",
+            "n is not a number"
+          ],
+          "answer": 1,
+          "explanation": "Big-O describes growth, not a promise at every size. Measure the sizes you actually have."
+        }
+      ]
+    },
+    {
+      "id": "csq-08-check",
+      "session": "08-tokenizer",
+      "after": "the-idea",
+      "title": "Check: lexing and parsing",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "08-tokenizer",
+          "prompt": "What does a tokenizer produce?",
+          "options": [
+            "A tree",
+            "A list of typed pieces with positions",
+            "A value",
+            "A file"
+          ],
+          "answer": 1,
+          "explanation": "The lexer turns characters into tokens. The parser turns tokens into a tree."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "session": "08-tokenizer",
+          "prompt": "How does a recursive-descent parser encode precedence?",
+          "options": [
+            "By sorting tokens",
+            "By which grammar function calls which",
+            "By evaluating early",
+            "By using a dict"
+          ],
+          "answer": 1,
+          "explanation": "Higher-precedence operators are parsed by deeper functions. Parentheses call back to the top level."
+        }
+      ]
+    },
+    {
+      "id": "csq-09-check",
+      "session": "09-evaluator",
+      "after": "the-idea",
+      "title": "Check: scope and errors",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "09-evaluator",
+          "prompt": "Why does a block need a child environment?",
+          "options": [
+            "To make lookup slower",
+            "So bindings inside do not leak outside",
+            "To evaluate faster",
+            "To avoid parsing"
+          ],
+          "answer": 1,
+          "explanation": "The child scope isolates block-local names while still allowing lookup in the parent."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "session": "09-evaluator",
+          "prompt": "What should happen on an unknown variable?",
+          "options": [
+            "Return 0",
+            "Return None",
+            "Raise a language-level error with the name",
+            "Print a traceback"
+          ],
+          "answer": 2,
+          "explanation": "The language needs a defined error, not an implementation detail leaking from Python."
+        }
+      ]
+    },
+    {
+      "id": "csq-10-check",
+      "session": "10-capstone",
+      "after": "the-idea",
+      "title": "Check: finishing a language",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "10-capstone",
+          "prompt": "Which layer should change first when adding a feature?",
+          "options": [
+            "The test only",
+            "The grammar, then parser, then evaluator",
+            "The CLI help",
+            "The README"
+          ],
+          "answer": 1,
+          "explanation": "The grammar defines the language. The parser and evaluator follow, and the test proves the behaviour."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "session": "10-capstone",
+          "prompt": "What is the cost of a tree-walk evaluator?",
+          "options": [
+            "O(1) per program",
+            "O(nodes) per evaluation",
+            "O(n^2) always",
+            "O(log n) per node"
+          ],
+          "answer": 1,
+          "explanation": "The evaluator visits each node once per evaluation. Environment lookup adds a factor based on scope depth."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "csq-final",
+    "kind": "exam",
+    "title": "CS Quick — final",
+    "pass": 0.8,
+    "minutes": 30,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "csq-e01",
+        "type": "single",
+        "session": "01-binary",
+        "prompt": "What is the 8-bit two's-complement representation of -1?",
+        "options": [
+          "0x01",
+          "0x7F",
+          "0x80",
+          "0xFF"
+        ],
+        "answer": 3,
+        "explanation": "All bits set is -1 in two's complement. 0x80 is the most negative 8-bit value."
+      },
+      {
+        "id": "csq-e02",
+        "type": "single",
+        "session": "01-binary",
+        "prompt": "Which statement about bytes and text is true?",
+        "options": [
+          "Every byte is valid UTF-8",
+          "Decoding needs the encoding that produced the bytes",
+          "Bytes are always ASCII",
+          "Text is stored as integers"
+        ],
+        "answer": 1,
+        "explanation": "Bytes are not text until decoded. Using the wrong encoding produces mojibake or an error."
+      },
+      {
+        "id": "csq-e03",
+        "type": "single",
+        "session": "02-abstraction",
+        "prompt": "What makes an abstraction leaky?",
+        "options": [
+          "It has a name",
+          "The caller must know implementation details to use it correctly",
+          "It has tests",
+          "It is small"
+        ],
+        "answer": 1,
+        "explanation": "A leak forces the caller to depend on something the interface was supposed to hide."
+      },
+      {
+        "id": "csq-e04",
+        "type": "single",
+        "session": "02-abstraction",
+        "prompt": "Why is composition often better than inheritance for extension?",
+        "options": [
+          "It is faster",
+          "It combines behaviours without exposing the parent's internals",
+          "It avoids all classes",
+          "It removes tests"
+        ],
+        "answer": 1,
+        "explanation": "Composition wraps a contract. Inheritance couples the child to the parent's implementation."
+      },
+      {
+        "id": "csq-e05",
+        "type": "single",
+        "session": "03-algorithms",
+        "prompt": "What are the two parts of a correctness argument for a loop?",
+        "options": [
+          "Syntax and style",
+          "Partial correctness and termination",
+          "Speed and memory",
+          "Input and output"
+        ],
+        "answer": 1,
+        "explanation": "The invariant shows the result is right if it returns; the shrinking measure shows it returns."
+      },
+      {
+        "id": "csq-e06",
+        "type": "single",
+        "session": "03-algorithms",
+        "prompt": "Why does binary search need a sorted input?",
+        "options": [
+          "To make the list shorter",
+          "The halving decision depends on order",
+          "To avoid duplicates",
+          "To use less memory"
+        ],
+        "answer": 1,
+        "explanation": "Comparing the middle element to the target only tells you which half can contain it if the list is ordered."
+      },
+      {
+        "id": "csq-e07",
+        "type": "single",
+        "session": "04-data-structures",
+        "prompt": "Which structure matches last-in, first-out?",
+        "options": [
+          "Queue",
+          "Stack",
+          "Hash map",
+          "Tree"
+        ],
+        "answer": 1,
+        "explanation": "A stack pushes and pops at the same end."
+      },
+      {
+        "id": "csq-e08",
+        "type": "single",
+        "session": "04-data-structures",
+        "prompt": "What is the worst-case lookup in a hash map?",
+        "options": [
+          "O(1)",
+          "O(log n)",
+          "O(n)",
+          "O(n^2)"
+        ],
+        "answer": 2,
+        "explanation": "All keys can collide, turning lookup into a scan."
+      },
+      {
+        "id": "csq-e09",
+        "type": "single",
+        "session": "05-memory",
+        "prompt": "What does `is` compare?",
+        "options": [
+          "Values",
+          "Types",
+          "Object identity",
+          "Memory size"
+        ],
+        "answer": 2,
+        "explanation": "`is` asks whether two names refer to the same object. `==` compares values."
+      },
+      {
+        "id": "csq-e10",
+        "type": "single",
+        "session": "05-memory",
+        "prompt": "Why can a global cache look like a memory leak?",
+        "options": [
+          "It is freed immediately",
+          "It retains references for the life of the process",
+          "It uses the stack",
+          "It copies every object"
+        ],
+        "answer": 1,
+        "explanation": "Retention is the cause. A cache that never evicts keeps objects alive even when no other code uses them."
+      },
+      {
+        "id": "csq-e11",
+        "type": "single",
+        "session": "06-recursion",
+        "prompt": "What does a recursive step need to guarantee?",
+        "options": [
+          "It runs faster",
+          "It moves toward the base case",
+          "It uses a loop",
+          "It returns None"
+        ],
+        "answer": 1,
+        "explanation": "Progress toward the base case is what makes termination possible."
+      },
+      {
+        "id": "csq-e12",
+        "type": "single",
+        "session": "06-recursion",
+        "prompt": "When should a recursive tree walk become a loop?",
+        "options": [
+          "When the tree is balanced",
+          "When the depth can exceed the stack limit",
+          "When the values are strings",
+          "Never"
+        ],
+        "answer": 1,
+        "explanation": "A degenerate tree can have linear depth. An explicit stack or loop avoids the recursion limit."
+      },
+      {
+        "id": "csq-e13",
+        "type": "single",
+        "session": "07-complexity",
+        "prompt": "What does Big-O ignore?",
+        "options": [
+          "Input size",
+          "Constants and lower-order terms",
+          "The algorithm",
+          "The output"
+        ],
+        "answer": 1,
+        "explanation": "It describes growth, so constant factors and smaller terms are dropped."
+      },
+      {
+        "id": "csq-e14",
+        "type": "single",
+        "session": "07-complexity",
+        "prompt": "Why count operations as well as time them?",
+        "options": [
+          "Counting is required by law",
+          "Counts isolate growth from timing noise",
+          "Timing is always wrong",
+          "Counts are faster"
+        ],
+        "answer": 1,
+        "explanation": "Counts show the shape. Timings include startup, cache, and scheduling effects."
+      },
+      {
+        "id": "csq-e15",
+        "type": "single",
+        "session": "08-tokenizer",
+        "prompt": "What is the job of the parser?",
+        "options": [
+          "Convert characters to tokens",
+          "Convert tokens to a structured tree",
+          "Evaluate the tree",
+          "Print the result"
+        ],
+        "answer": 1,
+        "explanation": "The parser applies the grammar to tokens and produces an AST."
+      },
+      {
+        "id": "csq-e16",
+        "type": "single",
+        "session": "08-tokenizer",
+        "prompt": "Why is `1 - 2 - 3` left-associative?",
+        "options": [
+          "Subtraction is commutative",
+          "The grammar groups the left operation first",
+          "The parser evaluates right to left",
+          "It is not"
+        ],
+        "answer": 1,
+        "explanation": "Left associativity gives `(1 - 2) - 3`; right associativity would give a different result."
+      },
+      {
+        "id": "csq-e17",
+        "type": "single",
+        "session": "09-evaluator",
+        "prompt": "What does an environment map?",
+        "options": [
+          "Tokens to positions",
+          "Names to values",
+          "Nodes to costs",
+          "Files to bytes"
+        ],
+        "answer": 1,
+        "explanation": "The environment is the scope: names bound to values, with a parent for lookup."
+      },
+      {
+        "id": "csq-e18",
+        "type": "single",
+        "session": "09-evaluator",
+        "prompt": "Why translate a Python exception into a language error?",
+        "options": [
+          "To hide bugs",
+          "To keep the evaluator's contract and give context",
+          "To make it slower",
+          "To avoid tests"
+        ],
+        "answer": 1,
+        "explanation": "The language should report its own failures, not leak the implementation language's traceback."
+      },
+      {
+        "id": "csq-e19",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "What is the best feature for the capstone?",
+        "options": [
+          "A full standard library",
+          "One feature that fits the existing lexer, parser, and evaluator layers",
+          "A GUI",
+          "A network protocol"
+        ],
+        "answer": 1,
+        "explanation": "The capstone is about finishing one change end to end with tests, not expanding scope."
+      },
+      {
+        "id": "csq-e20",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "Why add a step limit to a loop feature?",
+        "options": [
+          "To make it faster",
+          "To guarantee termination in a test and a sandbox",
+          "To reduce memory",
+          "To avoid parsing"
+        ],
+        "answer": 1,
+        "explanation": "A limit turns a non-terminating program into a defined error, which is testable."
+      }
+    ]
+  }
+}

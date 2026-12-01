@@ -12,6 +12,12 @@ status: later
 group: Security
 order: 7
 focus: [detection, forensics, incident-response]
+track: blue
+variant: deep
+level: intermediate
+prerequisites: [blue-quick]
+hours: 70
+outcome: "Take an alert to an evidence-backed incident report."
 weeks:
   - slug: week-1
     title: Triage and telemetry

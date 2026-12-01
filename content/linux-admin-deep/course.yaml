@@ -1,0 +1,718 @@
+slug: linux-admin-deep
+title: Linux Admin Deep
+tagline: From boot to a monitored service you can hand over
+description: 'Thirty sessions across six weeks: boot, identity, storage, systemd, logs, networking, SSH,
+  TLS, automation, containers, backups, monitoring, incident response, hardening, patching, namespaces,
+  cgroups, performance, and a capstone that rebuilds the host from a runbook. Every exercise runs in a
+  disposable VM you own.'
+accent: '#8bd5ca'
+language: linux
+status: active
+group: Systems
+order: 4
+focus:
+- operations
+- systemd
+- reliability
+track: linux-admin
+variant: deep
+level: intermediate
+prerequisites:
+- linux-admin-quick
+hours: 60
+outcome: Provision, harden, monitor, and hand over a small Linux service.
+capstone: 30-capstone
+weeks:
+- slug: week-1
+  title: The host
+  subtitle: boot, identity, access, storage
+  outcome: Explain how a host boots and where its state lives.
+  sessions:
+  - slug: 01-boot
+    title: Boot sequence and targets
+    day: 1
+    minutes: 90
+    type: build
+    objective: Trace a host from firmware to the login target and name the file that controls each stage.
+    build: Record firmware, bootloader, kernel, initramfs, and init. Find the kernel command line and
+      default target. In a VM, add a temporary kernel argument and verify it after reboot, then remove
+      it.
+    done_when:
+    - the boot-chain table cites /proc/cmdline, /proc/1/comm, and systemctl get-default
+    - systemd-analyze blame top five are recorded with times and one explanation each
+    - the temporary kernel argument appears after reboot and is removed cleanly
+    sources:
+    - title: Kernel documentation
+      url: https://www.kernel.org/doc/html/latest/
+      kind: primary
+    - title: systemd manual
+      url: https://www.freedesktop.org/software/systemd/man/latest/
+      kind: primary
+    - title: Ubuntu Server documentation
+      url: https://documentation.ubuntu.com/server/
+      kind: primary
+  - slug: 02-users
+    title: Users, groups, and sudo
+    day: 2
+    minutes: 90
+    type: build
+    objective: Create a service account, a shared group, and a sudo policy that grants exactly one command.
+    build: Create a system user with no login shell, a shared group, and a sudoers drop-in allowing one
+      command. Test allowed and denied commands as the service user and capture the audit trail.
+    done_when:
+    - the service account has nologin and no password hash
+    - the sudoers drop-in allows one command and denies a second
+    - the denial is visible in the sudo log or auth log
+    sources:
+    - title: man7 — Linux man pages
+      url: https://man7.org/linux/man-pages/
+      kind: primary
+    - title: Ubuntu Server documentation
+      url: https://documentation.ubuntu.com/server/
+      kind: primary
+    - title: Debian Administrator's Handbook
+      url: https://www.debian.org/doc/manuals/debian-handbook/
+      kind: primary
+  - slug: 03-permissions
+    title: Permissions, ACLs, and capabilities
+    day: 3
+    minutes: 90
+    type: build
+    objective: Use an ACL and a file capability to grant the minimum access a job needs.
+    build: Build a shared directory with setgid and a default ACL. Grant one extra user read access with
+      setfacl. Inspect capabilities with getcap and explain why setuid is the last resort.
+    done_when:
+    - getfacl shows the extra user and the default ACL
+    - a file created by one member inherits the group and default ACL
+    - getcap and capsh output are recorded with one sentence on least privilege
+    sources:
+    - title: man7 — Linux man pages
+      url: https://man7.org/linux/man-pages/
+      kind: primary
+    - title: Arch Wiki
+      url: https://wiki.archlinux.org/
+      kind: practice
+    - title: Ubuntu Server documentation
+      url: https://documentation.ubuntu.com/server/
+      kind: primary
+  - slug: 04-storage
+    title: Disks, LVM, and mounts
+    day: 4
+    minutes: 90
+    type: build
+    objective: Build a loop-backed volume, format it, mount it by UUID, and survive a remount.
+    build: Create a loop device, put LVM on it, format the logical volume, mount it, and add an fstab
+      entry by UUID. Reboot or remount and prove the mount is stable.
+    done_when:
+    - lsblk and pvs/vgs/lvs show the stack you built
+    - findmnt reports the mount with the UUID source from fstab
+    - a reboot or umount/mount cycle restores the mount without manual steps
+    sources:
+    - title: Kernel documentation
+      url: https://www.kernel.org/doc/html/latest/
+      kind: primary
+    - title: Ubuntu Server documentation
+      url: https://documentation.ubuntu.com/server/
+      kind: primary
+    - title: Debian Administrator's Handbook
+      url: https://www.debian.org/doc/manuals/debian-handbook/
+      kind: primary
+  - slug: 05-filesystems
+    title: Filesystems and inodes
+    day: 5
+    minutes: 90
+    type: project
+    objective: Exhaust inodes on a scratch filesystem, diagnose it, and choose the right repair.
+    build: Create a small ext4 filesystem on a loop device. Fill it with tiny files until df -i is full,
+      diagnose with df -h versus df -i, then remove the files and run a read-only fsck.
+    done_when:
+    - df -h and df -i disagree and the report explains why
+    - the failing write names 'No space left on device' while blocks remain
+    - fsck -n reports clean after cleanup and no data was lost
+    sources:
+    - title: Kernel documentation
+      url: https://www.kernel.org/doc/html/latest/
+      kind: primary
+    - title: man7 — Linux man pages
+      url: https://man7.org/linux/man-pages/
+      kind: primary
+    - title: Arch Wiki
+      url: https://wiki.archlinux.org/
+      kind: practice
+- slug: week-2
+  title: Processes and services
+  subtitle: units, timers, logs, queries
+  outcome: Run work under systemd and read its evidence.
+  sessions:
+  - slug: 06-processes
+    title: Processes, scheduling, and cgroups
+    day: 6
+    minutes: 90
+    type: build
+    objective: Trace a process tree, change its scheduling class, and show the cgroup that contains it.
+    build: Start a CPU-bound process, inspect its /proc entry and cgroup, renice it, and run it under
+      a systemd scope with a CPU quota. Measure the effect with time or pidstat.
+    done_when:
+    - the report shows PID, PPID, state, nice value, and cgroup path
+    - the scoped process is limited by the CPU quota and the measurement shows it
+    - SIGTERM stops it and the parent reaps it without a zombie
+    sources:
+    - title: Kernel documentation
+      url: https://www.kernel.org/doc/html/latest/
+      kind: primary
+    - title: systemd manual
+      url: https://www.freedesktop.org/software/systemd/man/latest/
+      kind: primary
+    - title: man7 — Linux man pages
+      url: https://man7.org/linux/man-pages/
+      kind: primary
+  - slug: 07-systemd
+    title: Unit dependencies and overrides
+    day: 7
+    minutes: 90
+    type: build
+    objective: Build a template unit, run two instances, and override one setting without editing the
+      unit.
+    build: Write worker@.service as a template, start two instances, and add a drop-in override for one
+      instance. Inspect the merged unit with systemctl cat and the dependency tree with systemctl list-dependencies.
+    done_when:
+    - both instances are active with different arguments
+    - systemctl cat shows the drop-in only for the overridden instance
+    - the dependency tree explains the start order
+    sources:
+    - title: systemd manual
+      url: https://www.freedesktop.org/software/systemd/man/latest/
+      kind: primary
+    - title: Arch Wiki
+      url: https://wiki.archlinux.org/
+      kind: practice
+    - title: Ubuntu Server documentation
+      url: https://documentation.ubuntu.com/server/
+      kind: primary
+  - slug: 08-timers
+    title: Timers and scheduled work
+    day: 8
+    minutes: 90
+    type: build
+    objective: Replace a cron job with a timer that catches up after downtime and does not stampede.
+    build: Create a oneshot service and a timer with OnCalendar and Persistent=true, add RandomizedDelaySec,
+      and verify the next run with systemctl list-timers. Simulate downtime and show the catch-up run.
+    done_when:
+    - the timer is enabled and list-timers shows the next and last run
+    - Persistent=true produces a catch-up run after the VM was off
+    - the randomized delay is visible in the timer properties
+    sources:
+    - title: systemd manual
+      url: https://www.freedesktop.org/software/systemd/man/latest/
+      kind: primary
+    - title: man7 — Linux man pages
+      url: https://man7.org/linux/man-pages/
+      kind: primary
+    - title: Arch Wiki
+      url: https://wiki.archlinux.org/
+      kind: practice
+  - slug: 09-logs
+    title: Journald storage and retention
+    day: 9
+    minutes: 90
+    type: build
+    objective: Make the journal persistent, bound its size, and prove old entries are vacuumed.
+    build: Configure persistent storage and a size cap in a VM, restart journald, generate entries, and
+      vacuum by time and size. Record disk usage before and after.
+    done_when:
+    - journalctl --disk-usage reports the configured cap
+    - entries survive a reboot with persistent storage on
+    - vacuum reduces usage and the oldest retained timestamp is recorded
+    sources:
+    - title: systemd manual
+      url: https://www.freedesktop.org/software/systemd/man/latest/
+      kind: primary
+    - title: Ubuntu Server documentation
+      url: https://documentation.ubuntu.com/server/
+      kind: primary
+    - title: Arch Wiki
+      url: https://wiki.archlinux.org/
+      kind: practice
+  - slug: 10-journald
+    title: Structured queries and correlation
+    day: 10
+    minutes: 90
+    type: build
+    objective: Correlate two services by a shared field instead of grepping free text.
+    build: Use journalctl field filters, JSON output, and a shared request ID to follow one request across
+      two units. Write a small query script that prints the timeline.
+    done_when:
+    - the query uses a field filter, not a text grep
+    - the timeline includes both units and a shared correlation value
+    - the script exits 0 when there are no matches and prints a count
+    sources:
+    - title: systemd manual
+      url: https://www.freedesktop.org/software/systemd/man/latest/
+      kind: primary
+    - title: man7 — Linux man pages
+      url: https://man7.org/linux/man-pages/
+      kind: primary
+    - title: Linux Journey
+      url: https://linuxjourney.com/
+      kind: practice
+- slug: week-3
+  title: Network and access
+  subtitle: routing, DNS, firewall, SSH, TLS
+  outcome: Expose one service deliberately and prove the boundary.
+  sessions:
+  - slug: 11-ip
+    title: Routing and policy routing
+    day: 11
+    minutes: 90
+    type: build
+    objective: Build a two-network router with namespaces and prove forwarding and NAT.
+    build: Create two network namespaces joined by a router namespace with veth pairs. Enable forwarding,
+      add routes, add a NAT rule, and test from one end to the other.
+    done_when:
+    - ip route and ip -br addr show both sides and the router
+    - the end-to-end test works only after forwarding and NAT are correct
+    - a removed route produces a specific 'network unreachable' you can explain
+    sources:
+    - title: Kernel documentation
+      url: https://www.kernel.org/doc/html/latest/
+      kind: primary
+    - title: nftables wiki
+      url: https://wiki.nftables.org/
+      kind: primary
+    - title: Linux Journey
+      url: https://linuxjourney.com/
+      kind: practice
+  - slug: 12-dns
+    title: Resolvers and split DNS
+    day: 12
+    minutes: 90
+    type: build
+    objective: Make one name resolve differently for two clients and prove which resolver answered.
+    build: Configure a local resolver with a stub zone or hosts override, point one namespace at it, and
+      compare dig output from both clients. Record the cache behaviour.
+    done_when:
+    - dig shows the expected answer for each client and names the server used
+    - the TTL decreases on a repeated query or the cache is explained
+    - the failure mode when the resolver is stopped is recorded
+    sources:
+    - title: man7 — Linux man pages
+      url: https://man7.org/linux/man-pages/
+      kind: primary
+    - title: Arch Wiki
+      url: https://wiki.archlinux.org/
+      kind: practice
+    - title: Linux Journey
+      url: https://linuxjourney.com/
+      kind: practice
+  - slug: 13-firewall
+    title: nftables and default deny
+    day: 13
+    minutes: 90
+    type: build
+    objective: Write a default-deny ruleset that allows one service and logs the rest.
+    build: Create an nftables table for a lab namespace with a default-drop input chain, allow SSH and
+      one HTTP port, and log drops. Test allowed and denied traffic.
+    done_when:
+    - nft list ruleset shows the policy and the two allow rules
+    - allowed traffic succeeds and denied traffic is logged with a counter
+    - the ruleset is restored from a file after a reload
+    sources:
+    - title: nftables wiki
+      url: https://wiki.nftables.org/
+      kind: primary
+    - title: man7 — Linux man pages
+      url: https://man7.org/linux/man-pages/
+      kind: primary
+    - title: Ubuntu Server documentation
+      url: https://documentation.ubuntu.com/server/
+      kind: primary
+  - slug: 14-ssh
+    title: SSH hardening and bastions
+    day: 14
+    minutes: 90
+    type: build
+    objective: Disable password and root login, require keys, and jump through a bastion.
+    build: Harden sshd in a VM, prove the effective config with sshd -T, and configure ProxyJump through
+      a bastion to a second host. Keep a console open during the change.
+    done_when:
+    - sshd -T shows no root login and no password authentication
+    - the key login works and a password attempt is refused
+    - ProxyJump reaches the second host without a second manual login
+    sources:
+    - title: OpenSSH manual
+      url: https://www.openssh.com/manual.html
+      kind: primary
+    - title: man7 — Linux man pages
+      url: https://man7.org/linux/man-pages/
+      kind: primary
+    - title: Ubuntu Server documentation
+      url: https://documentation.ubuntu.com/server/
+      kind: primary
+  - slug: 15-tls
+    title: Certificates and trust
+    day: 15
+    minutes: 90
+    type: project
+    objective: Run a local CA, issue a server certificate, and make curl trust it for one command.
+    build: Create a local CA and server certificate with SANs, run a TLS server, verify the chain with
+      openssl, and fetch it with curl --cacert. Then show the failure without the CA.
+    done_when:
+    - openssl verify succeeds against the local CA
+    - curl --cacert succeeds and the same request without it fails
+    - the certificate SANs include the name you requested, not only the CN
+    sources:
+    - title: Let's Encrypt documentation
+      url: https://letsencrypt.org/docs/
+      kind: primary
+    - title: man7 — Linux man pages
+      url: https://man7.org/linux/man-pages/
+      kind: primary
+    - title: Arch Wiki
+      url: https://wiki.archlinux.org/
+      kind: practice
+- slug: week-4
+  title: Automation and state
+  subtitle: scripts, provisioning, containers, backups
+  outcome: Make the host reproducible and its data restorable.
+  sessions:
+  - slug: 16-shell
+    title: Robust shell scripts
+    day: 16
+    minutes: 90
+    type: build
+    objective: Write an idempotent script with traps, quoting, and a real exit-code contract.
+    build: Write a backup script with set -euo pipefail, a trap for cleanup, argument parsing, and a lock.
+      Run it twice and prove the second run is safe.
+    done_when:
+    - shellcheck reports no errors (or every remaining warning is explained)
+    - a failed step triggers cleanup and a non-zero exit
+    - the second run does not duplicate files or fail on existing state
+    sources:
+    - title: man7 — Linux man pages
+      url: https://man7.org/linux/man-pages/
+      kind: primary
+    - title: Arch Wiki
+      url: https://wiki.archlinux.org/
+      kind: practice
+    - title: Linux Foundation — Introduction to Linux
+      url: https://training.linuxfoundation.org/training/introduction-to-linux/
+      kind: practice
+  - slug: 17-python-ops
+    title: Python for operators
+    day: 17
+    minutes: 90
+    type: build
+    objective: Replace a fragile shell loop with a Python check that returns structured results.
+    build: Write a Python CLI that checks disk, memory, a systemd unit, and a port. Use subprocess without
+      shell=True, return an exit code, and print JSON with --json.
+    done_when:
+    - the script works with no third-party packages
+    - subprocess calls use argument lists and check timeouts
+    - exit codes distinguish healthy, degraded, and unknown
+    sources:
+    - title: Python docs — subprocess
+      url: https://docs.python.org/3/library/subprocess.html
+      kind: primary
+    - title: systemd manual
+      url: https://www.freedesktop.org/software/systemd/man/latest/
+      kind: primary
+    - title: Linux Journey
+      url: https://linuxjourney.com/
+      kind: practice
+  - slug: 18-config-mgmt
+    title: Idempotence and configuration management
+    day: 18
+    minutes: 90
+    type: build
+    objective: Write a provisioning script that converges and reports what changed.
+    build: Write a shell or Python provisioner for a package, a config file, a user, and a service. Make
+      each step idempotent and print changed/unchanged. Map each step to the Ansible concept it resembles.
+    done_when:
+    - a second run reports no changes
+    - a deliberately drifted file is corrected and reported
+    - the mapping to an idempotent configuration tool is accurate
+    sources:
+    - title: Ansible documentation
+      url: https://docs.ansible.com/
+      kind: primary
+    - title: man7 — Linux man pages
+      url: https://man7.org/linux/man-pages/
+      kind: primary
+    - title: Ubuntu Server documentation
+      url: https://documentation.ubuntu.com/server/
+      kind: primary
+  - slug: 19-containers
+    title: Containers and limits
+    day: 19
+    minutes: 90
+    type: build
+    objective: Run a service rootless with a volume and a memory limit, then inspect its namespaces.
+    build: Run a small HTTP service in a rootless container with a persistent volume and a memory limit.
+      Inspect namespaces with lsns and the cgroup with systemd-cgls or podman inspect.
+    done_when:
+    - the service survives a container restart with the volume intact
+    - the memory limit is visible in the container's cgroup
+    - the namespace list shows the isolation the container provides
+    sources:
+    - title: Podman documentation
+      url: https://docs.podman.io/
+      kind: primary
+    - title: Kernel documentation
+      url: https://www.kernel.org/doc/html/latest/
+      kind: primary
+    - title: Arch Wiki
+      url: https://wiki.archlinux.org/
+      kind: practice
+  - slug: 20-backups
+    title: Backups and restore drills
+    day: 20
+    minutes: 90
+    type: project
+    objective: Back up a directory, destroy the original, restore it, and prove the checksum matches.
+    build: Choose restic or rsync, back up a small tree, record a manifest and checksums, delete the original,
+      restore to a new path, and compare. Add a retention policy and a restore note.
+    done_when:
+    - the restored tree matches the manifest and checksums
+    - the retention policy is recorded with what it deletes
+    - the restore steps are short enough to follow under stress
+    sources:
+    - title: restic documentation
+      url: https://restic.readthedocs.io/
+      kind: primary
+    - title: man7 — Linux man pages
+      url: https://man7.org/linux/man-pages/
+      kind: primary
+    - title: Ubuntu Server documentation
+      url: https://documentation.ubuntu.com/server/
+      kind: primary
+- slug: week-5
+  title: Reliability and security
+  subtitle: monitoring, alerting, incident, hardening, patching
+  outcome: Operate the host when something goes wrong.
+  sessions:
+  - slug: 21-monitoring
+    title: Monitoring a host
+    day: 21
+    minutes: 90
+    type: build
+    objective: Collect the five signals that explain a slow host without installing a platform.
+    build: Write a collector for load, CPU, memory, disk, and the listening sockets. Emit one line per
+      sample and store a short history. Read it during a synthetic load.
+    done_when:
+    - the collector reports all five signals with timestamps
+    - the synthetic load is visible in at least two signals
+    - the storage is bounded and old samples rotate
+    sources:
+    - title: Brendan Gregg — Linux performance
+      url: https://www.brendangregg.com/linuxperf.html
+      kind: practice
+    - title: Kernel documentation
+      url: https://www.kernel.org/doc/html/latest/
+      kind: primary
+    - title: Linux Journey
+      url: https://linuxjourney.com/
+      kind: practice
+  - slug: 22-alerting
+    title: Alerts that deserve a page
+    day: 22
+    minutes: 90
+    type: build
+    objective: Define two alerts with thresholds, windows, and a runbook link, then test them with synthetic
+      data.
+    build: 'Write two alert rules: disk above 90% for 10 minutes, and a unit down for 2 minutes. Feed
+      synthetic samples and prove fire and no-fire cases.'
+    done_when:
+    - each rule names the signal, threshold, window, and response
+    - a benign spike does not fire and a sustained breach does
+    - the runbook link resolves to a real section
+    sources:
+    - title: NIST SP 800-123 — server security
+      url: https://csrc.nist.gov/pubs/sp/800/123/final
+      kind: primary
+    - title: Brendan Gregg — Linux performance
+      url: https://www.brendangregg.com/linuxperf.html
+      kind: practice
+    - title: Ubuntu Server documentation
+      url: https://documentation.ubuntu.com/server/
+      kind: primary
+  - slug: 23-incident
+    title: Host incident response
+    day: 23
+    minutes: 90
+    type: build
+    objective: Preserve evidence, contain a compromised lab host, and write the first-hour timeline.
+    build: 'Run a synthetic compromise in a VM: an unexpected process and a modified file. Capture volatile
+      data, isolate the host, and write a timeline with sources and confidence.'
+    done_when:
+    - the timeline cites commands and timestamps, not assumptions
+    - the containment action preserves the disk and volatile evidence
+    - the report names one question you could not answer
+    sources:
+    - title: NIST SP 800-123 — server security
+      url: https://csrc.nist.gov/pubs/sp/800/123/final
+      kind: primary
+    - title: Linux audit documentation
+      url: https://github.com/linux-audit/audit-documentation/wiki
+      kind: primary
+    - title: SadServers — Linux troubleshooting
+      url: https://sadservers.com/
+      kind: practice
+  - slug: 24-hardening
+    title: Host hardening and audit
+    day: 24
+    minutes: 90
+    type: build
+    objective: Apply ten controls, prove each with a command, and record the residual exposure.
+    build: 'Harden a VM: disable unused services, set kernel parameters, enable auditd, restrict SSH,
+      and add systemd sandboxing. Record before/after evidence for each control.'
+    done_when:
+    - ten controls each have a command and an observed result
+    - ss and systemctl list-units show only the services you intend
+    - the residual risk list has an owner and a review date
+    sources:
+    - title: Ubuntu Security Guide
+      url: https://ubuntu.com/security/certifications/docs/usg
+      kind: primary
+    - title: NIST SP 800-123 — server security
+      url: https://csrc.nist.gov/pubs/sp/800/123/final
+      kind: primary
+    - title: Linux audit documentation
+      url: https://github.com/linux-audit/audit-documentation/wiki
+      kind: primary
+  - slug: 25-patching
+    title: Patching and rollback
+    day: 25
+    minutes: 90
+    type: build
+    objective: Plan a patch window, apply security updates, and prove a rollback path.
+    build: Enable unattended security upgrades, run a dry run, snapshot or back up the VM, apply updates,
+      and record the kernel and package changes. Write the rollback and reboot decision.
+    done_when:
+    - the dry run and the applied run are both recorded
+    - the before/after package and kernel versions are in the report
+    - the rollback or snapshot step is tested, not just described
+    sources:
+    - title: Ubuntu Server documentation
+      url: https://documentation.ubuntu.com/server/
+      kind: primary
+    - title: Debian Administrator's Handbook
+      url: https://www.debian.org/doc/manuals/debian-handbook/
+      kind: primary
+    - title: NIST SP 800-123 — server security
+      url: https://csrc.nist.gov/pubs/sp/800/123/final
+      kind: primary
+- slug: week-6
+  title: Scale and handover
+  subtitle: namespaces, cgroups, performance, docs, capstone
+  outcome: Leave a host someone else can run and recover.
+  sessions:
+  - slug: 26-namespaces
+    title: Namespaces and isolation
+    day: 26
+    minutes: 90
+    type: build
+    objective: Build two isolated namespaces with a veth pair and prove they cannot see each other's processes.
+    build: Create network and PID namespaces, join them with veth, and run a process in each. Show that
+      process lists and sockets are isolated and that the veth link is the only path.
+    done_when:
+    - ip netns and lsns show the two namespaces and the veth pair
+    - a process in one namespace cannot see the other's PID
+    - the veth path works and removing it isolates the peers
+    sources:
+    - title: Kernel documentation
+      url: https://www.kernel.org/doc/html/latest/
+      kind: primary
+    - title: man7 — Linux man pages
+      url: https://man7.org/linux/man-pages/
+      kind: primary
+    - title: Arch Wiki
+      url: https://wiki.archlinux.org/
+      kind: practice
+  - slug: 27-cgroups
+    title: cgroups and resource limits
+    day: 27
+    minutes: 90
+    type: build
+    objective: Put a process under a memory and CPU limit, hit the limit, and read the evidence.
+    build: Create a systemd slice or scope with MemoryMax and CPUQuota. Run a workload that exceeds memory
+      and observe the OOM kill or throttling in the journal and cgroup files.
+    done_when:
+    - the cgroup path and limits are shown from the process
+    - the memory event or CPU throttling is visible in the evidence
+    - the system recovers after the workload is stopped
+    sources:
+    - title: Kernel documentation
+      url: https://www.kernel.org/doc/html/latest/
+      kind: primary
+    - title: systemd manual
+      url: https://www.freedesktop.org/software/systemd/man/latest/
+      kind: primary
+    - title: Brendan Gregg — Linux performance
+      url: https://www.brendangregg.com/linuxperf.html
+      kind: practice
+  - slug: 28-performance
+    title: Performance triage
+    day: 28
+    minutes: 90
+    type: build
+    objective: Find a bottleneck with measurement, not guessing, and write the evidence chain.
+    build: Reproduce a CPU, memory, or I/O bottleneck in a VM. Measure with vmstat, iostat, pidstat, or
+      perf, form one hypothesis, change one thing, and measure again.
+    done_when:
+    - the report starts with a symptom and a measurement
+    - only one variable changes between the two measurements
+    - the conclusion names the evidence and its limit
+    sources:
+    - title: Brendan Gregg — Linux performance
+      url: https://www.brendangregg.com/linuxperf.html
+      kind: practice
+    - title: Kernel documentation
+      url: https://www.kernel.org/doc/html/latest/
+      kind: primary
+    - title: man7 — Linux man pages
+      url: https://man7.org/linux/man-pages/
+      kind: primary
+  - slug: 29-documentation
+    title: Runbooks and handover
+    day: 29
+    minutes: 90
+    type: build
+    objective: Write a runbook that a stranger can follow to start, check, and recover the lab host.
+    build: 'Write a runbook for the service and host you built: purpose, owner, start/stop, health, logs,
+      common failures, rollback, and escalation. Have someone follow it with the notes closed.'
+    done_when:
+    - every command has an expected result
+    - the rollback is tested and the result recorded
+    - the reader completed the runbook without asking a question
+    sources:
+    - title: NIST SP 800-123 — server security
+      url: https://csrc.nist.gov/pubs/sp/800/123/final
+      kind: primary
+    - title: Ubuntu Server documentation
+      url: https://documentation.ubuntu.com/server/
+      kind: primary
+    - title: Linux Foundation — Introduction to Linux
+      url: https://training.linuxfoundation.org/training/introduction-to-linux/
+      kind: practice
+  - slug: 30-capstone
+    title: 'Capstone: bare OS to monitored service'
+    day: 30
+    minutes: 120
+    type: project
+    objective: Provision a host from a bare image to a monitored, documented service with evidence.
+    build: 'Starting from a fresh VM, provision the host using only your runbook: users, storage, packages,
+      a hardened unit, a firewall, backups, monitoring, and a restore drill. Record every deviation.'
+    done_when:
+    - the service starts from a fresh VM using only the runbook
+    - monitoring, backup, and restore evidence are attached with timestamps
+    - every deviation from the runbook is fixed in the document and re-tested
+    sources:
+    - title: NIST SP 800-123 — server security
+      url: https://csrc.nist.gov/pubs/sp/800/123/final
+      kind: primary
+    - title: systemd manual
+      url: https://www.freedesktop.org/software/systemd/man/latest/
+      kind: primary
+    - title: Ubuntu Server documentation
+      url: https://documentation.ubuntu.com/server/
+      kind: primary

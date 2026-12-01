@@ -1,0 +1,715 @@
+{
+  "checks": [],
+  "tests": [
+    {
+      "id": "nw-t1",
+      "kind": "test",
+      "title": "Module 1 — The wire",
+      "weeks": [
+        "week-1",
+        "week-2"
+      ],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "nw-t1-01",
+          "type": "single",
+          "session": "01-layers",
+          "prompt": "Which layer chooses the destination MAC for a frame on the local link?",
+          "options": [
+            "Ethernet, from the next-hop decision",
+            "TCP",
+            "The application",
+            "DNS"
+          ],
+          "answer": 0,
+          "explanation": "IP chooses the next hop; Ethernet resolves that hop's MAC. For a remote destination the MAC is the gateway's."
+        },
+        {
+          "id": "nw-t1-02",
+          "type": "single",
+          "session": "02-arp",
+          "prompt": "What is the scope of an ARP request?",
+          "options": [
+            "The whole internet",
+            "One broadcast domain / local link",
+            "One TCP connection",
+            "One DNS zone"
+          ],
+          "answer": 1,
+          "explanation": "ARP is link-local. Routers do not forward the broadcast; each link resolves its own next hop."
+        },
+        {
+          "id": "nw-t1-03",
+          "type": "single",
+          "session": "03-cidr",
+          "prompt": "How many usable hosts are in a /26?",
+          "options": [
+            "64",
+            "62",
+            "30",
+            "126"
+          ],
+          "answer": 1,
+          "explanation": "A /26 has 64 addresses. One is the network and one is the broadcast, leaving 62 usable hosts."
+        },
+        {
+          "id": "nw-t1-04",
+          "type": "single",
+          "session": "04-routing",
+          "prompt": "A host has routes for 10.0.0.0/8 and 10.1.0.0/16. Which one wins for 10.1.2.3?",
+          "options": [
+            "/8",
+            "/16",
+            "Both",
+            "Neither"
+          ],
+          "answer": 1,
+          "explanation": "The route table uses longest-prefix match. The /16 is more specific than the /8."
+        },
+        {
+          "id": "nw-t1-05",
+          "type": "single",
+          "session": "05-tcp-handshake",
+          "prompt": "Which sequence opens a TCP connection?",
+          "options": [
+            "SYN, SYN-ACK, ACK",
+            "ACK, SYN, FIN",
+            "SYN, ACK, SYN",
+            "FIN, ACK, RST"
+          ],
+          "answer": 0,
+          "explanation": "The client sends SYN, the server replies SYN-ACK, and the client acknowledges with ACK."
+        },
+        {
+          "id": "nw-t1-06",
+          "type": "single",
+          "session": "06-dns",
+          "prompt": "What does an NXDOMAIN answer mean?",
+          "options": [
+            "The resolver timed out",
+            "The name does not exist in the zone",
+            "The server refused TCP",
+            "The TTL expired"
+          ],
+          "answer": 1,
+          "explanation": "NXDOMAIN is an authoritative negative answer. A timeout or SERVFAIL is a different failure."
+        },
+        {
+          "id": "nw-t1-07",
+          "type": "single",
+          "session": "07-http",
+          "prompt": "A 404 response proves what?",
+          "options": [
+            "DNS failed",
+            "TCP and HTTP reached an application that answered",
+            "TLS failed",
+            "The route is missing"
+          ],
+          "answer": 1,
+          "explanation": "A response means the request was processed. A 404 is an application-level answer, not a network failure."
+        },
+        {
+          "id": "nw-t1-08",
+          "type": "single",
+          "session": "08-tls",
+          "prompt": "What does SNI tell the server before it selects a certificate?",
+          "options": [
+            "The requested hostname",
+            "The cipher suite",
+            "The HTTP method",
+            "The client's MAC"
+          ],
+          "answer": 0,
+          "explanation": "SNI carries the hostname so a server with many sites can choose the right certificate."
+        },
+        {
+          "id": "nw-t1-09",
+          "type": "single",
+          "session": "09-nat",
+          "prompt": "What does source NAT change?",
+          "options": [
+            "The destination IP in the packet",
+            "The source IP (and often port) as the packet leaves",
+            "The application payload",
+            "The DNS TTL"
+          ],
+          "answer": 1,
+          "explanation": "Source NAT rewrites the source so return traffic comes back through the translator. Destination NAT rewrites the destination."
+        },
+        {
+          "id": "nw-t1-10",
+          "type": "single",
+          "session": "10-pcap",
+          "prompt": "Which filter runs before packets are written to the file?",
+          "options": [
+            "A display filter",
+            "A BPF capture filter",
+            "grep on the pcap",
+            "A DNS filter"
+          ],
+          "answer": 1,
+          "explanation": "Capture filters are BPF and run in the kernel. Display filters only hide packets already recorded."
+        }
+      ]
+    },
+    {
+      "id": "nw-t2",
+      "kind": "test",
+      "title": "Module 2 — Depth and operations",
+      "weeks": [
+        "week-3",
+        "week-4"
+      ],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "nw-t2-01",
+          "type": "single",
+          "session": "11-dhcp-vlan",
+          "prompt": "Which four messages are the classic DHCP exchange?",
+          "options": [
+            "SYN, SYN-ACK, ACK, FIN",
+            "DISCOVER, OFFER, REQUEST, ACK",
+            "HELLO, ECHO, REPLY, CLOSE",
+            "QUERY, ANSWER, AUTHORITY, ADDITIONAL"
+          ],
+          "answer": 1,
+          "explanation": "DHCP uses Discover, Offer, Request, and Acknowledge. The client broadcasts to find a server before it has an address."
+        },
+        {
+          "id": "nw-t2-02",
+          "type": "single",
+          "session": "12-vpn",
+          "prompt": "What does a VPN tunnel provide by itself?",
+          "options": [
+            "Application authorization",
+            "A private path between peers, sometimes encrypted",
+            "DNS resolution",
+            "Load balancing"
+          ],
+          "answer": 1,
+          "explanation": "A tunnel moves packets between peers. Confidentiality depends on the protocol and configuration; authorization is a separate layer."
+        },
+        {
+          "id": "nw-t2-03",
+          "type": "single",
+          "session": "13-wireless",
+          "prompt": "What does an 802.11 association establish?",
+          "options": [
+            "An IP address",
+            "A link between the client and the access point",
+            "A TLS session",
+            "A DNS zone"
+          ],
+          "answer": 1,
+          "explanation": "Association joins the client to the AP at layer 2. IP configuration and encryption come after."
+        },
+        {
+          "id": "nw-t2-04",
+          "type": "single",
+          "session": "14-recon",
+          "prompt": "What makes network reconnaissance authorised?",
+          "options": [
+            "The target is reachable",
+            "Written permission from someone who can grant it, within a defined scope",
+            "The tool is free",
+            "The scan is slow"
+          ],
+          "answer": 1,
+          "explanation": "Reachability is not permission. Scope and authority are the boundary between testing and abuse."
+        },
+        {
+          "id": "nw-t2-05",
+          "type": "single",
+          "session": "15-qos",
+          "prompt": "Why can a rate limit increase latency?",
+          "options": [
+            "It compresses packets",
+            "Packets queue when arrival exceeds the configured rate",
+            "It disables TCP",
+            "It changes DNS"
+          ],
+          "answer": 1,
+          "explanation": "A shaper or policer holds or drops excess traffic. Queueing adds delay; dropping causes retransmission."
+        },
+        {
+          "id": "nw-t2-06",
+          "type": "single",
+          "session": "16-load-balancing",
+          "prompt": "What does a health check do in a load balancer?",
+          "options": [
+            "Encrypts traffic",
+            "Removes a failing backend from rotation",
+            "Assigns IP addresses",
+            "Resolves DNS"
+          ],
+          "answer": 1,
+          "explanation": "The check tests a backend and stops sending new requests to it after the configured failure threshold."
+        },
+        {
+          "id": "nw-t2-07",
+          "type": "single",
+          "session": "17-ipv6",
+          "prompt": "Which protocol resolves an IPv6 address to a link-layer address?",
+          "options": [
+            "ARP",
+            "Neighbor Discovery",
+            "DHCP",
+            "RARP"
+          ],
+          "answer": 1,
+          "explanation": "IPv6 uses Neighbor Discovery (NDP), which covers address resolution, router discovery, and more. ARP is IPv4."
+        },
+        {
+          "id": "nw-t2-08",
+          "type": "single",
+          "session": "18-tls-internals",
+          "prompt": "In TLS 1.3, what is encrypted after the handshake keys are derived?",
+          "options": [
+            "The TCP handshake",
+            "The certificate and application data",
+            "The IP header",
+            "The DNS query"
+          ],
+          "answer": 1,
+          "explanation": "TLS 1.3 encrypts the certificate and later handshake messages once keys are available. TCP and IP are outside TLS."
+        },
+        {
+          "id": "nw-t2-09",
+          "type": "single",
+          "session": "19-dns-depth",
+          "prompt": "Which record in an NXDOMAIN response carries the negative-caching TTL?",
+          "options": [
+            "The A record",
+            "The SOA record in the authority section",
+            "The NS record in the answer",
+            "The TXT record"
+          ],
+          "answer": 1,
+          "explanation": "The SOA's minimum field and the SOA TTL determine how long a resolver may cache the negative answer."
+        },
+        {
+          "id": "nw-t2-10",
+          "type": "single",
+          "session": "20-packet-analysis",
+          "prompt": "Why use tshark fields instead of reading packet text?",
+          "options": [
+            "It is always faster",
+            "It extracts exactly the values you need for a reproducible claim",
+            "It decrypts TLS",
+            "It rewrites the pcap"
+          ],
+          "answer": 1,
+          "explanation": "Field extraction gives you values and frame numbers you can put in a report or script without manual interpretation."
+        },
+        {
+          "id": "nw-t2-11",
+          "type": "single",
+          "session": "21-performance",
+          "prompt": "What is the difference between bandwidth and latency?",
+          "options": [
+            "They are the same",
+            "Bandwidth is capacity; latency is delay",
+            "Latency is capacity; bandwidth is delay",
+            "Both are measured in bytes"
+          ],
+          "answer": 1,
+          "explanation": "Bandwidth is how much can flow; latency is how long one unit takes. A link can have high bandwidth and high latency."
+        },
+        {
+          "id": "nw-t2-12",
+          "type": "single",
+          "session": "22-segmentation",
+          "prompt": "What should the policy between two segments default to?",
+          "options": [
+            "Allow all",
+            "Deny, then allow the intended flows",
+            "Log only",
+            "Allow only DNS"
+          ],
+          "answer": 1,
+          "explanation": "Default deny with explicit allows makes the boundary testable. Logging alone does not enforce anything."
+        },
+        {
+          "id": "nw-t2-13",
+          "type": "single",
+          "session": "23-troubleshooting",
+          "prompt": "What is the first failing layer in a diagnosis?",
+          "options": [
+            "The layer with the loudest error",
+            "The lowest layer where the expected evidence is missing",
+            "The application log",
+            "The last packet"
+          ],
+          "answer": 1,
+          "explanation": "Work from name to link to transport to application. The first missing expected result localises the fault."
+        },
+        {
+          "id": "nw-t2-14",
+          "type": "single",
+          "session": "24-capstone",
+          "prompt": "Why state the capture vantage point?",
+          "options": [
+            "It changes the pcap format",
+            "It limits what the capture can prove",
+            "It encrypts the traffic",
+            "It improves timing"
+          ],
+          "answer": 1,
+          "explanation": "A client-side capture shows what the client sent and received, not what the server saw. The vantage point bounds every claim."
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "nw-final",
+    "kind": "exam",
+    "title": "Networking — final",
+    "pass": 0.8,
+    "minutes": 60,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "nw-e01",
+        "type": "single",
+        "session": "01-layers",
+        "prompt": "Which header carries the address routers use to forward between networks?",
+        "options": [
+          "Ethernet",
+          "IP",
+          "TCP",
+          "HTTP"
+        ],
+        "answer": 1,
+        "explanation": "IP carries the source and destination addresses used for routing."
+      },
+      {
+        "id": "nw-e02",
+        "type": "single",
+        "session": "02-arp",
+        "prompt": "A frame to a remote web server has which destination MAC?",
+        "options": [
+          "The server's MAC",
+          "The gateway's MAC",
+          "The DNS server's MAC",
+          "Broadcast"
+        ],
+        "answer": 1,
+        "explanation": "Ethernet delivers to the next hop. The IP header still names the final server."
+      },
+      {
+        "id": "nw-e03",
+        "type": "single",
+        "session": "03-cidr",
+        "prompt": "Which address is the broadcast for 10.20.0.64/26?",
+        "options": [
+          "10.20.0.63",
+          "10.20.0.64",
+          "10.20.0.127",
+          "10.20.0.128"
+        ],
+        "answer": 2,
+        "explanation": "The /26 block runs .64-.127. The first address is the network; the last is the broadcast."
+      },
+      {
+        "id": "nw-e04",
+        "type": "single",
+        "session": "04-routing",
+        "prompt": "What does `ip route get <address>` show?",
+        "options": [
+          "The DNS answer",
+          "The kernel's chosen route, source, and interface",
+          "The ARP cache",
+          "The firewall rule"
+        ],
+        "answer": 1,
+        "explanation": "It runs the same lookup the kernel uses and reports the chosen path."
+      },
+      {
+        "id": "nw-e05",
+        "type": "single",
+        "session": "05-tcp-handshake",
+        "prompt": "What does a SYN-SENT state with no reply suggest?",
+        "options": [
+          "The application returned 500",
+          "The SYN was filtered or the host is not responding",
+          "TLS failed",
+          "DNS is slow"
+        ],
+        "answer": 1,
+        "explanation": "The client sent SYN and is waiting. No SYN-ACK means the path, filter, or listener is the problem."
+      },
+      {
+        "id": "nw-e06",
+        "type": "single",
+        "session": "06-dns",
+        "prompt": "Which failure is a timeout rather than an answer?",
+        "options": [
+          "NXDOMAIN",
+          "SERVFAIL",
+          "No response from the resolver",
+          "A CNAME loop"
+        ],
+        "answer": 2,
+        "explanation": "A timeout means no answer arrived. NXDOMAIN and SERVFAIL are responses with different meanings."
+      },
+      {
+        "id": "nw-e07",
+        "type": "single",
+        "session": "07-http",
+        "prompt": "A 500 response tells you what?",
+        "options": [
+          "The network dropped the request",
+          "The request reached an application that failed",
+          "The name did not resolve",
+          "The TLS certificate expired"
+        ],
+        "answer": 1,
+        "explanation": "A response means the transport and request worked. The failure is in the application."
+      },
+      {
+        "id": "nw-e08",
+        "type": "single",
+        "session": "08-tls",
+        "prompt": "A certificate is valid but for a different hostname. What should a client do?",
+        "options": [
+          "Accept it",
+          "Reject it unless verification is disabled",
+          "Fall back to HTTP",
+          "Ignore the name"
+        ],
+        "answer": 1,
+        "explanation": "Name verification is part of authentication. A valid chain for another name does not authenticate the host."
+      },
+      {
+        "id": "nw-e09",
+        "type": "single",
+        "session": "09-nat",
+        "prompt": "What is the main effect of destination NAT?",
+        "options": [
+          "It rewrites the source address",
+          "It rewrites the destination address, often to an internal host",
+          "It encrypts the payload",
+          "It changes the TTL only"
+        ],
+        "answer": 1,
+        "explanation": "Destination NAT redirects traffic to another address, which is how port forwarding works."
+      },
+      {
+        "id": "nw-e10",
+        "type": "single",
+        "session": "10-pcap",
+        "prompt": "Why capture on a specific interface instead of `any` when MAC addresses matter?",
+        "options": [
+          "`any` is slower",
+          "`any` can use a pseudo-interface with different link-layer headers",
+          "`any` cannot write pcap",
+          "`any` drops all frames"
+        ],
+        "answer": 1,
+        "explanation": "The `any` device may present cooked headers and can duplicate packets. Use the real interface for link-layer evidence."
+      },
+      {
+        "id": "nw-e11",
+        "type": "single",
+        "session": "11-dhcp-vlan",
+        "prompt": "What does a VLAN tag do?",
+        "options": [
+          "Encrypts the frame",
+          "Identifies a logical network on a shared link",
+          "Assigns an IP address",
+          "Resolves a name"
+        ],
+        "answer": 1,
+        "explanation": "802.1Q tags let one physical link carry multiple broadcast domains. The tag is not encryption."
+      },
+      {
+        "id": "nw-e12",
+        "type": "single",
+        "session": "12-vpn",
+        "prompt": "What should you verify before trusting a VPN for confidentiality?",
+        "options": [
+          "That it is free",
+          "The protocol, configuration, and endpoint trust",
+          "That it uses UDP",
+          "That it has a logo"
+        ],
+        "answer": 1,
+        "explanation": "A tunnel is only as private as its cryptography and endpoint management. The word VPN proves nothing."
+      },
+      {
+        "id": "nw-e13",
+        "type": "single",
+        "session": "13-wireless",
+        "prompt": "What does WPA2 protect?",
+        "options": [
+          "The IP header",
+          "Traffic between the client and the access point",
+          "DNS at the resolver",
+          "The application session"
+        ],
+        "answer": 1,
+        "explanation": "WPA2 protects the wireless link. It does not protect traffic beyond the AP or replace TLS."
+      },
+      {
+        "id": "nw-e14",
+        "type": "single",
+        "session": "14-recon",
+        "prompt": "Which is in scope for an authorized test?",
+        "options": [
+          "Any host that answers",
+          "Only the systems and techniques named in the rules of engagement",
+          "Any public IP",
+          "The tester's own judgement"
+        ],
+        "answer": 1,
+        "explanation": "Scope is written. Reachability and curiosity are not authorization."
+      },
+      {
+        "id": "nw-e15",
+        "type": "single",
+        "session": "15-qos",
+        "prompt": "What happens when arrival rate exceeds a shaper's rate?",
+        "options": [
+          "Packets compress",
+          "Packets queue or are dropped",
+          "The link speeds up",
+          "DNS caches the result"
+        ],
+        "answer": 1,
+        "explanation": "A shaper delays excess packets; a policer may drop them. Both change latency and loss."
+      },
+      {
+        "id": "nw-e16",
+        "type": "single",
+        "session": "16-load-balancing",
+        "prompt": "What is a health check's failure window?",
+        "options": [
+          "The time between checks and the failure threshold before removal",
+          "The TLS timeout",
+          "The DNS TTL",
+          "The TCP receive window"
+        ],
+        "answer": 0,
+        "explanation": "The window is how long a failing backend can still receive traffic. It should be documented and tested."
+      },
+      {
+        "id": "nw-e17",
+        "type": "single",
+        "session": "17-ipv6",
+        "prompt": "What replaces ARP in IPv6?",
+        "options": [
+          "DHCPv6",
+          "Neighbor Discovery",
+          "ICMP redirect",
+          "RARP"
+        ],
+        "answer": 1,
+        "explanation": "NDP handles address resolution and router discovery for IPv6."
+      },
+      {
+        "id": "nw-e18",
+        "type": "single",
+        "session": "18-tls-internals",
+        "prompt": "Why does TLS 1.3 encrypt the certificate?",
+        "options": [
+          "To make it smaller",
+          "To hide server identity from passive observers",
+          "To avoid DNS",
+          "To disable SNI"
+        ],
+        "answer": 1,
+        "explanation": "After the handshake keys are derived, the certificate is sent encrypted. SNI may still be visible without ECH."
+      },
+      {
+        "id": "nw-e19",
+        "type": "single",
+        "session": "19-dns-depth",
+        "prompt": "Why does a changed DNS record not appear immediately?",
+        "options": [
+          "The old record is encrypted",
+          "Resolvers cache it until the TTL expires",
+          "TCP is down",
+          "The zone file is read-only"
+        ],
+        "answer": 1,
+        "explanation": "Caching is the point of DNS. The old answer survives until its TTL, or the negative TTL for a missing name."
+      },
+      {
+        "id": "nw-e20",
+        "type": "single",
+        "session": "20-packet-analysis",
+        "prompt": "Which tshark output is best for a timing claim?",
+        "options": [
+          "The packet bytes in hex",
+          "Fields for frame number, relative time, and the relevant header",
+          "A screenshot",
+          "The pcap size"
+        ],
+        "answer": 1,
+        "explanation": "Fields give reproducible values you can cite. Hex and screenshots require manual interpretation."
+      },
+      {
+        "id": "nw-e21",
+        "type": "single",
+        "session": "21-performance",
+        "prompt": "A link has high bandwidth but a request feels slow. What else must you measure?",
+        "options": [
+          "Only bandwidth",
+          "RTT and queueing delay",
+          "DNS zone size",
+          "The MAC address"
+        ],
+        "answer": 1,
+        "explanation": "Capacity is not latency. RTT, queueing, and application time explain the experience."
+      },
+      {
+        "id": "nw-e22",
+        "type": "single",
+        "session": "22-segmentation",
+        "prompt": "What does segmentation not protect against?",
+        "options": [
+          "Lateral movement across an allowed path",
+          "Unauthorized flows between segments",
+          "A compromised host inside a segment",
+          "Policy drift"
+        ],
+        "answer": 0,
+        "explanation": "Segmentation limits paths, but an allowed path is still a path. Host security and identity remain necessary."
+      },
+      {
+        "id": "nw-e23",
+        "type": "single",
+        "session": "23-troubleshooting",
+        "prompt": "A name resolves and a TCP connection opens, but no HTTP response arrives. Where next?",
+        "options": [
+          "Check ARP",
+          "Check the application and its logs",
+          "Check the DNS TTL",
+          "Check the MAC address"
+        ],
+        "answer": 1,
+        "explanation": "The lower layers worked. The next evidence is the request and the server's application state."
+      },
+      {
+        "id": "nw-e24",
+        "type": "single",
+        "session": "24-capstone",
+        "prompt": "Which report is defensible?",
+        "options": [
+          "The server was slow",
+          "Frame 12 shows the SYN-ACK 40 ms after the SYN; frames 18-19 retransmit",
+          "It felt like DNS",
+          "Restarting fixed it"
+        ],
+        "answer": 1,
+        "explanation": "Packet numbers and measured intervals are checkable. The other statements are guesses or outcomes."
+      }
+    ]
+  }
+}

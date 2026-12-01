@@ -1,0 +1,509 @@
+{
+  "checks": [
+    {
+      "id": "laq-01-check",
+      "session": "01-shell",
+      "after": "the-idea",
+      "title": "Check: exit status and quoting",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "In `set -euo pipefail`, what does `-u` change?",
+          "options": [
+            "It prints each command before running it",
+            "It makes an unset variable an error",
+            "It disables globbing",
+            "It sends SIGKILL on failure"
+          ],
+          "answer": 1,
+          "explanation": "`-u` makes the shell treat an unset variable as an error instead of expanding it to an empty string. That turns a typo into a visible failure."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "An exit status of 0 means the command failed.",
+          "answer": false,
+          "explanation": "Zero means success in the shell. Any non-zero status is a failure code, and `$?` holds the last one."
+        }
+      ]
+    },
+    {
+      "id": "laq-02-check",
+      "session": "02-files",
+      "after": "the-idea",
+      "title": "Check: names, paths, and inodes",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Two hard links to the same file share which of these?",
+          "options": [
+            "The same path",
+            "The same inode number",
+            "The same directory entry",
+            "Nothing; they are independent copies"
+          ],
+          "answer": 1,
+          "explanation": "Hard links are two names for one inode. They share the data and the link count, not the path or the directory entry."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "A relative symlink target is resolved from where?",
+          "options": [
+            "Your current working directory",
+            "The root directory",
+            "The directory containing the symlink",
+            "The target file's parent directory"
+          ],
+          "answer": 2,
+          "explanation": "The kernel resolves a relative symlink from the directory that holds the link, not from the shell's current directory."
+        }
+      ]
+    },
+    {
+      "id": "laq-03-check",
+      "session": "03-permissions",
+      "after": "the-idea",
+      "title": "Check: mode bits",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does mode `640` grant?",
+          "options": [
+            "Owner read/write, group read, others none",
+            "Owner read/write, group read/write, others read",
+            "Owner read, group write, others execute",
+            "Everyone read, owner write"
+          ],
+          "answer": 0,
+          "explanation": "6 = read+write for the owner, 4 = read for the group, 0 = nothing for others."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A directory needs the execute bit before a user can reach a file inside it.",
+          "answer": true,
+          "explanation": "Execute on a directory is the traversal permission. Read only lists names; without execute you cannot open a known name inside it."
+        }
+      ]
+    },
+    {
+      "id": "laq-04-check",
+      "session": "04-processes",
+      "after": "the-idea",
+      "title": "Check: signals and state",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A shell reports a child stopped by SIGTERM as which status?",
+          "options": [
+            "15",
+            "128",
+            "143",
+            "255"
+          ],
+          "answer": 2,
+          "explanation": "The shell reports 128 plus the signal number. SIGTERM is 15, so the status is 143."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "SIGKILL can be caught by the process and handled cleanly.",
+          "answer": false,
+          "explanation": "SIGKILL cannot be caught or ignored. That is why it can lose buffered data; try SIGTERM first."
+        }
+      ]
+    },
+    {
+      "id": "laq-05-check",
+      "session": "05-systemd",
+      "after": "the-idea",
+      "title": "Check: units and control",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "You edited a unit file. What must happen before `systemctl restart` uses the new definition?",
+          "options": [
+            "Nothing; restart rereads every unit",
+            "`systemctl daemon-reload`",
+            "`systemctl enable`",
+            "A reboot"
+          ],
+          "answer": 1,
+          "explanation": "The manager caches unit definitions. `daemon-reload` makes it reread them; restart alone would run the old version."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Which command starts a unit now and makes it start at the next boot?",
+          "options": [
+            "systemctl start",
+            "systemctl enable",
+            "systemctl enable --now",
+            "systemctl status"
+          ],
+          "answer": 2,
+          "explanation": "`enable` only creates the install symlink; `start` only acts now. `enable --now` does both."
+        }
+      ]
+    },
+    {
+      "id": "laq-06-check",
+      "session": "06-logs",
+      "after": "the-idea",
+      "title": "Check: bounded journal queries",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which `journalctl` option is required in a script so the pager cannot block?",
+          "options": [
+            "-f",
+            "--no-pager",
+            "-o json",
+            "-b"
+          ],
+          "answer": 1,
+          "explanation": "Without `--no-pager`, the pager waits for input that a script will never send. The job appears to hang."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`journalctl -p err` also includes warning-priority lines.",
+          "answer": false,
+          "explanation": "Priority filters are thresholds downward: error (3) and more severe. Warning is 4, so it is excluded."
+        }
+      ]
+    },
+    {
+      "id": "laq-07-check",
+      "session": "07-packages",
+      "after": "the-idea",
+      "title": "Check: package state",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does `apt-get update` do?",
+          "options": [
+            "Upgrades installed packages",
+            "Refreshes the package index",
+            "Removes unused dependencies",
+            "Installs security patches only"
+          ],
+          "answer": 1,
+          "explanation": "It refreshes metadata about available packages. Upgrading installed packages is a separate command."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Which command tells you which package owns an installed file?",
+          "options": [
+            "apt-cache policy",
+            "dpkg -S",
+            "apt-mark showmanual",
+            "dpkg -l"
+          ],
+          "answer": 1,
+          "explanation": "`dpkg -S <path>` searches the installed-file database and returns the owning package."
+        }
+      ]
+    },
+    {
+      "id": "laq-08-check",
+      "session": "08-ssh",
+      "after": "the-idea",
+      "title": "Check: keys and effective config",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "truefalse",
+          "prompt": "A private key with mode 644 is usually refused by the SSH client.",
+          "answer": true,
+          "explanation": "The client refuses a key that other users can read. 600 is the expected mode for the private key."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "What does `ssh -G host` show?",
+          "options": [
+            "The server's host keys",
+            "The effective client configuration after includes and matches",
+            "The last login records",
+            "The remote authorized_keys file"
+          ],
+          "answer": 1,
+          "explanation": "`-G` prints the configuration the client would use, without connecting. It is the reliable way to see the final value."
+        }
+      ]
+    },
+    {
+      "id": "laq-09-check",
+      "session": "09-service",
+      "after": "the-idea",
+      "title": "Check: supervision",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which restart policy restarts a service after a clean exit as well as a crash?",
+          "options": [
+            "Restart=on-failure",
+            "Restart=always",
+            "Restart=no",
+            "Restart=on-abort"
+          ],
+          "answer": 1,
+          "explanation": "`always` restarts on any exit. `on-failure` only restarts a non-zero exit or a signal."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "With `Type=simple`, the unit is active as soon as the process is forked, even if the port is not open yet.",
+          "answer": true,
+          "explanation": "`simple` reports start success immediately. Readiness needs a real health check, not the unit state alone."
+        }
+      ]
+    },
+    {
+      "id": "laq-10-check",
+      "session": "10-hardening",
+      "after": "the-idea",
+      "title": "Check: hardening evidence",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does `ProtectSystem=strict` do to a service?",
+          "options": [
+            "Makes most of the filesystem read-only for that service",
+            "Blocks all network access",
+            "Runs the service as root",
+            "Deletes temporary files on exit"
+          ],
+          "answer": 0,
+          "explanation": "It mounts most of the filesystem read-only in the service's namespace. Writable paths must be granted explicitly."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Which is the best evidence that a hardening control is in place?",
+          "options": [
+            "A checklist item marked done",
+            "A command whose output shows the control and can be rerun",
+            "A note saying the setting was changed",
+            "A screenshot of the config file"
+          ],
+          "answer": 1,
+          "explanation": "Evidence is a command a stranger can rerun and compare, such as `sshd -T` or `ss -tulpn`, not a claim."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "laq-final",
+    "kind": "exam",
+    "title": "Linux Admin Quick — final",
+    "pass": 0.8,
+    "minutes": 25,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "laq-e01",
+        "type": "single",
+        "session": "01-shell",
+        "prompt": "A pipeline fails in the middle but the last command succeeds. Which setting makes the pipeline fail?",
+        "options": [
+          "set -e",
+          "set -u",
+          "set -o pipefail",
+          "set -x"
+        ],
+        "answer": 2,
+        "explanation": "`pipefail` makes the pipeline return the rightmost non-zero status instead of only the last command's status."
+      },
+      {
+        "id": "laq-e02",
+        "type": "single",
+        "session": "01-shell",
+        "prompt": "Why quote `\"$path\"` in `rm -- \"$path\"`?",
+        "options": [
+          "To make the variable expand faster",
+          "To stop word splitting and globbing",
+          "To force a relative path",
+          "To check that the file exists"
+        ],
+        "answer": 1,
+        "explanation": "Quoting keeps the value as one argument. Unquoted spaces split it and glob characters expand into other names."
+      },
+      {
+        "id": "laq-e03",
+        "type": "single",
+        "session": "02-files",
+        "prompt": "You delete the only name of a file but the filesystem stays full. What is a likely cause?",
+        "options": [
+          "The inode is read-only",
+          "An open process still holds the file descriptor",
+          "The file was a symlink",
+          "The directory has the sticky bit"
+        ],
+        "answer": 1,
+        "explanation": "The inode and its blocks survive while an open descriptor refers to them. Find it with `lsof +L1` or restart the writer."
+      },
+      {
+        "id": "laq-e04",
+        "type": "single",
+        "session": "03-permissions",
+        "prompt": "A directory is mode `2770` with group `ops`. What does the leading 2 add?",
+        "options": [
+          "New files inherit the directory's group",
+          "Only the owner can delete files",
+          "The directory is read-only",
+          "The directory is hidden"
+        ],
+        "answer": 0,
+        "explanation": "The setgid bit on a directory makes new entries inherit its group, which is how shared project directories stay consistent."
+      },
+      {
+        "id": "laq-e05",
+        "type": "truefalse",
+        "session": "03-permissions",
+        "prompt": "A file with mode 644 inside a directory with no execute bit for you is still readable by path.",
+        "answer": false,
+        "explanation": "Without execute on the directory you cannot traverse to the name, so the file's own mode never comes into play."
+      },
+      {
+        "id": "laq-e06",
+        "type": "single",
+        "session": "04-processes",
+        "prompt": "What does process state `D` mean?",
+        "options": [
+          "Dead and waiting to be reaped",
+          "Uninterruptible sleep, usually I/O wait",
+          "Running on a CPU",
+          "Stopped by a debugger"
+        ],
+        "answer": 1,
+        "explanation": "`D` is uninterruptible sleep. It often signals blocked I/O and will not respond usefully to a signal until the wait ends."
+      },
+      {
+        "id": "laq-e07",
+        "type": "single",
+        "session": "04-processes",
+        "prompt": "Which signal should you try first for a graceful shutdown?",
+        "options": [
+          "SIGKILL",
+          "SIGSTOP",
+          "SIGTERM",
+          "SIGSEGV"
+        ],
+        "answer": 2,
+        "explanation": "SIGTERM asks the process to exit cleanly. SIGKILL cannot be handled and may lose buffered data."
+      },
+      {
+        "id": "laq-e08",
+        "type": "single",
+        "session": "05-systemd",
+        "prompt": "A user unit must keep running after the last login session ends. What enables that?",
+        "options": [
+          "systemctl --user enable",
+          "loginctl enable-linger",
+          "systemctl daemon-reload",
+          "Restart=always"
+        ],
+        "answer": 1,
+        "explanation": "Lingering keeps the user manager alive without a session. It is a host policy decision, not a unit setting."
+      },
+      {
+        "id": "laq-e09",
+        "type": "single",
+        "session": "05-systemd",
+        "prompt": "Which section of a unit file defines what `systemctl enable` creates?",
+        "options": [
+          "[Unit]",
+          "[Service]",
+          "[Install]",
+          "[Timer]"
+        ],
+        "answer": 2,
+        "explanation": "`[Install]` holds `WantedBy=` and related keys. `enable` reads it to create the target symlink."
+      },
+      {
+        "id": "laq-e10",
+        "type": "single",
+        "session": "06-logs",
+        "prompt": "Which query is bounded enough to be evidence?",
+        "options": [
+          "journalctl",
+          "journalctl -f",
+          "journalctl -u serve --since \"14:00\" --until \"14:10\" --no-pager",
+          "cat /var/log/syslog"
+        ],
+        "answer": 2,
+        "explanation": "It names a unit, a time window, and disables the pager. The others are unbounded or interactive."
+      },
+      {
+        "id": "laq-e11",
+        "type": "single",
+        "session": "07-packages",
+        "prompt": "You need to know which repository a package would come from before installing. Which command answers that?",
+        "options": [
+          "dpkg -l",
+          "apt-cache policy <package>",
+          "apt-get install --dry-run",
+          "dpkg -S <package>"
+        ],
+        "answer": 1,
+        "explanation": "`apt-cache policy` shows candidate and installed versions with their repositories and priorities."
+      },
+      {
+        "id": "laq-e12",
+        "type": "single",
+        "session": "08-ssh",
+        "prompt": "Key authentication fails and the client never reaches the server. Which cause fits?",
+        "options": [
+          "The private key is mode 644",
+          "The server has no route to the internet",
+          "The key type is ed25519",
+          "The user has a home directory"
+        ],
+        "answer": 0,
+        "explanation": "The client refuses a group- or world-readable private key before connecting. 600 is required."
+      },
+      {
+        "id": "laq-e13",
+        "type": "single",
+        "session": "09-service",
+        "prompt": "A service exits 0 and systemd does not restart it. Which setting explains that?",
+        "options": [
+          "Restart=on-failure",
+          "Restart=always",
+          "RestartSec=3",
+          "Type=simple"
+        ],
+        "answer": 0,
+        "explanation": "`on-failure` restarts only a non-zero exit or a signal. A clean exit is treated as intentional."
+      },
+      {
+        "id": "laq-e14",
+        "type": "single",
+        "session": "10-hardening",
+        "prompt": "What makes a runbook complete enough to hand over?",
+        "options": [
+          "It lists every command the author ever ran",
+          "It covers start, stop, health, logs, first response, and rollback with checkable commands",
+          "It contains a screenshot of the dashboard",
+          "It says to ask the author"
+        ],
+        "answer": 1,
+        "explanation": "A runbook is an operational contract: the common actions, the evidence to check, and a rollback that does not depend on memory."
+      }
+    ]
+  }
+}

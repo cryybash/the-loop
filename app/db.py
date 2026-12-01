@@ -759,52 +759,158 @@ def delete_node(node_id: int) -> bool:
     return cur.rowcount > 0
 
 
+def _insert_roadmap(con: sqlite3.Connection, seed: dict[str, Any], position: int) -> int:
+    cur = con.execute(
+        "INSERT INTO roadmaps(slug, title, subtitle, accent, position, created_at) "
+        "VALUES(?,?,?,?,?,?)",
+        (
+            seed.get("slug"),
+            seed.get("title", "Untitled roadmap"),
+            seed.get("subtitle", ""),
+            seed.get("accent", "#ffc45c"),
+            position,
+            _now(),
+        ),
+    )
+    rid = int(cur.lastrowid or 0)
+    for j, m in enumerate(seed.get("milestones", []) or []):
+        mcur = con.execute(
+            "INSERT INTO milestones(roadmap_id, title, note, position) VALUES(?,?,?,?)",
+            (rid, m.get("title", "Milestone"), m.get("note", ""), j * 10),
+        )
+        mid = mcur.lastrowid
+        for k, n in enumerate(m.get("nodes", []) or []):
+            con.execute(
+                "INSERT INTO roadmap_nodes"
+                "(milestone_id, title, url, note, course, session, status, position) "
+                "VALUES(?,?,?,?,?,?,?,?)",
+                (
+                    mid,
+                    n.get("title", "Untitled node"),
+                    n.get("url", ""),
+                    n.get("note", ""),
+                    n.get("course", ""),
+                    n.get("session", ""),
+                    n.get("status", "todo"),
+                    k * 10,
+                ),
+            )
+    return rid
+
+
 def seed_roadmaps(seeds: list[dict[str, Any]]) -> bool:
     con = connect()
     count = con.execute("SELECT COUNT(*) AS n FROM roadmaps").fetchone()["n"]
     if count:
         con.close()
         return False
-    now = _now()
     for i, seed in enumerate(seeds):
-        cur = con.execute(
-            "INSERT INTO roadmaps(slug, title, subtitle, accent, position, created_at) "
-            "VALUES(?,?,?,?,?,?)",
-            (
-                seed.get("slug"),
-                seed.get("title", "Untitled roadmap"),
-                seed.get("subtitle", ""),
-                seed.get("accent", "#ffc45c"),
-                i * 10,
-                now,
-            ),
-        )
-        rid = cur.lastrowid
-        for j, m in enumerate(seed.get("milestones", []) or []):
-            mcur = con.execute(
-                "INSERT INTO milestones(roadmap_id, title, note, position) VALUES(?,?,?,?)",
-                (rid, m.get("title", "Milestone"), m.get("note", ""), j * 10),
-            )
-            mid = mcur.lastrowid
-            for k, n in enumerate(m.get("nodes", []) or []):
-                con.execute(
-                    "INSERT INTO roadmap_nodes"
-                    "(milestone_id, title, url, note, course, session, status, position) "
-                    "VALUES(?,?,?,?,?,?,?,?)",
-                    (
-                        mid,
-                        n.get("title", "Untitled node"),
-                        n.get("url", ""),
-                        n.get("note", ""),
-                        n.get("course", ""),
-                        n.get("session", ""),
-                        n.get("status", "todo"),
-                        k * 10,
-                    ),
-                )
+        _insert_roadmap(con, seed, i * 10)
     con.commit()
     con.close()
     return True
+
+
+def import_roadmaps(
+    seeds: list[dict[str, Any]], add_missing: bool = False
+) -> dict[str, list[str]]:
+    """Add seed roadmaps by slug. Existing roadmaps are never overwritten.
+
+    With ``add_missing``, milestones and nodes whose title is not already present
+    are appended. That is additive only: a title that exists is left exactly as
+    the user edited it.
+    """
+    report: dict[str, list[str]] = {"created": [], "updated": [], "skipped": [], "conflicts": []}
+    con = connect()
+    try:
+        next_pos = con.execute(
+            "SELECT COALESCE(MAX(position), -10) + 10 AS p FROM roadmaps"
+        ).fetchone()["p"]
+        seen: set[str] = set()
+        for seed in seeds:
+            slug = str(seed.get("slug") or "").strip()
+            if not slug:
+                report["conflicts"].append("a seed roadmap has no slug")
+                continue
+            if slug in seen:
+                report["conflicts"].append(f"{slug}: duplicate slug in seed")
+                continue
+            seen.add(slug)
+            row = con.execute("SELECT id FROM roadmaps WHERE slug=?", (slug,)).fetchone()
+            if row is None:
+                _insert_roadmap(con, seed, next_pos)
+                next_pos += 10
+                report["created"].append(slug)
+                continue
+            if not add_missing:
+                report["skipped"].append(slug)
+                continue
+            rid = int(row["id"])
+            added = 0
+            existing_milestones = con.execute(
+                "SELECT id, title FROM milestones WHERE roadmap_id=?", (rid,)
+            ).fetchall()
+            by_title = {str(m["title"]): int(m["id"]) for m in existing_milestones}
+            mpos = con.execute(
+                "SELECT COALESCE(MAX(position), -10) + 10 AS p FROM milestones WHERE roadmap_id=?",
+                (rid,),
+            ).fetchone()["p"]
+            for m in seed.get("milestones", []) or []:
+                title = str(m.get("title") or "Milestone")
+                mid = by_title.get(title)
+                if mid is None:
+                    cur = con.execute(
+                        "INSERT INTO milestones(roadmap_id, title, note, position) VALUES(?,?,?,?)",
+                        (rid, title, m.get("note", ""), mpos),
+                    )
+                    mid = int(cur.lastrowid or 0)
+                    mpos += 10
+                    added += 1
+                existing_nodes = {
+                    (str(n["title"]), str(n["course"]), str(n["session"]))
+                    for n in con.execute(
+                        "SELECT title, course, session FROM roadmap_nodes WHERE milestone_id=?",
+                        (mid,),
+                    ).fetchall()
+                }
+                npos = con.execute(
+                    "SELECT COALESCE(MAX(position), -10) + 10 AS p "
+                    "FROM roadmap_nodes WHERE milestone_id=?",
+                    (mid,),
+                ).fetchone()["p"]
+                for n in m.get("nodes", []) or []:
+                    key = (
+                        str(n.get("title") or "Untitled node"),
+                        str(n.get("course") or ""),
+                        str(n.get("session") or ""),
+                    )
+                    if key in existing_nodes:
+                        continue
+                    con.execute(
+                        "INSERT INTO roadmap_nodes"
+                        "(milestone_id, title, url, note, course, session, status, position) "
+                        "VALUES(?,?,?,?,?,?,?,?)",
+                        (
+                            mid,
+                            key[0],
+                            n.get("url", ""),
+                            n.get("note", ""),
+                            key[1],
+                            key[2],
+                            n.get("status", "todo"),
+                            npos,
+                        ),
+                    )
+                    npos += 10
+                    added += 1
+            if added:
+                report["updated"].append(f"{slug} (+{added})")
+            else:
+                report["skipped"].append(slug)
+        con.commit()
+    finally:
+        con.close()
+    return report
 
 
 def roadmaps_yaml_data() -> list[dict[str, Any]]:
