@@ -39,7 +39,7 @@ generation from a blank file, immediate feedback, and spaced re-tests.
 | `app/` | FastAPI + SQLite backend: content loader, progress, notes, flashcards, roadmaps, assessments, coding judge |
 | `web/` | the whole SPA: one HTML shell, one CSS file, one JS file, no build step |
 | `content/` | nine courses, 118 sessions; Python Reboot is the worked example |
-| `content/python-reboot/` | 24 prose sessions, 3 local videos, 12 inline checks, 4 module tests, a final exam, 8 coding problems |
+| `content/python-reboot/` | 24 prose sessions, 3 local videos, 30 inline checks, 4 module tests, a final exam, 8 coding problems |
 | `tools/` | QA, media validation, source-link checking |
 | `AUTHORING.md` | how to write a session, video, assessment, or problem |
 | `serve.py` | starts the local server on `127.0.0.1:8420` |
@@ -82,7 +82,8 @@ delete what you do not want, or add your own.
 - **Roadmaps** — create, reorder, toggle, export YAML.
 - **Assessments** — a module test unlocks when its week is done; the final exam
   unlocks when every session is done and every test is passed. Grading, the
-  time limit, and the retake cap are enforced on the server.
+  time limit, and the retake cap are enforced on the server. After the
+  recorded attempts are used, an unrecorded practice run is available.
 - **Problems** — small Python exercises with visible and hidden cases. `Run`
   checks the visible examples; `Submit` runs the hidden suite. Code stays local.
 - **Stats** — 26-week heatmap, per-course bars, drill accuracy.

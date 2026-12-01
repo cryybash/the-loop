@@ -370,6 +370,559 @@
           "explanation": "`(x*x for x in xs)` is a generator expression; it produces values on demand."
         }
       ]
+    },
+    {
+      "id": "py-07-idea",
+      "session": "07-exceptions",
+      "after": "the-idea",
+      "title": "Check: exception contracts",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which handler is almost always too broad?",
+          "options": [
+            "except OSError:",
+            "except ValueError:",
+            "except:",
+            "except (OSError, TimeoutError):"
+          ],
+          "answer": 2,
+          "explanation": "A bare except also catches KeyboardInterrupt and SystemExit. Catch the narrowest exception you can handle."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`raise RangeError(...) from exc` keeps the original exception attached as the cause.",
+          "answer": true,
+          "explanation": "The `from` clause preserves the cause in the traceback instead of hiding it."
+        }
+      ]
+    },
+    {
+      "id": "py-08-idea",
+      "session": "08-files",
+      "after": "the-idea",
+      "title": "Check: safe writes",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Why write to a temporary file and then `os.replace` it?",
+          "options": [
+            "It compresses the data",
+            "It makes the replacement atomic on one filesystem",
+            "It avoids JSON",
+            "It removes the need for an encoding"
+          ],
+          "answer": 1,
+          "explanation": "The old file stays intact until the new one is complete; the replace is atomic on the same filesystem."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`open(path, \"w\")` without an explicit encoding is fine for portable data files.",
+          "answer": false,
+          "explanation": "The platform default can vary. Pass encoding=\"utf-8\" explicitly."
+        }
+      ]
+    },
+    {
+      "id": "py-09-idea",
+      "session": "09-modules",
+      "after": "the-idea",
+      "title": "Check: package seams",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does `python -m iocdb` execute?",
+          "options": [
+            "iocdb/__init__.py",
+            "iocdb/__main__.py",
+            "iocdb/cli.py directly",
+            "setup.py"
+          ],
+          "answer": 1,
+          "explanation": "The `-m package` form runs `package/__main__.py`."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Which dependency direction keeps the package testable?",
+          "options": [
+            "models → storage → cli",
+            "cli → storage → models",
+            "storage → cli → models",
+            "models → cli → storage"
+          ],
+          "answer": 1,
+          "explanation": "CLI depends on storage, storage depends on models; the models module imports nothing from the package."
+        }
+      ]
+    },
+    {
+      "id": "py-10-idea",
+      "session": "10-tooling",
+      "after": "the-idea",
+      "title": "Check: the project environment",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What is the difference between `uv sync` and `uv run`?",
+          "options": [
+            "They are aliases",
+            "`sync` makes `.venv` match the lockfile; `run` executes inside it",
+            "`run` installs globally",
+            "`sync` only formats code"
+          ],
+          "answer": 1,
+          "explanation": "`uv sync` reconciles the environment; `uv run` runs a command in that environment without activating it."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`ruff check` and `ruff format` are the same command.",
+          "answer": false,
+          "explanation": "`check` finds problems; `format` rewrites layout. They are separate commands."
+        }
+      ]
+    },
+    {
+      "id": "py-11-idea",
+      "session": "11-pytest",
+      "after": "the-idea",
+      "title": "Check: tests that explain failures",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which fixture gives a fresh temporary directory per test?",
+          "options": [
+            "monkeypatch",
+            "tmp_path",
+            "capsys",
+            "parametrize"
+          ],
+          "answer": 1,
+          "explanation": "`tmp_path` is a per-test Path to a fresh directory."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`pytest.raises(ValueError, match=\"unknown kind\")` checks both the exception type and its message.",
+          "answer": true,
+          "explanation": "The `match` argument forces the error message to be specific enough to assert on."
+        }
+      ]
+    },
+    {
+      "id": "py-12-idea",
+      "session": "12-types",
+      "after": "the-idea",
+      "title": "Check: dataclasses and defaults",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "multi",
+          "prompt": "What does `@dataclass(frozen=True, slots=True)` give you?",
+          "options": [
+            "Immutable instances",
+            "No per-instance __dict__",
+            "A free CLI",
+            "Hashable value objects when fields are hashable"
+          ],
+          "answer": [
+            0,
+            1,
+            3
+          ],
+          "explanation": "`frozen` blocks assignment, `slots` removes `__dict__`, and frozen value objects can be hashable."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Why use `field(default_factory=tuple)` instead of `tags: tuple = ()` for mutable defaults?",
+          "options": [
+            "It is faster",
+            "It avoids sharing one mutable default across instances",
+            "It disables type checking",
+            "It makes the field private"
+          ],
+          "answer": 1,
+          "explanation": "`default_factory` creates a fresh value per instance, which matters for mutable containers."
+        }
+      ]
+    },
+    {
+      "id": "py-13-idea",
+      "session": "13-classes",
+      "after": "the-idea",
+      "title": "Check: value objects",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which method should return an unambiguous, copy-pasteable representation?",
+          "options": [
+            "__str__",
+            "__repr__",
+            "__eq__",
+            "__hash__"
+          ],
+          "answer": 1,
+          "explanation": "`__repr__` is for debugging; it should be unambiguous and ideally evaluable."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A method that never uses `self` usually belongs at module level.",
+          "answer": true,
+          "explanation": "`self` is just the first parameter. If the function does not use it, it is not a method."
+        }
+      ]
+    },
+    {
+      "id": "py-14-idea",
+      "session": "14-composition",
+      "after": "the-idea",
+      "title": "Check: interfaces",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which interface is structural, so any matching object qualifies without importing it?",
+          "options": [
+            "abc.ABC",
+            "typing.Protocol",
+            "typing.Any",
+            "@dataclass"
+          ],
+          "answer": 1,
+          "explanation": "Protocols use structural typing; ABCs require nominal inheritance."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "The caller should choose a concrete implementation and then depend on that class everywhere.",
+          "answer": false,
+          "explanation": "The caller decides once; the rest of the code depends on the interface, not the implementation."
+        }
+      ]
+    },
+    {
+      "id": "py-15-idea",
+      "session": "15-generators",
+      "after": "the-idea",
+      "title": "Check: lazy streams",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does `yield` do inside a function?",
+          "options": [
+            "Returns a list",
+            "Suspends the function and produces one value",
+            "Starts a thread",
+            "Raises StopIteration immediately"
+          ],
+          "answer": 1,
+          "explanation": "`yield` suspends the generator and hands one value to the consumer."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Which helper takes the first `n` values from a stream without building the whole list?",
+          "options": [
+            "itertools.islice",
+            "list",
+            "sorted",
+            "sum"
+          ],
+          "answer": 0,
+          "explanation": "`islice` consumes only what it needs; `list` materialises the rest."
+        }
+      ]
+    },
+    {
+      "id": "py-16-idea",
+      "session": "16-decorators",
+      "after": "the-idea",
+      "title": "Check: wrappers",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Why apply `functools.wraps` to a decorator's wrapper?",
+          "options": [
+            "It makes the wrapper faster",
+            "It copies the name, docstring, and annotations",
+            "It adds retries",
+            "It removes the closure"
+          ],
+          "answer": 1,
+          "explanation": "Without it every decorated function looks like `wrapper`, which breaks help and test names."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A decorator with arguments is a function that returns a decorator.",
+          "answer": true,
+          "explanation": "`retry(times=3)` returns `decorate`, which takes the function and returns the wrapper."
+        }
+      ]
+    },
+    {
+      "id": "py-17-idea",
+      "session": "17-regex",
+      "after": "the-idea",
+      "title": "Check: match the whole string",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which method requires the entire string to match?",
+          "options": [
+            "re.match",
+            "re.search",
+            "re.fullmatch",
+            "re.findall"
+          ],
+          "answer": 2,
+          "explanation": "`fullmatch` anchors both ends; `match` only anchors at the start."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "What is the advantage of `(?P<status>\\w+)` over `(\\w+)`?",
+          "options": [
+            "It is faster",
+            "It lets you read `m.group(\"status\")` instead of an index",
+            "It disables backtracking",
+            "It makes the group optional"
+          ],
+          "answer": 1,
+          "explanation": "Named groups make the extraction self-documenting and less brittle when the pattern changes."
+        }
+      ]
+    },
+    {
+      "id": "py-18-idea",
+      "session": "18-argparse",
+      "after": "the-idea",
+      "title": "Check: CLI contract",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which exit code should a usage error use?",
+          "options": [
+            "0",
+            "1",
+            "2",
+            "127"
+          ],
+          "answer": 2,
+          "explanation": "argparse uses 2 for usage errors; 0 is success and 1 is an expected runtime failure."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`main()` should return an int and `__main__` should raise `SystemExit(main())`.",
+          "answer": true,
+          "explanation": "This keeps the exit code explicit and testable; argparse itself raises SystemExit."
+        }
+      ]
+    },
+    {
+      "id": "py-19-idea",
+      "session": "19-spec",
+      "after": "the-idea",
+      "title": "Check: the spec",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "multi",
+          "prompt": "Which four parts belong in a small spec?",
+          "options": [
+            "Inputs",
+            "Outputs",
+            "Failure modes",
+            "Non-goals"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "explanation": "Inputs, outputs, failure modes, and non-goals are the contract; the test list makes it executable."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Which test name states a behaviour?",
+          "options": [
+            "test_parse",
+            "test_1",
+            "flags_an_ip_above_the_threshold",
+            "test_works"
+          ],
+          "answer": 2,
+          "explanation": "The name should read like a sentence about observable behaviour, not a function label."
+        }
+      ]
+    },
+    {
+      "id": "py-20-idea",
+      "session": "20-core",
+      "after": "the-idea",
+      "title": "Check: red, green, refactor",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What is the first step in the cycle?",
+          "options": [
+            "Write the implementation",
+            "Write the smallest failing test",
+            "Refactor everything",
+            "Optimise"
+          ],
+          "answer": 1,
+          "explanation": "Write a failing test first; it proves the test can observe the behaviour."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "The test is the first caller of the function, so it helps shape the interface.",
+          "answer": true,
+          "explanation": "Designing from the caller's side exposes awkward arguments before they spread."
+        }
+      ]
+    },
+    {
+      "id": "py-21-idea",
+      "session": "21-io",
+      "after": "the-idea",
+      "title": "Check: real-world I/O",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A CLI is given a missing input file. What should happen?",
+          "options": [
+            "Traceback",
+            "A specific message and exit 1",
+            "Empty output and exit 0",
+            "Exit 2"
+          ],
+          "answer": 1,
+          "explanation": "A missing input is an expected runtime failure: say which file and exit non-zero."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A malformed line in a log should usually abort the whole run.",
+          "answer": false,
+          "explanation": "Count it, report it, and keep going unless the spec says otherwise."
+        }
+      ]
+    },
+    {
+      "id": "py-22-idea",
+      "session": "22-polish",
+      "after": "the-idea",
+      "title": "Check: the polish pass",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "multi",
+          "prompt": "Which checks belong before calling a small tool finished?",
+          "options": [
+            "Lint and format",
+            "Type check",
+            "A clean install from the package",
+            "A larger logo"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "explanation": "Install, lint, types, and tests are the finish line; decoration is not."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "prompt": "Which file declares package metadata and dependencies for installation?",
+          "options": [
+            "README.md",
+            "pyproject.toml",
+            "Makefile",
+            "data.csv"
+          ],
+          "answer": 1,
+          "explanation": "Build backends and installers read `pyproject.toml`."
+        }
+      ]
+    },
+    {
+      "id": "py-23-idea",
+      "session": "23-docs",
+      "after": "the-idea",
+      "title": "Check: documentation",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What should the README's first example be?",
+          "options": [
+            "The longest invocation",
+            "A short command with real input and output",
+            "A screenshot only",
+            "A feature list"
+          ],
+          "answer": 1,
+          "explanation": "One runnable example teaches more than a page of features."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A README should state the tool's limits, not only its features.",
+          "answer": true,
+          "explanation": "Limits prevent misuse and set expectations for a new user."
+        }
+      ]
+    },
+    {
+      "id": "py-24-idea",
+      "session": "24-retro",
+      "after": "the-idea",
+      "title": "Check: close the loop",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Why rebuild a small piece from memory in the retro?",
+          "options": [
+            "To save the file",
+            "To test retrieval without notes",
+            "To improve typing speed",
+            "To avoid tests"
+          ],
+          "answer": 1,
+          "explanation": "Cold reconstruction is the test of whether the loop closed."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A retro should produce a specific next action, not only a feeling.",
+          "answer": true,
+          "explanation": "A named next action is what turns reflection into the next loop."
+        }
+      ]
     }
   ],
   "tests": [

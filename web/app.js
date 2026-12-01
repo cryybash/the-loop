@@ -491,11 +491,11 @@ function assessmentCard(c, a) {
     </div>`;
   }
   if (a.state === "exhausted") {
-    return `<div class="card assess-card locked">
-      <div class="top"><h3>${esc(a.title)}</h3><span class="chip">${esc(a.kind)}</span></div>
-      <div class="sub">${esc(a.reason || "No attempts left")}</div>
+    return `<a class="card hover assess-card" href="#/c/${esc(c.slug)}/assess/${esc(a.id)}">
+      <div class="top"><h3>${esc(a.title)}</h3><span class="chip accent">practice</span></div>
+      <div class="sub">${esc(a.reason || "No attempts left")} Practice runs are not recorded.</div>
       <div class="meta">${a.question_count} questions${best}</div>
-    </div>`;
+    </a>`;
   }
   const status = a.passed ? `<span class="chip green">${icon("check", "sm")} passed</span>`
     : `<span class="chip accent">ready</span>`;
@@ -1187,7 +1187,7 @@ async function viewAssess(courseSlug, aid) {
   const state = data.state;
   document.title = `${a.title} — ${c.title}`;
 
-  if (state && (state.state === "locked" || state.state === "exhausted")) {
+  if (state && state.state === "locked") {
     view().innerHTML = `<div class="assess-wrap">
       <div class="empty"><h2>${esc(a.title)}</h2>
         <p>${esc(state.reason || "This assessment is locked.")}</p>
@@ -1195,6 +1195,7 @@ async function viewAssess(courseSlug, aid) {
         <a class="btn" href="#/c/${esc(c.slug)}">Back to course</a></div></div>`;
     return;
   }
+  const exhausted = !!(state && state.state === "exhausted");
 
   view().innerHTML = `<div class="assess-wrap">
     <header class="assess-head">
@@ -1203,7 +1204,7 @@ async function viewAssess(courseSlug, aid) {
       <div class="assess-meta">
         <span class="chip">pass ${Math.round(a.pass * 100)}%</span>
         <span class="chip">${a.minutes} min</span>
-        <span class="chip">${state ? `${state.attempts_used}/${state.attempts} attempts` : ""}</span>
+        <span class="chip">${exhausted ? "practice available" : state ? `${state.attempts_used}/${state.attempts} attempts` : ""}</span>
         ${state && state.best != null ? `<span class="chip">best ${state.best}%</span>` : ""}
       </div>
       <p class="faint">Graded on the server. The timer is enforced on submit. Refreshing resumes an open attempt.</p>
@@ -1213,21 +1214,24 @@ async function viewAssess(courseSlug, aid) {
 
   const stage = $("#assess-stage");
   if (data.open_attempt) {
-    await startAttempt(true);
+    await startAttempt(true, false);
   } else {
     stage.innerHTML = `<div class="card pad assess-intro">
       <p>${state && state.passed ? "You have already passed this. A retake is still an honest run." : "When you start, the clock starts. You can leave and come back before the deadline."}</p>
-      <button class="btn primary" id="assess-start">Start attempt</button>
+      ${exhausted ? `<p class="faint">The recorded attempts are used up. Practice runs use the same questions and timer, but are not stored and do not count as a pass.</p>
+      <button class="btn primary" id="assess-practice">Practice run</button>`
+        : `<button class="btn primary" id="assess-start">Start attempt</button>`}
     </div>`;
-    $("#assess-start").addEventListener("click", () => startAttempt(false));
+    if (exhausted) $("#assess-practice").addEventListener("click", () => startAttempt(false, true));
+    else $("#assess-start").addEventListener("click", () => startAttempt(false, false));
   }
 
-  async function startAttempt(resume) {
+  async function startAttempt(resume, practice) {
     stage.innerHTML = `<div class="card pad"><div class="skeleton sk-line" style="width:40%"></div></div>`;
     let s;
     try {
       s = await api(`/api/assessments/${encodeURIComponent(courseSlug)}/${encodeURIComponent(aid)}/start`, {
-        method: "POST", body: "{}",
+        method: "POST", body: JSON.stringify({ practice: !!practice }),
       });
     } catch (e) {
       stage.innerHTML = `<div class="empty"><h2>Can't start</h2><p>${esc(e.message || "Unknown error")}</p>
@@ -1243,6 +1247,7 @@ async function viewAssess(courseSlug, aid) {
     }
     S.assess = {
       course: c, assessment: a, attempt_id: s.attempt_id,
+      practice: !!s.practice,
       questions: s.questions || [], answers: (resume && s.resumed) ? (saved || {}) : {},
       deadline: s.deadline ? new Date(s.deadline) : null,
       timer: null, submitted: false, timeoutSent: false,
@@ -1364,7 +1369,7 @@ async function submitAttempt(force) {
   try {
     const res = await api(`/api/assessments/${encodeURIComponent(st.course.slug)}/${encodeURIComponent(st.assessment.id)}/submit`, {
       method: "POST",
-      body: JSON.stringify({ attempt_id: st.attempt_id, answers: st.answers }),
+      body: JSON.stringify({ attempt_id: st.attempt_id, answers: st.answers, practice: !!st.practice }),
     });
     localStorage.removeItem(`loop.assess.${st.assessment.id}`);
     renderAssessResults(res, st);
@@ -1381,11 +1386,15 @@ function renderAssessResults(res, st) {
   if (!stage) return;
   const a = st.assessment;
   const byId = Object.fromEntries(st.questions.map((q) => [q.id, q]));
-  const verdict = res.passed ? "Passed" : res.late ? "Late — marked failed" : "Not passed";
+  const practice = !!(res.practice || st.practice);
+  const verdict = practice
+    ? (res.passed ? "Practice · above the pass mark" : "Practice · not recorded")
+    : res.passed ? "Passed" : res.late ? "Late — marked failed" : "Not passed";
   stage.innerHTML = `
     <div class="assess-result ${res.passed ? "ok" : "bad"}">
       <div class="verdict">${esc(verdict)}</div>
       <div class="scoreline"><strong>${res.score}</strong> / ${res.max_score} · ${res.pct}% · pass ${Math.round(res.pass * 100)}%</div>
+      ${practice ? `<div class="review-note">This was a practice run. It is not stored, does not use an attempt, and cannot be recorded as a pass.</div>` : ""}
       ${res.results.some((r) => !r.correct) ? `<div class="review-note">Every missed question is explained below. Review, then retake when ready.</div>` : `<div class="review-note">Every question correct. That is the whole test.</div>`}
     </div>
     <div class="assess-review">
@@ -1402,16 +1411,21 @@ function renderAssessResults(res, st) {
     </div>
     <div class="row" style="margin-top:16px">
       <a class="btn" href="#/c/${esc(st.course.slug)}">Back to course</a>
-      ${!res.passed && a.kind !== "check" ? `<button class="btn primary" id="assess-retry">Try again</button>` : ""}
+      ${practice || (!res.passed && a.kind !== "check")
+        ? `<button class="btn primary" id="assess-retry">${practice ? "Practice again" : "Try again"}</button>` : ""}
     </div>`;
   const retry = $("#assess-retry");
   if (retry) retry.addEventListener("click", async () => {
     try {
-      const s = await api(`/api/assessments/${encodeURIComponent(st.course.slug)}/${encodeURIComponent(a.id)}/start`, { method: "POST", body: "{}" });
+      const s = await api(`/api/assessments/${encodeURIComponent(st.course.slug)}/${encodeURIComponent(a.id)}/start`, {
+        method: "POST", body: JSON.stringify({ practice }),
+      });
       S.assess = {
         course: st.course, assessment: a, attempt_id: s.attempt_id,
+        practice: !!s.practice,
         questions: s.questions || [], answers: {},
-        deadline: s.deadline ? new Date(s.deadline) : null, timer: null, submitted: false,
+        deadline: s.deadline ? new Date(s.deadline) : null,
+        timer: null, submitted: false, timeoutSent: false,
       };
       renderAssessForm();
     } catch (e) { toast(e.message || "Could not start"); }

@@ -140,9 +140,14 @@ class NodePatch(BaseModel):
     session: str | None = None
 
 
+class AttemptStartIn(BaseModel):
+    practice: bool = False
+
+
 class QuizSubmitIn(BaseModel):
     attempt_id: int | None = None
     answers: dict[str, Any] = Field(default_factory=dict)
+    practice: bool = False
 
 
 class CodeIn(BaseModel):
@@ -655,7 +660,9 @@ def assessment_get(course_slug: str, aid: str) -> JSONResponse:
 
 
 @app.post("/api/assessments/{course_slug}/{aid}/start")
-def assessment_start(course_slug: str, aid: str) -> JSONResponse:
+def assessment_start(
+    course_slug: str, aid: str, body: AttemptStartIn | None = None
+) -> JSONResponse:
     course = _course_or_404(course_slug)
     data = _assessment_data(course)
     assessment = assessments.find(data, aid)
@@ -669,6 +676,7 @@ def assessment_start(course_slug: str, aid: str) -> JSONResponse:
                 "started_at": None,
                 "deadline": None,
                 "resumed": False,
+                "practice": False,
                 "assessment": assessments.public(assessment, with_questions=False),
                 "questions": questions,
             }
@@ -677,6 +685,21 @@ def assessment_start(course_slug: str, aid: str) -> JSONResponse:
     summary = _assessment_summary(course, aid)
     if not summary or not summary["unlocked"]:
         raise HTTPException(409, (summary or {}).get("reason") or "assessment locked")
+
+    if body is not None and body.practice:
+        started = datetime.now().astimezone()
+        deadline = started + timedelta(minutes=assessment["minutes"])
+        return JSONResponse(
+            {
+                "attempt_id": None,
+                "started_at": started.isoformat(),
+                "deadline": deadline.isoformat(),
+                "resumed": False,
+                "practice": True,
+                "assessment": assessments.public(assessment, with_questions=False),
+                "questions": questions,
+            }
+        )
 
     attempt = db.open_quiz_attempt(course["slug"], aid)
     if attempt:
@@ -688,6 +711,7 @@ def assessment_start(course_slug: str, aid: str) -> JSONResponse:
                     "started_at": attempt["started_at"],
                     "deadline": deadline.isoformat(),
                     "resumed": True,
+                    "practice": False,
                     "assessment": assessments.public(assessment, with_questions=False),
                     "questions": questions,
                 }
@@ -713,6 +737,7 @@ def assessment_start(course_slug: str, aid: str) -> JSONResponse:
             "started_at": created["started_at"],
             "deadline": deadline.isoformat(),
             "resumed": False,
+            "practice": False,
             "assessment": assessments.public(assessment, with_questions=False),
             "questions": questions,
         }
@@ -727,6 +752,12 @@ def assessment_submit(course_slug: str, aid: str, body: QuizSubmitIn) -> JSONRes
         raise HTTPException(404, "no such assessment")
     if assessment["kind"] == "check":
         return JSONResponse(_grade_response(assessment, body.answers, None, False))
+
+    if body.practice:
+        graded = _grade_response(assessment, body.answers, None, False)
+        graded["practice"] = True
+        graded["recorded"] = False
+        return JSONResponse(graded)
 
     if body.attempt_id is None:
         raise HTTPException(400, "attempt_id required")
@@ -749,6 +780,8 @@ def assessment_submit(course_slug: str, aid: str, body: QuizSubmitIn) -> JSONRes
         body.answers,
         {"late": late, "results": graded["results"]},
     )
+    graded["practice"] = False
+    graded["recorded"] = True
     return JSONResponse(graded)
 
 
