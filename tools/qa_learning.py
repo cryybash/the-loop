@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app import assessments, content, judge, problems  # noqa: E402
+from app import assessments, content, judge, problems, render  # noqa: E402
 
 FORBIDDEN = {"answer", "explanation", "aliases", "solution", "hidden"}
 
@@ -41,12 +41,21 @@ def main() -> int:
         sessions = {
             s["slug"] for w in course["weeks"] for s in w["sessions"]
         }
+        bodies = {
+            s["slug"]: s.get("body", "") for w in course["weeks"] for s in w["sessions"]
+        }
         for a in data["checks"] + data["tests"] + ([data["exam"]] if data.get("exam") else []):
             assessment_count += 1
             if a["kind"] == "check":
                 check_count += 1
                 if a["session"] and a["session"] not in sessions:
                     failures.append(f"{a['id']}: unknown session {a['session']}")
+                if a["after"]:
+                    slugs = {h["slug"] for h in render.toc(bodies.get(a["session"], ""))}
+                    if a["after"] not in slugs:
+                        failures.append(
+                            f"{a['id']}: after={a['after']} is not a heading in {a['session']}"
+                        )
             for q in a["questions"]:
                 question_count += 1
                 if not q["explanation"]:
