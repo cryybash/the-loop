@@ -20,8 +20,22 @@ jobs:
         run: uv run python tools/qa_learning.py
       - name: Curriculum checks
         run: uv run python tools/qa_curriculum.py
+      - name: Media checks
+        run: uv run python tools/check_media.py
       - name: End-to-end QA
         run: |
-          uv run python serve.py --port 8421 >/tmp/loop.log 2>&1 &
-          sleep 2
+          # Run the server from the venv, not `uv run`, so no uv process holds
+          # the cache lock when setup-uv prunes it after the job.
+          .venv/bin/python serve.py --port 8421 >/tmp/loop.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          ready=0
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8421/ >/dev/null 2>&1; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat /tmp/loop.log
+            exit 1
+          fi
           uv run python tools/qa.py --base http://127.0.0.1:8421
