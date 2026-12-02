@@ -20,6 +20,8 @@ jobs:
         run: uv run python tools/qa_learning.py
       - name: Curriculum checks
         run: uv run python tools/qa_curriculum.py
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Media checks
         run: uv run python tools/check_media.py
       - name: End-to-end QA
