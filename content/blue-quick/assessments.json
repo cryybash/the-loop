@@ -1,0 +1,545 @@
+{
+  "checks": [
+    {
+      "id": "bluq-01-check",
+      "session": "01-soc",
+      "after": "the-idea",
+      "title": "Check: the lifecycle and the disposition",
+      "questions": [
+        {
+          "id": "bluq-01-q1",
+          "type": "single",
+          "session": "01-soc",
+          "prompt": "An alert fires because a signed backup agent ran an encoded PowerShell command. The backup ran on schedule and the command lists files. Which disposition fits?",
+          "options": [
+            "False positive, because the rule should not have fired",
+            "Benign true positive, because the behaviour happened and was expected",
+            "True positive, because encoded PowerShell is always malicious",
+            "Inconclusive, because the signer is unknown"
+          ],
+          "answer": 1,
+          "explanation": "The behaviour occurred and was expected, so it is a benign true positive. A false positive would mean the rule misfired or the event did not happen as described; encoded PowerShell is not automatically malicious."
+        },
+        {
+          "id": "bluq-01-q2",
+          "type": "truefalse",
+          "session": "01-soc",
+          "prompt": "If a host's log forwarder stopped three days before an alert, the absence of malicious events supports closing the alert as benign.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A quiet sensor is not a quiet host. Until forwarding is restored or another source is checked, the correct disposition is inconclusive with a named telemetry gap."
+        }
+      ]
+    },
+    {
+      "id": "bluq-02-check",
+      "session": "02-logs",
+      "after": "the-idea",
+      "title": "Check: time and schema",
+      "questions": [
+        {
+          "id": "bluq-02-q1",
+          "type": "single",
+          "session": "02-logs",
+          "prompt": "A log line has the timestamp `2026-04-02 08:14:09` with no offset or zone. What should the normaliser do?",
+          "options": [
+            "Assume UTC and continue",
+            "Assume the host's local zone and continue",
+            "Reject it unless the source documents a zone, or apply a documented zone explicitly",
+            "Drop the timestamp and keep the rest of the event"
+          ],
+          "answer": 2,
+          "explanation": "A naive timestamp is ambiguous. Guessing UTC or the local zone silently shifts events; the parser should only convert when the source's convention is documented, otherwise it rejects with a reason."
+        },
+        {
+          "id": "bluq-02-q2",
+          "type": "truefalse",
+          "session": "02-logs",
+          "prompt": "Two sources can record the same login with different-looking raw timestamps and still normalise to the same UTC second.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "That is the point of normalisation: an ISO string with an offset and a syslog line in another zone can describe the same instant. Comparing raw strings instead of parsed UTC times is what produces false ordering."
+        }
+      ]
+    },
+    {
+      "id": "bluq-03-check",
+      "session": "03-triage",
+      "after": "the-idea",
+      "title": "Check: dispositions that differ",
+      "questions": [
+        {
+          "id": "bluq-03-q1",
+          "type": "single",
+          "session": "03-triage",
+          "prompt": "A rule alerts on a port sweep, and the source is the vulnerability scanner that runs every Tuesday. What is the most accurate disposition?",
+          "options": [
+            "False positive",
+            "Benign true positive",
+            "True positive",
+            "Inconclusive"
+          ],
+          "answer": 1,
+          "explanation": "The sweep really happened and was expected, so it is a benign true positive. Calling it a false positive hides that the rule needs context or a filter rather than a parser fix."
+        },
+        {
+          "id": "bluq-03-q2",
+          "type": "truefalse",
+          "session": "03-triage",
+          "prompt": "A benign true positive and a false positive usually need the same kind of fix.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A benign true positive needs context, a filter, or an allowlist; a false positive needs a rule or parser repair. Treating them as the same sends the fix to the wrong place."
+        }
+      ]
+    },
+    {
+      "id": "bluq-04-check",
+      "session": "04-detection",
+      "after": "the-idea",
+      "title": "Check: precision and recall",
+      "questions": [
+        {
+          "id": "bluq-04-q1",
+          "type": "single",
+          "session": "04-detection",
+          "prompt": "A rule alerted on 40 events. Thirty were malicious and ten were benign. What is its precision?",
+          "options": ["0.25", "0.40", "0.75", "1.00"],
+          "answer": 2,
+          "explanation": "Precision is TP / (TP + FP) = 30 / 40 = 0.75. It answers: when the rule fires, how often is it right? Recall would need the number of malicious events the rule missed."
+        },
+        {
+          "id": "bluq-04-q2",
+          "type": "truefalse",
+          "session": "04-detection",
+          "prompt": "A rule with recall of 1.0 is safe to ship even if its precision is very low.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Perfect recall only means no malicious event was missed. Very low precision produces an alert flood, which is an operational outage and trains analysts to ignore the rule."
+        }
+      ]
+    },
+    {
+      "id": "bluq-05-check",
+      "session": "05-containment",
+      "after": "the-idea",
+      "title": "Check: preserve before you isolate",
+      "questions": [
+        {
+          "id": "bluq-05-q1",
+          "type": "single",
+          "session": "05-containment",
+          "prompt": "A lab host is compromised and you need to isolate it. Which order is defensible?",
+          "options": [
+            "Power it off, then image the disk",
+            "Capture volatile state, isolate the network, and keep the host powered",
+            "Reinstall the operating system, then look for logs",
+            "Delete the suspicious files, then disconnect the network"
+          ],
+          "answer": 1,
+          "explanation": "Volatile state disappears on shutdown, and powering off may damage the disk. Capture what you can, isolate the network, and keep the console available unless safety demands otherwise."
+        },
+        {
+          "id": "bluq-05-q2",
+          "type": "truefalse",
+          "session": "05-containment",
+          "prompt": "Blocking the one destination IP you observed fully contains a host whose stolen credentials are still valid.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "The credential remains a working path. Containment scoped to one indicator is usually incomplete; the decision record must state what the chosen option does not fix."
+        }
+      ]
+    },
+    {
+      "id": "bluq-06-check",
+      "session": "06-memory-disk",
+      "after": "the-idea",
+      "title": "Check: what a hash proves",
+      "questions": [
+        {
+          "id": "bluq-06-q1",
+          "type": "single",
+          "session": "06-memory-disk",
+          "prompt": "The source image and the working copy have the same SHA-256. What does that establish?",
+          "options": [
+            "The copy is complete and internally consistent",
+            "The copy has not changed since it was acquired",
+            "The source disk was not tampered with before acquisition",
+            "The recovered files are authentic"
+          ],
+          "answer": 1,
+          "explanation": "A matching hash establishes integrity between the two artefacts. It does not prove completeness, internal filesystem consistency, or that the source was trustworthy before you copied it."
+        },
+        {
+          "id": "bluq-06-q2",
+          "type": "truefalse",
+          "session": "06-memory-disk",
+          "prompt": "A deleted file is always recoverable from a disk image because deletion only removes the directory entry.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Deletion frees blocks, and those blocks may be reused. Recovery depends on whether the data was overwritten; the lab includes an overwritten case to show the limit."
+        }
+      ]
+    },
+    {
+      "id": "bluq-07-check",
+      "session": "07-network-forensics",
+      "after": "the-idea",
+      "title": "Check: what packets support",
+      "questions": [
+        {
+          "id": "bluq-07-q1",
+          "type": "single",
+          "session": "07-network-forensics",
+          "prompt": "A host opens a TCP connection to the same external address every 60 seconds with small jitter. What is the defensible statement?",
+          "options": [
+            "The host is infected with malware",
+            "The traffic is periodic and consistent with beaconing, but the purpose is not established",
+            "The connection is TLS because it uses port 443",
+            "The external address belongs to the attacker"
+          ],
+          "answer": 1,
+          "explanation": "Periodicity is an observation that supports a beaconing hypothesis. Malice, protocol, and ownership are separate claims that need more evidence."
+        },
+        {
+          "id": "bluq-07-q2",
+          "type": "truefalse",
+          "session": "07-network-forensics",
+          "prompt": "Traffic to TCP port 443 proves that the payload was TLS.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A port number is not a protocol. You can only name TLS after seeing TLS fields, and any service can run on any port."
+        }
+      ]
+    },
+    {
+      "id": "bluq-08-check",
+      "session": "08-ir",
+      "after": "the-idea",
+      "title": "Check: containment and communication",
+      "questions": [
+        {
+          "id": "bluq-08-q1",
+          "type": "single",
+          "session": "08-ir",
+          "prompt": "Which is a usable exit criterion for the containment phase?",
+          "options": [
+            "The beacon traffic stopped for ten minutes",
+            "The named access path is closed and a verification check passed after the action",
+            "The incident lead feels confident",
+            "The affected team has been notified"
+          ],
+          "answer": 1,
+          "explanation": "A beacon going quiet may mean the operator switched channels. Containment needs a named path, an action, and a check that confirms the path is closed."
+        },
+        {
+          "id": "bluq-08-q2",
+          "type": "truefalse",
+          "session": "08-ir",
+          "prompt": "When a new host appears during containment, the team must return to the preparation phase before doing anything else.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "The phases overlap. New evidence sends the team back to detection and analysis while containment continues; returning to preparation would stall the response."
+        }
+      ]
+    },
+    {
+      "id": "bluq-09-check",
+      "session": "09-reporting",
+      "after": "the-idea",
+      "title": "Check: observation and evidence",
+      "questions": [
+        {
+          "id": "bluq-09-q1",
+          "type": "single",
+          "session": "09-reporting",
+          "prompt": "Which sentence is an observation rather than an inference?",
+          "options": [
+            "The attacker used the web shell to stage a script",
+            "Process 4412 wrote `a.sh` at 09:14Z",
+            "The operator intended to run the script later",
+            "The login caused the file write"
+          ],
+          "answer": 1,
+          "explanation": "The process and timestamp are recorded facts. Actor identity, intent, and causation are inferences that need separate evidence."
+        },
+        {
+          "id": "bluq-09-q2",
+          "type": "truefalse",
+          "session": "09-reporting",
+          "prompt": "A SHA-256 in the evidence register proves that the log's contents are true.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A hash proves the artefact has not changed since hashing. It says nothing about whether the log's source was correct, complete, or honest."
+        }
+      ]
+    },
+    {
+      "id": "bluq-10-check",
+      "session": "10-capstone",
+      "after": "the-idea",
+      "title": "Check: the report as an argument",
+      "questions": [
+        {
+          "id": "bluq-10-q1",
+          "type": "single",
+          "session": "10-capstone",
+          "prompt": "A report sentence names an initial-access vector, but no timeline row or evidence id supports it. What should you do?",
+          "options": [
+            "Keep it because it is probably right",
+            "Remove it or label it as a hypothesis and add it to gaps",
+            "Move it to the executive summary",
+            "Add a citation to the nearest timeline row"
+          ],
+          "answer": 1,
+          "explanation": "Unsupported claims become false facts for the reader. Either remove the claim or label it honestly as a hypothesis and record what evidence would settle it."
+        },
+        {
+          "id": "bluq-10-q2",
+          "type": "truefalse",
+          "session": "10-capstone",
+          "prompt": "A peer being able to reproduce two findings from the stored artefacts is part of the capstone's acceptance criteria.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "Reproducibility is the test of the evidence chain. A finding that cannot be re-run from the appendix is an assertion, not an investigation result."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "bluq-final",
+    "kind": "exam",
+    "title": "Blue Team Quick — final",
+    "pass": 0.8,
+    "minutes": 30,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "bluq-e01",
+        "type": "single",
+        "session": "01-soc",
+        "prompt": "What is the main reason a triage note records the role and timestamp for every lifecycle transition?",
+        "options": [
+          "It makes the alert queue look busy",
+          "It lets the next person see what was checked and by which responsibility",
+          "It replaces the need for evidence",
+          "It proves the alert was malicious"
+        ],
+        "answer": 1,
+        "explanation": "The lifecycle is a handover record. Role plus time shows who owned each decision and what stage the work reached, which is what a reviewer needs to continue safely."
+      },
+      {
+        "id": "bluq-e02",
+        "type": "truefalse",
+        "session": "01-soc",
+        "prompt": "Escalating an alert is a failure of tier-one triage.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Escalation is a valid outcome when the available data cannot separate the benign and malicious stories, provided the escalation names the question and missing source."
+      },
+      {
+        "id": "bluq-e03",
+        "type": "single",
+        "session": "02-logs",
+        "prompt": "Which timestamp representation should the normalised event schema use?",
+        "options": [
+          "The raw string exactly as received",
+          "Local time with no offset",
+          "RFC 3339 in UTC, with the original offset retained separately when needed",
+          "Unix epoch milliseconds in local time"
+        ],
+        "answer": 2,
+        "explanation": "One unambiguous UTC representation makes joins and ordering possible. Retaining the original offset preserves the ability to audit the conversion."
+      },
+      {
+        "id": "bluq-e04",
+        "type": "truefalse",
+        "session": "02-logs",
+        "prompt": "Renaming a source's columns to match the target schema is enough to call the data normalised.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Normalisation also converts time zones and units and resolves semantic differences. Renaming alone can produce a successful join with wrong values."
+      },
+      {
+        "id": "bluq-e05",
+        "type": "single",
+        "session": "03-triage",
+        "prompt": "You have a suspicious login alert and limited time. Which check should come first?",
+        "options": [
+          "A full disk forensic examination",
+          "A cheap discriminator such as logon type, source asset, or a single related event",
+          "Waiting for the user to reply to an email",
+          "Rebuilding the host"
+        ],
+        "answer": 1,
+        "explanation": "Triage uses the cheapest check that can separate the stories. Expensive acquisition or rebuild is not a triage step; a slow check also lets the clock run out."
+      },
+      {
+        "id": "bluq-e06",
+        "type": "truefalse",
+        "session": "03-triage",
+        "prompt": "Inconclusive is an acceptable disposition when it names the missing source and the question that source would answer.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "An honest unknown with a specific next question is more useful than a confident guess. It also gives the escalation a testable purpose."
+      },
+      {
+        "id": "bluq-e07",
+        "type": "single",
+        "session": "04-detection",
+        "prompt": "A rule has 20 true positives, 5 false negatives, and 5 false positives. What is its recall?",
+        "options": ["0.50", "0.80", "0.95", "1.00"],
+        "answer": 1,
+        "explanation": "Recall is TP / (TP + FN) = 20 / 25 = 0.80. It measures how much of the malicious activity the rule caught, independent of how many benign events it also flagged."
+      },
+      {
+        "id": "bluq-e08",
+        "type": "truefalse",
+        "session": "04-detection",
+        "prompt": "A `contains` match on the string `-enc` will also match the normal PowerShell argument `-Encoding utf8`.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "Substring matching does not respect token boundaries. `-Encoding` contains `-enc`, so the rule needs a more specific token or a structured argument check."
+      },
+      {
+        "id": "bluq-e09",
+        "type": "single",
+        "session": "05-containment",
+        "prompt": "Which item is most volatile and should be captured before a reboot?",
+        "options": [
+          "The installed package list",
+          "Running process memory and active network connections",
+          "Files in the home directory",
+          "The disk partition table"
+        ],
+        "answer": 1,
+        "explanation": "Memory and active connections disappear on shutdown. Packages, files, and the partition table persist on disk, though they can still change while the host runs."
+      },
+      {
+        "id": "bluq-e10",
+        "type": "truefalse",
+        "session": "05-containment",
+        "prompt": "Powering off a compromised host is the safest way to preserve its evidence.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Powering off destroys volatile evidence and may interrupt writes. Network isolation with the host still powered is the usual containment step when safety allows."
+      },
+      {
+        "id": "bluq-e11",
+        "type": "single",
+        "session": "06-memory-disk",
+        "prompt": "Which question is memory most likely to answer that a disk image cannot?",
+        "options": [
+          "Which files were installed last month",
+          "Which process held a network connection at the time of capture",
+          "What the partition table looked like",
+          "Which user owns a file on disk"
+        ],
+        "answer": 1,
+        "explanation": "Live process and connection state exists in memory. Installed files, partition layout, and file ownership persist on disk."
+      },
+      {
+        "id": "bluq-e12",
+        "type": "truefalse",
+        "session": "06-memory-disk",
+        "prompt": "A matching SHA-256 between a source and an image proves the image captured every block correctly.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "The hash proves the two artefacts are identical, not that the acquisition was complete or consistent. A torn image can hash consistently with itself."
+      },
+      {
+        "id": "bluq-e13",
+        "type": "single",
+        "session": "07-network-forensics",
+        "prompt": "Which statement is best supported by a packet capture alone?",
+        "options": [
+          "The user intended to contact the external host",
+          "The internal host sent DNS queries for a specific name at specific times",
+          "The external service is malicious",
+          "The encrypted payload contained a command"
+        ],
+        "answer": 1,
+        "explanation": "A capture records conversations and their timing. Intent, reputation, and encrypted content are conclusions that require other evidence."
+      },
+      {
+        "id": "bluq-e14",
+        "type": "truefalse",
+        "session": "07-network-forensics",
+        "prompt": "An external IP address in a capture identifies the person who operated the remote end.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "An IP is infrastructure, often shared or proxied. It supports a connection claim, not an identity claim."
+      },
+      {
+        "id": "bluq-e15",
+        "type": "single",
+        "session": "08-ir",
+        "prompt": "In the NIST SP 800-61 phase model, which phase follows detection and analysis?",
+        "options": [
+          "Preparation",
+          "Containment, eradication, and recovery",
+          "Post-incident activity",
+          "Threat hunting"
+        ],
+        "answer": 1,
+        "explanation": "The four phases are preparation; detection and analysis; containment, eradication, and recovery; and post-incident activity. The work can loop back, but that is the nominal order."
+      },
+      {
+        "id": "bluq-e16",
+        "type": "truefalse",
+        "session": "08-ir",
+        "prompt": "The four IR phases must be completed strictly in order, with no return to an earlier phase.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Phases overlap and loop. New scope during containment sends the team back to analysis while containment continues."
+      },
+      {
+        "id": "bluq-e17",
+        "type": "single",
+        "session": "09-reporting",
+        "prompt": "What makes a finding traceable for a reviewer?",
+        "options": [
+          "A confident tone and a short paragraph",
+          "An evidence id from the register plus the timeline rows it rests on",
+          "A reference to the tool that produced the dashboard",
+          "A statement that the incident lead approved it"
+        ],
+        "answer": 1,
+        "explanation": "Traceability means the reader can follow the claim to a stored artefact and its timeline position. Tone and approval do not substitute for evidence."
+      },
+      {
+        "id": "bluq-e18",
+        "type": "truefalse",
+        "session": "09-reporting",
+        "prompt": "If event A precedes event B in the timeline, A caused B.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Ordering is not causation. A mechanism or additional evidence is needed before claiming that one event produced another."
+      },
+      {
+        "id": "bluq-e19",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "The evidence does not establish how the attacker first gained access. How should the report handle this?",
+        "options": [
+          "State the most likely vector as fact to make the report complete",
+          "Record it as a gap with what evidence would resolve it",
+          "Omit the question entirely",
+          "Blame the most recent phishing email"
+        ],
+        "answer": 1,
+        "explanation": "An honest gap tells the reader what is unknown and what would change it. Guessing or omitting both mislead the decision maker."
+      },
+      {
+        "id": "bluq-e20",
+        "type": "truefalse",
+        "session": "10-capstone",
+        "prompt": "A report finding that a peer cannot reproduce from the stored artefacts should be revised or removed.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "Reproducibility is the test of the evidence chain. If the commands and artefacts do not support the finding, the finding is not yet established."
+      }
+    ]
+  }
+}

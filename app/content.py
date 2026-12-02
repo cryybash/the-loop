@@ -270,3 +270,32 @@ def roadmap_seed() -> list[dict[str, Any]]:
     except yaml.YAMLError:
         return []
     return data if isinstance(data, list) else []
+
+
+def tracks() -> list[dict[str, Any]]:
+    """The track registry, with one quick and one deep course per entry."""
+    p = CONTENT_DIR / "tracks.yaml"
+    if not p.exists():
+        return []
+    try:
+        data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    except yaml.YAMLError:
+        return []
+    raw = data.get("tracks") if isinstance(data, dict) else data
+    if not isinstance(raw, list):
+        return []
+    out: list[dict[str, Any]] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        out.append(
+            {
+                "slug": str(item.get("slug") or ""),
+                "title": str(item.get("title") or ""),
+                "school": str(item.get("school") or ""),
+                "quick": str(item.get("quick") or ""),
+                "deep": str(item.get("deep") or ""),
+                "missing": item.get("missing") if isinstance(item.get("missing"), dict) else {},
+            }
+        )
+    return out

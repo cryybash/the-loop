@@ -1,0 +1,1051 @@
+{
+  "checks": [],
+  "tests": [
+    {
+      "id": "cld-t1",
+      "kind": "test",
+      "title": "Cloud Security Deep — Identity and infrastructure",
+      "weeks": [
+        "week-1",
+        "week-2"
+      ],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "cld-t1-q01",
+          "type": "single",
+          "session": "01-iam",
+          "prompt": "A user's identity policy allows s3:GetObject on arn:aws:s3:::reports/*. The bucket policy adds an explicit Deny for s3:GetObject on arn:aws:s3:::reports/board/*. The user requests reports/board/q3.pdf. What is the decision?",
+          "options": [
+            "Allow, because the identity policy is evaluated first",
+            "Allow, because an identity policy always overrides a bucket policy",
+            "Deny, because an explicit Deny in any applicable policy wins",
+            "Deny only if a permissions boundary is also attached"
+          ],
+          "answer": 2,
+          "explanation": "AWS evaluates all applicable policies and any explicit Deny wins, regardless of which policy type or order. A boundary would further restrict the result but is not needed for this deny."
+        },
+        {
+          "id": "cld-t1-q02",
+          "type": "multi",
+          "session": "01-iam",
+          "prompt": "Which of these can only reduce a principal's effective permissions, never expand them?",
+          "options": [
+            "Permissions boundary",
+            "Service control policy",
+            "Session policy",
+            "Identity-based policy",
+            "Resource-based policy"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "explanation": "Boundaries, SCPs, and session policies are filters: the effective permission is the intersection with the identity grant. Identity and resource policies are grant mechanisms and can expand what is allowed."
+        },
+        {
+          "id": "cld-t1-q03",
+          "type": "single",
+          "session": "02-least-privilege",
+          "prompt": "You derive a policy from a month of CloudTrail events recorded while a workload used an administrative key. Why can the result still be too broad?",
+          "options": [
+            "CloudTrail drops events above a volume threshold",
+            "The log cannot separate the workload's own calls from calls made by anyone else using the same key",
+            "CloudTrail stores actions but not resource ARNs",
+            "Policies derived from logs always include the wildcard action"
+          ],
+          "answer": 1,
+          "explanation": "A shared credential writes every caller's activity into the same principal history, so a compromised or interactive session is baked into the policy. Shared keys are the defect; the log faithfully records all of it."
+        },
+        {
+          "id": "cld-t1-q04",
+          "type": "truefalse",
+          "session": "02-least-privilege",
+          "prompt": "A permission that has not appeared in thirty days of logs can be removed with no further checks.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Monthly, quarterly, and break-glass workflows exist precisely because they are rare. Removal needs a full business cycle plus owner sign-off, otherwise the first denial happens during the incident you were preparing for."
+        },
+        {
+          "id": "cld-t1-q05",
+          "type": "single",
+          "session": "03-federation",
+          "prompt": "A role trust policy pins the OIDC issuer and audience but not the subject. What can a different workload on the same provider do?",
+          "options": [
+            "Nothing, because the signature will not verify",
+            "Assume the role, because its issuer and audience claims also match",
+            "Assume the role only if it presents an MFA claim",
+            "Assume the role only from the same network range"
+          ],
+          "answer": 1,
+          "explanation": "Issuer and audience identify the provider and token type, not the specific workload. Without a subject condition, every repository or service account on that provider satisfies the policy."
+        },
+        {
+          "id": "cld-t1-q06",
+          "type": "predict",
+          "session": "03-federation",
+          "prompt": "A trust policy requires StringEquals on aud = sts.amazonaws.com and sub = repo:acme/app:ref:refs/heads/main. A token has the right issuer and aud, but sub = repo:acme/app:ref:refs/heads/dev. What is the result?",
+          "options": [
+            "ALLOW",
+            "DENY",
+            "ALLOW because the repository matches",
+            "Cannot be determined without the role's identity policy"
+          ],
+          "answer": 1,
+          "explanation": "StringEquals is exact matching, so the dev subject fails the condition and the AssumeRoleWithWebIdentity call is denied. Repository-level prefix matching would need a separate, deliberately scoped condition."
+        },
+        {
+          "id": "cld-t1-q07",
+          "type": "single",
+          "session": "04-privilege-escalation",
+          "prompt": "A user has iam:PassRole on a role that can read a sensitive bucket, plus lambda:CreateFunction. What is the direct escalation?",
+          "options": [
+            "Attach an administrator policy to their own user",
+            "Create a function that uses the passed role, then invoke it",
+            "Change the account password policy",
+            "Create a new IAM user with the same permissions"
+          ],
+          "answer": 1,
+          "explanation": "PassRole plus a compute-service create permission lets the principal run code as a more privileged role. This is why PassRole is treated as a privilege-granting action and is commonly restricted by role ARN and tag conditions."
+        },
+        {
+          "id": "cld-t1-q08",
+          "type": "short",
+          "session": "04-privilege-escalation",
+          "prompt": "Name one IAM action that lets a principal grant itself more permissions directly by editing an attached policy, without passing a role to another service.",
+          "answer": [
+            "iam:AttachUserPolicy",
+            "iam:PutUserPolicy",
+            "iam:CreatePolicyVersion",
+            "iam:SetDefaultPolicyVersion",
+            "iam:AttachRolePolicy",
+            "iam:PutRolePolicy"
+          ],
+          "explanation": "AttachUserPolicy, PutUserPolicy, CreatePolicyVersion, and SetDefaultPolicyVersion all let a principal rewrite or attach a policy that applies to itself. Each is a write on an authorization object, not just on a resource."
+        },
+        {
+          "id": "cld-t1-q09",
+          "type": "single",
+          "session": "05-networking",
+          "prompt": "A security group allows inbound 443 from a client subnet, and the network ACL allows inbound 443 from the same range. There is no outbound ephemeral range in the ACL. What happens to the connection?",
+          "options": [
+            "It succeeds, because security groups are stateful and cover the return path",
+            "It fails, because the ACL is stateless and blocks the return traffic",
+            "It succeeds on the first request and fails on later ones",
+            "It fails only if the client is outside the VPC"
+          ],
+          "answer": 1,
+          "explanation": "Security groups track connections; network ACLs do not. The SYN reaches the server, but the SYN-ACK from an ephemeral port is evaluated against the ACL's outbound rules and dropped, so the handshake never completes."
+        },
+        {
+          "id": "cld-t1-q10",
+          "type": "single",
+          "session": "06-compute",
+          "prompt": "An instance requires IMDSv2 and sets the metadata hop limit to 1. What does the hop limit add?",
+          "options": [
+            "It encrypts metadata responses",
+            "It stops a process one network hop away, such as a container behind a proxy, from reaching the metadata service",
+            "It disables the instance profile entirely",
+            "It rotates the instance role credentials every request"
+          ],
+          "answer": 1,
+          "explanation": "IMDSv2 stops simple request forgery, but a proxy or container adds a hop. Hop limit 1 keeps metadata responses local to the instance's own network namespace, shrinking the SSRF path."
+        },
+        {
+          "id": "cld-t1-q11",
+          "type": "single",
+          "session": "07-storage",
+          "prompt": "A bucket has Block Public Access enabled. Someone applies a bucket policy granting Principal \"*\" s3:GetObject. What is the result?",
+          "options": [
+            "The policy is accepted and the bucket becomes public",
+            "The policy is rejected while the public-access block is in force",
+            "The policy is accepted but ignored until the next deploy",
+            "Only objects uploaded after the policy become public"
+          ],
+          "answer": 1,
+          "explanation": "Block Public Access prevents public policies from being applied through the S3 APIs, so the PutBucketPolicy call fails. It is a preventive control at the API layer, not advice to the bucket owner."
+        },
+        {
+          "id": "cld-t1-q12",
+          "type": "single",
+          "session": "08-secrets",
+          "prompt": "A client reads a database password from Secrets Manager. Which staging label should it request so a rotation does not hand it a retired credential?",
+          "options": [
+            "AWSPENDING",
+            "AWSPREVIOUS",
+            "AWSCURRENT",
+            "AWSDEFAULT"
+          ],
+          "answer": 2,
+          "explanation": "AWSCURRENT points at the version in use; AWSPENDING is the in-progress candidate and AWSPREVIOUS is the retired value kept for rollback. Reading AWSPREVIOUS after cutover authenticates with a credential the database has already replaced."
+        }
+      ]
+    },
+    {
+      "id": "cld-t2",
+      "kind": "test",
+      "title": "Cloud Security Deep — Containers and pipeline",
+      "weeks": [
+        "week-3",
+        "week-4"
+      ],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "cld-t2-q01",
+          "type": "single",
+          "session": "09-containers",
+          "prompt": "Why does mounting the host's docker socket into a container defeat the rest of its isolation?",
+          "options": [
+            "It exposes the host filesystem directly to the container",
+            "It lets the container ask the host daemon to start a new container with host-level privileges",
+            "It shares the host network namespace",
+            "It disables seccomp for the container"
+          ],
+          "answer": 1,
+          "explanation": "The socket is an API to a root daemon, so anything the container can ask the daemon to run is effectively host-root code. Dropped capabilities and a read-only rootfs do not matter once the daemon is reachable."
+        },
+        {
+          "id": "cld-t2-q02",
+          "type": "truefalse",
+          "session": "09-containers",
+          "prompt": "Running a container with --privileged and --cap-drop ALL is equivalent to running it unprivileged.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Privileged mode removes device, seccomp, and LSM restrictions that are independent of the capability set. Dropping capabilities on a privileged container still leaves it with host device access and a permissive profile."
+        },
+        {
+          "id": "cld-t2-q03",
+          "type": "single",
+          "session": "10-kubernetes",
+          "prompt": "A RoleBinding in namespace B references a Role that exists in namespace A. What permissions does it grant?",
+          "options": [
+            "The Role's rules, but only in namespace B",
+            "The Role's rules in both namespaces",
+            "None, because a RoleBinding can only reference a Role in its own namespace or a ClusterRole",
+            "None, because Roles cannot be referenced by RoleBindings at all"
+          ],
+          "answer": 2,
+          "explanation": "RoleBindings are namespace-scoped and can reference a Role in that same namespace or a ClusterRole. Cross-namespace references are not resolved, so the binding grants nothing."
+        },
+        {
+          "id": "cld-t2-q04",
+          "type": "multi",
+          "session": "10-kubernetes",
+          "prompt": "A namespace has a default-deny egress NetworkPolicy. A pod must resolve DNS and call one in-namespace service. Which allow rules are required?",
+          "options": [
+            "Egress to the cluster DNS pods on UDP and TCP 53",
+            "Egress to the in-namespace service pods on its port",
+            "Egress to 0.0.0.0/0 on 443 as a fallback",
+            "Ingress from the cluster DNS pods"
+          ],
+          "answer": [
+            0,
+            1
+          ],
+          "explanation": "Default-deny applies to each direction separately, so DNS and the target service each need an explicit egress rule. A broad 0.0.0.0/0 fallback defeats the policy, and ingress rules do not authorize egress."
+        },
+        {
+          "id": "cld-t2-q05",
+          "type": "predict",
+          "session": "11-admission",
+          "prompt": "A namespace is labelled pod-security.kubernetes.io/enforce: restricted. A pod manifest requests privileged: true. What happens?",
+          "options": [
+            "The pod is admitted and the flag is stripped",
+            "The pod is rejected by the API server at admission",
+            "The pod runs but is logged",
+            "The pod is admitted if it also sets runAsNonRoot"
+          ],
+          "answer": 1,
+          "explanation": "Pod Security Admission enforces at the namespace level and rejects pods that violate the restricted profile. runAsNonRoot does not compensate for a privileged container; the profiles are cumulative, not a menu."
+        },
+        {
+          "id": "cld-t2-q06",
+          "type": "single",
+          "session": "11-admission",
+          "prompt": "A Rego policy denies images ending in :latest and pods without runAsNonRoot. A manifest uses nginx:1.27, sets runAsNonRoot: true, and has no other fields. What does conftest report?",
+          "options": [
+            "Deny, because the image tag is not a digest",
+            "Deny, because runAsNonRoot must be a string",
+            "Allow, because neither deny condition matches",
+            "No result, because the policy is missing a default rule"
+          ],
+          "answer": 2,
+          "explanation": "Both deny rules are false for this input, so the deny set is empty and conftest exits successfully. Requiring a digest would be a separate rule, not something this policy implies."
+        },
+        {
+          "id": "cld-t2-q07",
+          "type": "single",
+          "session": "12-runtime",
+          "prompt": "Which Kubernetes audit level records the command passed to kubectl exec?",
+          "options": [
+            "None",
+            "Metadata",
+            "Request",
+            "RequestResponse"
+          ],
+          "answer": 3,
+          "explanation": "The exec command is in the request body, and only RequestResponse captures bodies for both request and response. Metadata records who and what resource, not the command line."
+        },
+        {
+          "id": "cld-t2-q08",
+          "type": "truefalse",
+          "session": "12-runtime",
+          "prompt": "Kubernetes audit logs record the system calls a process makes inside a container.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Audit logs record API server requests, not workload behaviour. Seeing a process open a file needs runtime telemetry such as eBPF, an LSM audit trail, or the container runtime's own logs."
+        },
+        {
+          "id": "cld-t2-q09",
+          "type": "single",
+          "session": "13-iac",
+          "prompt": "Why review the JSON plan output instead of grepping the Terraform source for risky settings?",
+          "options": [
+            "The plan is smaller than the source",
+            "The plan shows resolved values after variables, modules, and defaults, which is what will actually be applied",
+            "The plan includes provider credentials",
+            "The source cannot be parsed reliably"
+          ],
+          "answer": 1,
+          "explanation": "Source review misses defaults and values assembled from variables and modules. The plan is the resolved change set, so a public ACL inherited from a module shows up there even when the root module looks clean."
+        },
+        {
+          "id": "cld-t2-q10",
+          "type": "short",
+          "session": "13-iac",
+          "prompt": "Which Terraform file must never be committed because it can contain plaintext secret values?",
+          "answer": [
+            "terraform.tfstate",
+            "terraform.tfstate.backup",
+            "*.tfstate",
+            ".terraform/terraform.tfstate"
+          ],
+          "explanation": "State stores attribute values, including secrets marked sensitive. Sensitive only redacts CLI output; the value is still in state, so state belongs in an encrypted remote backend with restricted access."
+        },
+        {
+          "id": "cld-t2-q11",
+          "type": "single",
+          "session": "14-policy-as-code",
+          "prompt": "A conftest policy defines two deny rules and a plan violates both. What does conftest report?",
+          "options": [
+            "Only the first rule that fires",
+            "A single generic failure",
+            "Both deny messages, one per violated rule",
+            "Nothing, because deny rules are evaluated exclusively"
+          ],
+          "answer": 2,
+          "explanation": "Rego deny rules produce a set of messages, and all members are reported. Seeing every violation in one run is the point of policy-as-code; stopping at the first hides the rest of the repair work."
+        },
+        {
+          "id": "cld-t2-q12",
+          "type": "single",
+          "session": "15-ci-cd",
+          "prompt": "A workflow uses pull_request_target and checks out the pull request's head commit, then runs a build step with repository secrets available. What is the exposure?",
+          "options": [
+            "None, because pull_request_target does not run on forks",
+            "Untrusted code from the pull request runs with the base repository's secrets",
+            "Only the fork's own secrets are exposed",
+            "The secret is exposed only if the PR modifies the workflow file"
+          ],
+          "answer": 1,
+          "explanation": "pull_request_target runs in the base repository context with secrets, so checking out and executing the contributor's code hands that code the secrets. The safe pattern is to avoid running untrusted code in that context at all."
+        },
+        {
+          "id": "cld-t2-q13",
+          "type": "single",
+          "session": "16-supply-chain",
+          "prompt": "Why sign an image digest rather than its tag?",
+          "options": [
+            "Digests are shorter to type",
+            "Tags are mutable, so the same tag can point at different bytes later",
+            "Registries reject signatures on tags",
+            "Digests include the build timestamp"
+          ],
+          "answer": 1,
+          "explanation": "A tag is a pointer that can be moved; the digest is the content hash. Signing the digest binds the signature to exactly the bytes that run, and verification must compare the deployed digest."
+        }
+      ]
+    },
+    {
+      "id": "cld-t3",
+      "kind": "test",
+      "title": "Cloud Security Deep — Detection and architecture",
+      "weeks": [
+        "week-5",
+        "week-6"
+      ],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "cld-t3-q01",
+          "type": "single",
+          "session": "17-logging",
+          "prompt": "A trail records management events in one region. An investigator asks for S3 GetObject calls. Why are they absent?",
+          "options": [
+            "CloudTrail never records S3 reads",
+            "S3 object-level calls are data events and must be enabled separately",
+            "The trail's S3 bucket is in another account",
+            "GetObject is recorded only by VPC flow logs"
+          ],
+          "answer": 1,
+          "explanation": "Management events cover control-plane actions such as CreateBucket; object-level reads are data events, off by default because of volume and cost. The gap is a configuration choice, and it must be named in the coverage report."
+        },
+        {
+          "id": "cld-t3-q02",
+          "type": "truefalse",
+          "session": "17-logging",
+          "prompt": "Enabling CloudTrail log file validation prevents an attacker with write access to the trail bucket from deleting log files.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Validation produces digests that let you detect tampering after the fact; it does not prevent deletion. Prevention needs bucket policy, Object Lock, and least privilege on the log archive, which is why the archive account is separate."
+        },
+        {
+          "id": "cld-t3-q03",
+          "type": "single",
+          "session": "18-detection",
+          "prompt": "A rule fires on every role assumption into the production account, including the documented break-glass administrator. Which change reduces the noise without losing the attack?",
+          "options": [
+            "Delete the rule and rely on the provider's managed findings",
+            "Add a condition that excludes the break-glass role's session name and document the exclusion",
+            "Raise the alert threshold to ten per hour",
+            "Remove the account ID from the rule's scope"
+          ],
+          "answer": 1,
+          "explanation": "A narrow, documented exclusion keeps the behaviour visible for every other principal. Deleting the rule or raising thresholds hides the attack too, and managed findings do not replace a rule you can explain."
+        },
+        {
+          "id": "cld-t3-q04",
+          "type": "multi",
+          "session": "18-detection",
+          "prompt": "What must a detection rule carry so a colleague can maintain it without you?",
+          "options": [
+            "The logic in readable form",
+            "A stated false-positive hypothesis",
+            "Its data dependency and the effect of missing data",
+            "A severity score copied from a vendor"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "explanation": "Logic, a false-positive hypothesis, and a data dependency are what make a rule reviewable and testable. A copied severity score carries no local meaning and does not tell anyone when the rule is blind."
+        },
+        {
+          "id": "cld-t3-q05",
+          "type": "single",
+          "session": "19-ir",
+          "prompt": "A key is confirmed leaked, but the same key is the only credential the batch job uses to write to the audit bucket. What is the correct first move?",
+          "options": [
+            "Delete the key immediately to stop the attacker",
+            "Preserve and verify the audit path, then rotate to a new key while keeping the old one's activity observable",
+            "Disable the batch job and wait for the next business day",
+            "Rotate the key and delete the old audit logs to avoid confusion"
+          ],
+          "answer": 1,
+          "explanation": "Deleting the key can destroy the only route to the evidence and may halt the logging you need. Preserve first, then contain with a replacement credential, and keep the old principal's activity visible until the timeline is closed."
+        },
+        {
+          "id": "cld-t3-q06",
+          "type": "predict",
+          "session": "20-forensics",
+          "prompt": "An S3 object was fetched through a presigned URL. The access log shows a GET with no access key ID. How should the read be classified?",
+          "options": [
+            "Attributed to the bucket owner",
+            "Attributed to the key that signed the URL, from the log alone",
+            "Unattributed in the access log, with the signer pursued through the API audit trail",
+            "Discarded, because presigned reads are not real reads"
+          ],
+          "answer": 2,
+          "explanation": "The object access log records the requester of the HTTP request, not the signer of the URL. The signature was created earlier and may appear in another trail, so the honest label is unattributed until that link is found."
+        },
+        {
+          "id": "cld-t3-q07",
+          "type": "single",
+          "session": "21-multi-account",
+          "prompt": "An identity policy in a member account allows iam:CreateUser. An SCP on the account's OU denies iam:CreateUser. What is the result?",
+          "options": [
+            "Allow, because the identity policy is more specific",
+            "Deny, because the SCP filters the effective permission",
+            "Allow, because SCPs apply only to the management account",
+            "Deny only if the caller is the root user"
+          ],
+          "answer": 1,
+          "explanation": "SCPs set the maximum available permissions for accounts in scope, and an explicit deny in an SCP wins. The identity policy can only grant within that ceiling, never above it."
+        },
+        {
+          "id": "cld-t3-q08",
+          "type": "multi",
+          "session": "21-multi-account",
+          "prompt": "Which statements about service control policies are true?",
+          "options": [
+            "They can deny actions even for the account's administrator",
+            "They can grant permissions an identity policy does not grant",
+            "They do not apply to the management account",
+            "They can restrict which regions are usable"
+          ],
+          "answer": [
+            0,
+            2,
+            3
+          ],
+          "explanation": "SCPs are guardrails, not grants: they filter what identity policies allow. They do not apply to the management account and can restrict regions or services, which is exactly why the management account holds no workloads."
+        },
+        {
+          "id": "cld-t3-q09",
+          "type": "single",
+          "session": "22-multi-cloud",
+          "prompt": "What is the strongest evidence that a control is equivalent across two providers?",
+          "options": [
+            "The controls share the same name in both consoles",
+            "The same negative test produces the same preventive outcome on both",
+            "Both providers document the feature in the same category",
+            "Both are covered by the same auditor"
+          ],
+          "answer": 1,
+          "explanation": "Names and categories drift; behaviour is the claim. Running the same denial test and getting the same refusal is evidence, and where the default differs the mapping must say so rather than asserting equivalence."
+        },
+        {
+          "id": "cld-t3-q10",
+          "type": "single",
+          "session": "23-cost-risk",
+          "prompt": "A finding is internet-exposed and grants administrative impact, but remediation is expensive. What should the ranking gate do?",
+          "options": [
+            "Defer it because the cost is high",
+            "Rank it low because exploitation is not confirmed",
+            "Refuse to defer it and require a dated remediation or a compensating control",
+            "Close it as accepted risk without an owner"
+          ],
+          "answer": 2,
+          "explanation": "Exposure plus administrative impact is the combination that ends in a full account compromise. Cost can change the order of work but not the decision to leave the path open; acceptance needs an owner, a compensating control, and a review date."
+        },
+        {
+          "id": "cld-t3-q11",
+          "type": "single",
+          "session": "24-capstone",
+          "prompt": "What makes the capstone evidence pack checkable by a stranger?",
+          "options": [
+            "A slide deck summarising the findings",
+            "Raw log lines and command output that reproduce each finding from a clean checkout",
+            "Screenshots of the console at the time of the incident",
+            "A statement that the controls are enabled"
+          ],
+          "answer": 1,
+          "explanation": "Reproduction is the test: a clean machine, the committed inputs, the same commands, the same result. Screenshots and summaries cannot be re-run, and an assertion that a control is enabled is not evidence of its behaviour."
+        }
+      ]
+    },
+    {
+      "id": "cld-t4",
+      "kind": "test",
+      "title": "Cloud Security Deep — Identity to capstone",
+      "weeks": [
+        "week-1",
+        "week-6"
+      ],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "cld-t4-q01",
+          "type": "single",
+          "session": "01-iam",
+          "prompt": "A role has an identity policy allowing s3:*, a permissions boundary allowing only s3:GetObject, and a bucket policy allowing s3:PutObject. Which S3 action can the role perform?",
+          "options": [
+            "GetObject only",
+            "PutObject only",
+            "Both",
+            "Neither"
+          ],
+          "answer": 0,
+          "explanation": "The boundary caps the identity grant at GetObject; the bucket policy grants PutObject to the principal but the boundary still filters the effective permission. Grants intersect, and the boundary is the smaller set."
+        },
+        {
+          "id": "cld-t4-q02",
+          "type": "single",
+          "session": "02-least-privilege",
+          "prompt": "Which input is the most defensible basis for removing an unused permission?",
+          "options": [
+            "A vendor's recommended policy for the service",
+            "A full observation window plus the workload owner's confirmation that no periodic job needs it",
+            "The permission looks dangerous in a scanner report",
+            "A colleague's memory of the last deployment"
+          ],
+          "answer": 1,
+          "explanation": "Least privilege is an evidence claim: observed use over a representative window, plus the owner's knowledge of rare paths. Scanner severity and memory are hypotheses, not evidence about this workload."
+        },
+        {
+          "id": "cld-t4-q03",
+          "type": "single",
+          "session": "03-federation",
+          "prompt": "An OIDC trust policy is scoped by audience but not subject. Which additional condition most directly binds it to one workload?",
+          "options": [
+            "aws:SourceIp",
+            "The token's sub claim, matched exactly",
+            "aws:RequestedRegion",
+            "The provider's discovery URL"
+          ],
+          "answer": 1,
+          "explanation": "The subject names the workload identity, such as a repository and ref or a service account. Source IP is not stable for hosted CI, region is unrelated, and the discovery URL is the same for every workload on the provider."
+        },
+        {
+          "id": "cld-t4-q04",
+          "type": "multi",
+          "session": "04-privilege-escalation",
+          "prompt": "Which combinations form a privilege-escalation primitive on their own?",
+          "options": [
+            "iam:PassRole plus lambda:CreateFunction",
+            "iam:CreatePolicyVersion on a policy attached to yourself",
+            "iam:AttachUserPolicy on your own user",
+            "s3:ListBucket on a bucket you own"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "explanation": "The first three let a principal obtain permissions it was not granted: run as a role, rewrite its own policy, or attach a broader one. Listing your own bucket changes no authorization decision."
+        },
+        {
+          "id": "cld-t4-q05",
+          "type": "single",
+          "session": "21-multi-account",
+          "prompt": "A workload account needs an exception to an OU-level SCP for one break-glass role. Where does the exception belong?",
+          "options": [
+            "A new SCP denying everything except that role, attached to the account",
+            "An identity policy on the role, because identity policies override SCPs",
+            "A condition in the SCP scoped to the role, or a documented detachment with a review date",
+            "The management account's root user"
+          ],
+          "answer": 2,
+          "explanation": "Guardrails need a narrow, auditable exception path. Identity policy cannot override an SCP, and a broad deny-everything SCP creates a second outage; the exception must be scoped and reviewed."
+        },
+        {
+          "id": "cld-t4-q06",
+          "type": "single",
+          "session": "22-multi-cloud",
+          "prompt": "Two providers both offer a 'private bucket' feature. What must a control map record before calling them equivalent?",
+          "options": [
+            "The console location of each setting",
+            "Whether the default blocks public access or merely permits blocking it",
+            "The marketing name of each feature",
+            "The provider's market share"
+          ],
+          "answer": 1,
+          "explanation": "Default behaviour is where equivalence usually breaks: a control that is on by default and one that must be enabled per resource fail differently. The map has to state the default and the test that proves it."
+        },
+        {
+          "id": "cld-t4-q07",
+          "type": "truefalse",
+          "session": "23-cost-risk",
+          "prompt": "When twelve findings compete for one engineer-week, fixing the cheapest first is a defensible ranking.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Cost is the denominator, not the ordering key. Exposure and blast radius decide whether a finding can wait at all; cheap-first sequencing leaves the account-compromise path open because it is expensive to close."
+        },
+        {
+          "id": "cld-t4-q08",
+          "type": "short",
+          "session": "24-capstone",
+          "prompt": "The capstone asks you to defend one attack path. What single artifact turns the claim 'we would detect it' into a testable statement?",
+          "answer": [
+            "A detection rule and a labelled replay of the attack events with timestamps",
+            "A screenshot of the provider's managed detector console",
+            "A list of enabled services",
+            "A risk register entry"
+          ],
+          "explanation": "A rule plus a labelled replay shows the exact input, the expected alert, and the observed one, so a reviewer can rerun it. Managed-console screenshots and service lists assert coverage without testing it."
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "cld-final",
+    "kind": "exam",
+    "title": "Cloud Security Deep — final",
+    "pass": 0.8,
+    "minutes": 60,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "cld-final-q01",
+        "type": "single",
+        "session": "01-iam",
+        "prompt": "A request is allowed by an identity policy and by a resource policy, and denied by a permissions boundary. What is the effective decision?",
+        "options": [
+          "Allow, because two policies agree",
+          "Deny, because the boundary is part of the intersection",
+          "Allow, because resource policies bypass boundaries",
+          "Deny only for cross-account requests"
+        ],
+        "answer": 1,
+        "explanation": "Every applicable filter must allow. The boundary removes the action from the maximum permission set, so the grants below it cannot re-add it."
+      },
+      {
+        "id": "cld-final-q02",
+        "type": "single",
+        "session": "02-least-privilege",
+        "prompt": "A derived policy from logs omits s3:PutObject for a nightly export. What is the correct response?",
+        "options": [
+          "Add s3:* so future exports work",
+          "Add s3:PutObject on the specific export prefix and record the owner's confirmation",
+          "Remove the export job",
+          "Ignore it; the job can run with a broader role"
+        ],
+        "answer": 1,
+        "explanation": "The gap is evidence that the observation window missed a periodic path. The fix is the narrow permission on the known resource, not a wildcard that recreates the original problem."
+      },
+      {
+        "id": "cld-final-q03",
+        "type": "single",
+        "session": "03-federation",
+        "prompt": "Which claim prevents a token from a different repository on the same OIDC provider from assuming a role?",
+        "options": [
+          "iss",
+          "aud",
+          "sub",
+          "exp"
+        ],
+        "answer": 2,
+        "explanation": "The subject identifies the workload. Issuer and audience are shared across all workloads on that provider, and expiry limits lifetime rather than identity."
+      },
+      {
+        "id": "cld-final-q04",
+        "type": "single",
+        "session": "04-privilege-escalation",
+        "prompt": "A principal can create a policy version on a policy attached to its own role. What does that enable?",
+        "options": [
+          "Nothing without iam:PassRole",
+          "It can rewrite its own permissions, including granting administrative actions",
+          "It can only change the policy description",
+          "It can rotate its access keys"
+        ],
+        "answer": 1,
+        "explanation": "CreatePolicyVersion changes the policy document that is already attached, so the principal can grant itself anything the policy can express. A deny-list on policy-write actions is a common guardrail."
+      },
+      {
+        "id": "cld-final-q05",
+        "type": "single",
+        "session": "05-networking",
+        "prompt": "A network ACL allows inbound 443 and outbound 443 but no ephemeral range. Which flow fails?",
+        "options": [
+          "Client to server on 443",
+          "Server to client on the response path",
+          "Both directions",
+          "Neither, because the ACL is stateful"
+        ],
+        "answer": 1,
+        "explanation": "The ACL is stateless, so the server's response from an ephemeral port needs its own outbound rule. The inbound request is permitted, which is why the failure looks like a timeout rather than a refusal."
+      },
+      {
+        "id": "cld-final-q06",
+        "type": "single",
+        "session": "06-compute",
+        "prompt": "Which control most directly limits credential theft through an SSRF bug on an instance?",
+        "options": [
+          "Requiring IMDSv2 with a hop limit of 1 and a scoped instance role",
+          "Attaching an administrator role so the app never fails",
+          "Disabling the instance profile and embedding keys in user-data",
+          "Allowing IMDSv1 for legacy libraries"
+        ],
+        "answer": 0,
+        "explanation": "IMDSv2 raises the cost of forgery, the hop limit blocks proxied access, and a scoped role bounds what a successful theft yields. Embedded keys make the exposure worse, not better."
+      },
+      {
+        "id": "cld-final-q07",
+        "type": "single",
+        "session": "07-storage",
+        "prompt": "Which combination keeps a bucket private while allowing one role to read one object?",
+        "options": [
+          "Public read ACL plus an IP restriction",
+          "Block Public Access, owner-enforced object ownership, and a bucket policy granting the role's ARN",
+          "A presigned URL committed to the repository",
+          "Disabling versioning and encryption"
+        ],
+        "answer": 1,
+        "explanation": "BPA blocks public policy, object ownership removes ACL-based grants, and a principal-scoped policy grants exactly the role. A committed presigned URL is a bearer credential with no identity."
+      },
+      {
+        "id": "cld-final-q08",
+        "type": "single",
+        "session": "08-secrets",
+        "prompt": "After rotating a database password, what must happen for a running client to keep working?",
+        "options": [
+          "The client must be redeployed with the new password in an environment variable",
+          "The client must re-read the AWSCURRENT version, and the database must accept the new credential before the old is retired",
+          "The old version must be deleted immediately",
+          "The KMS key must be rotated at the same time"
+        ],
+        "answer": 1,
+        "explanation": "Rotation is a sequence: create the new credential, make it valid, move AWSCURRENT, let clients refresh, then retire the old. Skipping the overlap causes an outage that looks like a secret-store failure."
+      },
+      {
+        "id": "cld-final-q09",
+        "type": "single",
+        "session": "09-containers",
+        "prompt": "Which runtime setting most directly prevents a compromised process from gaining new privileges through a setuid binary?",
+        "options": [
+          "--read-only",
+          "--no-new-privileges",
+          "--rm",
+          "--network none"
+        ],
+        "answer": 1,
+        "explanation": "no-new-privileges blocks execve from gaining privilege through setuid or file capabilities. A read-only filesystem and no network reduce impact but do not stop the privilege transition."
+      },
+      {
+        "id": "cld-final-q10",
+        "type": "single",
+        "session": "10-kubernetes",
+        "prompt": "Which Kubernetes object grants a service account permission to read pods in exactly one namespace?",
+        "options": [
+          "ClusterRole plus ClusterRoleBinding",
+          "Role in the namespace plus RoleBinding in the namespace",
+          "Role in the namespace plus ClusterRoleBinding",
+          "A NetworkPolicy selecting the pods"
+        ],
+        "answer": 1,
+        "explanation": "A Role is namespaced and a RoleBinding in the same namespace grants it there only. ClusterRoleBinding would extend a ClusterRole cluster-wide, and NetworkPolicy controls traffic, not API authorization."
+      },
+      {
+        "id": "cld-final-q11",
+        "type": "predict",
+        "session": "11-admission",
+        "prompt": "A pod violates the restricted Pod Security Standard but the namespace is labelled enforce: baseline. What happens?",
+        "options": [
+          "The pod is rejected",
+          "The pod is admitted, and the violation is recorded in the audit annotations",
+          "The pod is admitted only if it has a seccomp profile",
+          "The namespace is relabelled automatically"
+        ],
+        "answer": 1,
+        "explanation": "Admission enforces the level in the label, and baseline is more permissive than restricted. The restricted violation is visible in the audit annotation but does not block; that is why the label itself needs review."
+      },
+      {
+        "id": "cld-final-q12",
+        "type": "single",
+        "session": "12-runtime",
+        "prompt": "Which source shows that someone ran a shell inside a running pod?",
+        "options": [
+          "Kubernetes audit log entry for the pods/exec subresource",
+          "The pod's readiness probe history",
+          "The node's kubelet configuration",
+          "The container image's entrypoint"
+        ],
+        "answer": 0,
+        "explanation": "The exec subresource is an API call, so it appears in the audit log with the requesting identity and command when the level captures request bodies. Image and probe data say nothing about who entered the running container."
+      },
+      {
+        "id": "cld-final-q13",
+        "type": "single",
+        "session": "13-iac",
+        "prompt": "A Terraform module defaults a bucket ACL to public-read, and the root module does not set it. Where does the risk appear?",
+        "options": [
+          "Only in the module's source code",
+          "In the resolved plan, as an attribute value on the bucket resource",
+          "Only after apply, in the provider console",
+          "In the state file but not the plan"
+        ],
+        "answer": 1,
+        "explanation": "Defaults and module inputs are resolved into the plan, so the plan shows the public ACL even when the root configuration looks innocuous. That is why the review gate parses plan JSON."
+      },
+      {
+        "id": "cld-final-q14",
+        "type": "single",
+        "session": "14-policy-as-code",
+        "prompt": "What does an empty deny set from a Rego policy mean in conftest?",
+        "options": [
+          "The policy failed to load",
+          "No rule matched, so the input passes",
+          "The input was skipped",
+          "The policy is missing a default allow"
+        ],
+        "answer": 1,
+        "explanation": "Deny rules are a set of violations; empty means none. A missing or unloadable policy is a separate error, which is why the pipeline checks that the expected rules actually ran."
+      },
+      {
+        "id": "cld-final-q15",
+        "type": "single",
+        "session": "15-ci-cd",
+        "prompt": "Which change removes long-lived cloud credentials from a CI pipeline?",
+        "options": [
+          "Storing the key in an encrypted repository secret",
+          "Federating the pipeline's OIDC identity to a role with short-lived credentials and a subject condition",
+          "Restricting the key to the runner's IP range",
+          "Rotating the key every ninety days"
+        ],
+        "answer": 1,
+        "explanation": "OIDC replaces the stored secret with a token minted per job and scoped by trust conditions. Encrypted storage, IP allowlists, and rotation reduce exposure but the credential still exists and still leaks."
+      },
+      {
+        "id": "cld-final-q16",
+        "type": "single",
+        "session": "16-supply-chain",
+        "prompt": "A deployment verifies a cosign signature over the image digest. What attack does this still not stop?",
+        "options": [
+          "Replacing the image bytes after signing",
+          "A signed image that contains a vulnerable dependency",
+          "Retagging the image to a different digest",
+          "Pushing an unsigned image to production"
+        ],
+        "answer": 1,
+        "explanation": "Signing proves origin and integrity, not quality. A correctly signed image built from vulnerable or malicious source passes verification, which is why SBOM review and source controls are separate layers."
+      },
+      {
+        "id": "cld-final-q17",
+        "type": "single",
+        "session": "17-logging",
+        "prompt": "Which gap is most likely to hide an S3 data theft from a trail that only records management events?",
+        "options": [
+          "The trail is in one region",
+          "GetObject calls are data events and are not recorded",
+          "The bucket has versioning enabled",
+          "The trail uses log file validation"
+        ],
+        "answer": 1,
+        "explanation": "Object reads are data events, disabled by default. A theft of many objects can leave the management-event trail completely quiet, which is a coverage claim the design must state explicitly."
+      },
+      {
+        "id": "cld-final-q18",
+        "type": "single",
+        "session": "18-detection",
+        "prompt": "A detection rule references a field that the log source stopped emitting. What should the rule do?",
+        "options": [
+          "Stay silent, because no alert means no incident",
+          "Emit a no-data or schema-drift signal so the blindness is visible",
+          "Fall back to a wildcard match on the whole event",
+          "Delete itself"
+        ],
+        "answer": 1,
+        "explanation": "A rule that cannot evaluate is blind, not clean. Schema-drift and no-data alerts turn a silent control failure into something an operator can fix."
+      },
+      {
+        "id": "cld-final-q19",
+        "type": "single",
+        "session": "19-ir",
+        "prompt": "Why does evidence preservation come before containment in a cloud credential incident?",
+        "options": [
+          "Because containment is optional",
+          "Because deleting the credential or instance can destroy the only record of what the attacker did",
+          "Because providers require a ticket first",
+          "Because logs are only retained for one hour"
+        ],
+        "answer": 1,
+        "explanation": "Containment often removes the resource that holds the evidence. Capture logs, snapshots, and configuration first, then contain, so the timeline survives the response."
+      },
+      {
+        "id": "cld-final-q20",
+        "type": "single",
+        "session": "20-forensics",
+        "prompt": "What is the defensible conclusion when an object read has no access key in the S3 access log?",
+        "options": [
+          "The bucket owner performed the read",
+          "The read came from a presigned URL or other unauthenticated-at-request path and cannot be attributed from that log alone",
+          "The log is corrupt",
+          "The object was never read"
+        ],
+        "answer": 1,
+        "explanation": "Access logs record the HTTP requester, not the signer. Presigned URLs and anonymous grants hide the principal, so attribution needs the API audit trail or the signing identity."
+      },
+      {
+        "id": "cld-final-q21",
+        "type": "single",
+        "session": "21-multi-account",
+        "prompt": "Why should workload accounts live in OUs rather than at the organisation root?",
+        "options": [
+          "Root-level accounts are cheaper",
+          "SCPs attach to OUs and inherit, so guardrails apply by placement instead of per account",
+          "The root has no service quotas",
+          "OUs disable CloudTrail"
+        ],
+        "answer": 1,
+        "explanation": "Placement is the control surface: an account added to a guarded OU inherits every SCP attached there. Flat placement means every new account needs individual guardrails and one omission is a gap."
+      },
+      {
+        "id": "cld-final-q22",
+        "type": "multi",
+        "session": "22-multi-cloud",
+        "prompt": "Which are valid evidence that a control behaves the same on AWS, GCP, and Azure?",
+        "options": [
+          "The same denial test fails identically on all three",
+          "The control's default state is documented and matches",
+          "The feature has the same name in each console",
+          "The audit record for a violation contains the same fields"
+        ],
+        "answer": [
+          0,
+          1,
+          3
+        ],
+        "explanation": "Behaviour, defaults, and evidence shape are testable claims; a shared name is marketing. Naming differences are fine as long as the negative test and the log evidence line up."
+      },
+      {
+        "id": "cld-final-q23",
+        "type": "truefalse",
+        "session": "23-cost-risk",
+        "prompt": "A control that costs more than the expected loss it prevents should be skipped without further discussion.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answer": false,
+        "explanation": "The comparison is an input to a decision, not the decision. The reasoning, assumptions, residual risk, owner, and review date have to be recorded, and some exposures cannot be accepted at any price."
+      },
+      {
+        "id": "cld-final-q24",
+        "type": "short",
+        "session": "24-capstone",
+        "prompt": "Name the artifact that lets a reviewer rerun your capstone's central detection claim without your cluster.",
+        "answer": [
+          "A labelled event fixture plus the detection rule and the command that replays it",
+          "A dashboard screenshot",
+          "A written summary of the incident",
+          "The provider's compliance report"
+        ],
+        "explanation": "A fixture, a rule, and a replay command are a reproducible test. Screenshots and prose cannot be executed, so they cannot distinguish a detection that works from one that was never exercised."
+      },
+      {
+        "id": "cld-final-q25",
+        "type": "multi",
+        "session": "24-capstone",
+        "prompt": "Which properties must the defended estate demonstrate end to end?",
+        "options": [
+          "A seeded escalation path is blocked at a named hop",
+          "The remaining attack steps produce tested alerts with timestamps",
+          "Every control is enabled, so no further review is needed",
+          "A compliant change and the break-glass baseline pass without alerts"
+        ],
+        "answer": [
+          0,
+          1,
+          3
+        ],
+        "explanation": "Block, detect, and not-over-block are the three claims a defence has to show. 'Everything is enabled' is an assertion about configuration, not evidence about behaviour, and it is exactly what an attacker tests."
+      }
+    ]
+  }
+}

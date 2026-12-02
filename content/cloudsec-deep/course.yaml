@@ -1,0 +1,700 @@
+slug: cloudsec-deep
+title: Cloud Security Deep
+tagline: Build an estate that can say no, and prove it
+description: >
+  Twenty-four sessions across six weeks: identity, network and storage
+  boundaries, containers and Kubernetes, policy-as-code and supply chain,
+  detection and incident response, then a multi-account design you defend with
+  evidence. Every lab runs locally on resources you own — LocalStack for AWS
+  APIs, MinIO for object storage, kind for Kubernetes, OPA for policy, and
+  checked-in event fixtures where a managed service has no emulator, with the
+  substitute named in the session. No shared accounts, no live targets.
+accent: "#7dcfff"
+language: security
+status: next
+group: Security
+order: 32
+focus: [iam, cloud-native, detection]
+track: cloudsec
+variant: deep
+level: intermediate
+prerequisites: [cloudsec-quick, linux-admin-deep, networking]
+hours: 96
+outcome: "Design and defend a multi-account cloud estate with policy-as-code and tested detection."
+capstone: 24-capstone
+weeks:
+  - slug: week-1
+    title: Identity
+    subtitle: who can do what
+    outcome: Predict an authorization decision, then narrow it without breaking the legitimate caller.
+    sessions:
+      - slug: 01-iam
+        title: IAM policy evaluation
+        day: 1
+        minutes: 90
+        type: build
+        objective: Predict the effective permission for a request by evaluating identity, resource, boundary, and session policy together.
+        build: >-
+          In `estate/01-iam/`, create two users, one role with a permissions
+          boundary, and a bucket with a resource policy that denies one prefix.
+          Then write `who-can.sh`, which calls the API as each principal against
+          six request targets and writes a decision table. The table must show
+          every combination, not just the ones you expected to allow.
+        done_when:
+          - the decision table covers six principal-and-resource pairs and matches the observed AccessDenied errors
+          - an explicit Deny in the bucket policy beats an identity Allow on the same prefix
+          - removing the boundary flips exactly one row from Deny to Allow and no other row changes
+        sources:
+          - title: AWS IAM — Security best practices
+            url: https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+            kind: primary
+          - title: AWS IAM — Policy evaluation logic
+            url: https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
+            kind: primary
+          - title: LocalStack — IAM
+            url: https://docs.localstack.cloud/user-guide/aws/iam/
+            kind: practice
+      - slug: 02-least-privilege
+        title: Least privilege from evidence
+        day: 2
+        minutes: 90
+        type: build
+        objective: Derive a least-privilege policy from observed access and verify that unobserved actions fail closed.
+        build: >-
+          Run a small workload against LocalStack with an over-broad key, export
+          its CloudTrail records, and write `estate/02-least-privilege/derive.py`
+          to emit a policy containing only the observed actions on the observed
+          ARNs. Attach the generated policy to a fresh principal and replay the
+          workload. The generator must refuse to invent a resource wildcard when
+          the log has a concrete ARN.
+        done_when:
+          - the replay of recorded calls succeeds under the derived policy
+          - an action that never appeared in the log returns AccessDenied
+          - derive.py exits non-zero on a log entry with a missing resource ARN instead of widening to "*"
+        sources:
+          - title: AWS IAM — Access Analyzer
+            url: https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html
+            kind: primary
+          - title: AWS IAM — Testing policies
+            url: https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_testing-policies.html
+            kind: primary
+          - title: CloudGoat — vulnerable AWS scenarios you deploy yourself
+            url: https://github.com/RhinoSecurityLabs/cloudgoat
+            kind: practice
+      - slug: 03-federation
+        title: Federation and trust policies
+        day: 3
+        minutes: 90
+        type: build
+        objective: Write a role trust policy that only one external workload can assume, and prove it rejects a look-alike.
+        build: >-
+          Write `estate/03-federation/trust.json` for a CI workload using an OIDC
+          provider, pinning issuer, audience, and subject. Then write
+          `check.py`, which evaluates four token claim sets against the trust
+          policy — the intended job, a second repository on the same issuer, a
+          token from another issuer, and a wildcard subject — and prints
+          ALLOW or DENY per case.
+        done_when:
+          - only the intended claim set evaluates to ALLOW, with the matched condition named
+          - a token from the same issuer but a different repository subject is denied
+          - replacing the subject condition with a prefix wildcard is reported as a failing case, not a pass
+        sources:
+          - title: AWS IAM — Identity providers and federation
+            url: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers.html
+            kind: primary
+          - title: AWS IAM — Temporary security credentials
+            url: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html
+            kind: primary
+          - title: GitHub — OIDC hardening for cloud deployments
+            url: https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect
+            kind: practice
+      - slug: 04-privilege-escalation
+        title: Privilege-escalation paths
+        day: 4
+        minutes: 90
+        type: build
+        objective: Find a multi-hop privilege-escalation path in an IAM policy set and close it without breaking the legitimate action.
+        build: >-
+          Export the policies from your LocalStack account and write
+          `estate/04-privesc/paths.py` to build a principal-to-action graph over
+          known escalation primitives — creating a policy version, passing a
+          role to a compute service, chaining role assumption. It prints the
+          shortest path from a low-privilege user to an administrative action.
+          Fix one edge, re-run, and show the path is gone while the intended
+          workflow still runs.
+        done_when:
+          - the tool prints an ordered path of at least three hops with the action that enables each hop
+          - after the fix the same query returns no path, and the legitimate workflow still succeeds
+          - a policy that grants the action only under a restrictive condition is not reported as an edge
+        sources:
+          - title: AWS IAM — Identity-based and resource-based policies
+            url: https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html
+            kind: primary
+          - title: MITRE ATT&CK — Cloud matrix
+            url: https://attack.mitre.org/matrices/enterprise/cloud/
+            kind: primary
+          - title: flaws.cloud — self-hosted AWS CTF
+            url: http://flaws.cloud/
+            kind: practice
+  - slug: week-2
+    title: Infrastructure
+    subtitle: the network is code
+    outcome: Draw a boundary, prove what crosses it, and show what the logs would miss.
+    sessions:
+      - slug: 05-networking
+        title: Layered network filtering
+        day: 5
+        minutes: 90
+        type: build
+        objective: Explain which of two flows a security group and a network ACL each permit, and prove one denial with a rule trace.
+        build: >-
+          Create a VPC with public and private subnets, an application security
+          group that references itself, and a network ACL with an explicit
+          ephemeral-port range. Export the configuration, then write
+          `estate/05-networking/reach.py` to evaluate a list of flows against
+          both layers and print the deciding rule for each layer. Include one
+          flow that the security group allows and the ACL drops on the return
+          path.
+        done_when:
+          - the flow report names the exact rule and line that decides each of six flows
+          - a flow allowed inbound by the security group is denied because the ACL lacks the ephemeral return range
+          - VPC flow log configuration is shown covering every ENI in both subnets
+        sources:
+          - title: AWS VPC — Security groups
+            url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
+            kind: primary
+          - title: AWS VPC — Network ACLs
+            url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html
+            kind: primary
+          - title: LocalStack — EC2
+            url: https://docs.localstack.cloud/user-guide/aws/ec2/
+            kind: practice
+      - slug: 06-compute
+        title: Instance metadata hardening
+        day: 6
+        minutes: 90
+        type: build
+        objective: Harden an instance launch so credentials cannot come from IMDSv1 and the instance role reads exactly one bucket.
+        build: >-
+          Write `estate/06-compute/launch.json` for a launch template that
+          requires IMDSv2, sets a hop limit of one, and attaches a role scoped to
+          one bucket prefix. Write `check_launch.py` to reject a template with
+          optional tokens, a hop limit above one, or user-data containing
+          anything that looks like a credential. Create the template in
+          LocalStack and run the gate against both a good and a bad template.
+        done_when:
+          - the good template is accepted and the created template reports HttpTokens required
+          - a template with an access key in user-data is rejected with the offending line quoted
+          - the attached role policy lists exactly one bucket ARN and no wildcard action
+        sources:
+          - title: AWS EC2 — Instance metadata service configuration
+            url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html
+            kind: primary
+          - title: AWS EC2 — Security
+            url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security.html
+            kind: primary
+          - title: flaws.cloud — SSRF and metadata lessons, self-hosted
+            url: http://flaws.cloud/
+            kind: practice
+      - slug: 07-storage
+        title: Object storage exposure
+        day: 7
+        minutes: 90
+        type: build
+        objective: Make a bucket unreadable to the internet while still serving one object to one role.
+        build: >-
+          Build two buckets in LocalStack or MinIO: a private bucket with Block
+          Public Access, versioning, TLS-only and encryption-required policies,
+          and one object granted to a single role by principal ARN. Write
+          `estate/07-storage/probe.sh` that tries an anonymous read, a read as
+          the role, a plaintext PutObject, and an unencrypted upload. Record the
+          status code and error code for each.
+        done_when:
+          - the anonymous read returns 403 and the role read returns the object bytes
+          - PutObject without the encryption header is denied by policy, not by client convention
+          - deleting the bucket policy restores anonymous access, proving the test actually exercised it
+        sources:
+          - title: AWS S3 — Block Public Access
+            url: https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html
+            kind: primary
+          - title: AWS S3 — Security best practices
+            url: https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html
+            kind: primary
+          - title: MinIO — Linux documentation
+            url: https://min.io/docs/minio/linux/index.html
+            kind: practice
+      - slug: 08-secrets
+        title: Secret rotation
+        day: 8
+        minutes: 90
+        type: build
+        objective: Move one credential out of configuration into a managed secret and rotate it without downtime.
+        build: >-
+          In `estate/08-secrets/`, store a database password in Secrets Manager
+          under a KMS key you create, and write a client that fetches the
+          AWSCURRENT version at start and on refresh. Implement a rotation
+          script that writes a new version, moves the AWSCURRENT label, and
+          leaves the old value under AWSPREVIOUS. Demonstrate a restart picking
+          up the new credential without editing a file.
+        done_when:
+          - the client reads the secret at runtime and no credential appears in code, env, or image layers
+          - after rotation a restarted client authenticates with the new version while the old version is rejected
+          - a commit containing a pattern-matched credential is blocked by the pre-commit check
+        sources:
+          - title: AWS Secrets Manager — What is Secrets Manager
+            url: https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html
+            kind: primary
+          - title: AWS KMS — Overview
+            url: https://docs.aws.amazon.com/kms/latest/developerguide/overview.html
+            kind: primary
+          - title: LocalStack — Secrets Manager
+            url: https://docs.localstack.cloud/user-guide/aws/secretsmanager/
+            kind: practice
+  - slug: week-3
+    title: Containers
+    subtitle: isolation at every layer
+    outcome: Run a workload with the least privilege the platform can give it, and see attempts to leave.
+    sessions:
+      - slug: 09-containers
+        title: Container isolation
+        day: 9
+        minutes: 90
+        type: build
+        objective: Build and verify a container that cannot write its root filesystem, gain privileges, or reach the host daemon.
+        build: >-
+          Write a Dockerfile that runs as a fixed non-root UID with no shell
+          utilities in the final layer, and a run configuration with a read-only
+          root filesystem, dropped capabilities, no-new-privileges, and a tmpfs
+          for the one writable path. Then write `estate/09-containers/verify.sh`
+          that runs the image and asserts UID, capability set, a failed root
+          write, and absent docker socket.
+        done_when:
+          - verify.sh prints the runtime UID, an empty effective capability set, and a failed write to /
+          - the image contains no package manager or shell, proven by a failed exec of /bin/sh
+          - a second run with --privileged and a mounted docker socket is refused by the script, not merely discouraged
+        sources:
+          - title: Docker — Engine security
+            url: https://docs.docker.com/engine/security/
+            kind: primary
+          - title: NIST SP 800-190 — Application container security guide
+            url: https://csrc.nist.gov/pubs/sp/800/190/final
+            kind: primary
+          - title: OWASP — Docker security cheat sheet
+            url: https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html
+            kind: practice
+      - slug: 10-kubernetes
+        title: Namespace isolation
+        day: 10
+        minutes: 90
+        type: build
+        objective: Constrain a workload with namespace RBAC and default-deny networking, then prove both denials.
+        build: >-
+          Create a kind cluster and a namespace with a Role that can read pods
+          and configmaps but not secrets, plus a default-deny NetworkPolicy and
+          one allow rule between two labelled pods. Test with
+          `kubectl auth can-i --as` for the service account and with a client
+          pod that tries to reach a service in another namespace.
+        done_when:
+          - the can-i matrix shows get pods allowed and get secrets denied for the service account
+          - the cross-namespace request times out while the labelled in-namespace request succeeds
+          - the default service account cannot create pods, and the denial appears in the API server response
+        sources:
+          - title: Kubernetes — Security
+            url: https://kubernetes.io/docs/concepts/security/
+            kind: primary
+          - title: Kubernetes — RBAC good practices
+            url: https://kubernetes.io/docs/concepts/security/rbac-good-practices/
+            kind: primary
+          - title: kind — Quick start
+            url: https://kind.sigs.k8s.io/docs/user/quick-start/
+            kind: practice
+      - slug: 11-admission
+        title: Admission control
+        day: 11
+        minutes: 90
+        type: build
+        objective: Block a non-compliant pod at admission and prove the same rule offline before it reaches the cluster.
+        build: >-
+          Label a namespace for the restricted Pod Security Standard and confirm
+          a privileged pod is rejected by the API server. Then write a Rego
+          policy in `estate/11-admission/` that rejects images tagged latest and
+          pods without runAsNonRoot, with `opa test` cases for both outcomes.
+          Run the same policy through conftest against the manifests in CI.
+        done_when:
+          - the privileged pod is rejected with the PodSecurity violation message recorded
+          - opa test passes two allow cases and two deny cases with distinct messages
+          - conftest fails the bad manifest and passes the good one using the same policy file
+        sources:
+          - title: Kubernetes — Pod Security Admission
+            url: https://kubernetes.io/docs/concepts/security/pod-security-admission/
+            kind: primary
+          - title: Kubernetes — Pod Security Standards
+            url: https://kubernetes.io/docs/concepts/security/pod-security-standards/
+            kind: primary
+          - title: OPA — Policy playground
+            url: https://play.openpolicyagent.org/
+            kind: practice
+      - slug: 12-runtime
+        title: Runtime visibility
+        day: 12
+        minutes: 90
+        type: build
+        objective: Reconstruct who ran a command inside a pod from audit logs and alert only where policy says it matters.
+        build: >-
+          Enable API server audit logging on a kind cluster with a policy that
+          records pods/exec at RequestResponse and pod creation at Metadata.
+          Write `estate/12-runtime/exec_report.py` to parse the audit log and
+          emit one record per exec with user, namespace, pod, and command.
+          Allowlist a sandbox namespace, then prove an exec there produces no
+          alert while the same action in the app namespace does.
+        done_when:
+          - the report contains the exec command, the requesting identity, and the target container
+          - an exec in the allowlisted namespace is parsed but not alerted
+          - a pod created with a hostPath mount is flagged from the audit record, not from a later scan
+        sources:
+          - title: Kubernetes — Auditing
+            url: https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/
+            kind: primary
+          - title: Kubernetes — Securing a cluster
+            url: https://kubernetes.io/docs/tasks/administer-cluster/securing-a-cluster/
+            kind: primary
+          - title: Kubernetes — Seccomp tutorial
+            url: https://kubernetes.io/docs/tutorials/security/seccomp/
+            kind: practice
+  - slug: week-4
+    title: IaC and pipeline
+    subtitle: plans are the review
+    outcome: Put the guardrail in the pipeline so a bad plan cannot reach an account.
+    sessions:
+      - slug: 13-iac
+        title: Infrastructure as code review
+        day: 13
+        minutes: 90
+        type: build
+        objective: Review a Terraform plan for the three changes that grant public or wildcard access, and block them before apply.
+        build: >-
+          Write Terraform for a bucket, a role, and a security group against
+          LocalStack, then produce `terraform show -json` output.
+          `estate/13-iac/review.py` must parse the plan, not the source, and
+          flag a public ACL, a wildcard action, and a state file that stores a
+          secret in plaintext. Run it on a clean plan and a seeded bad plan.
+        done_when:
+          - the clean plan exits zero and the bad plan exits non-zero naming the resource address
+          - the public-ACL finding cites the plan attribute, not a grep of the .tf file
+          - remote state is encrypted and the sensitive variable appears as redacted in the plan output
+        sources:
+          - title: Terraform — Language documentation
+            url: https://developer.hashicorp.com/terraform/language
+            kind: primary
+          - title: Terraform — Sensitive data in state
+            url: https://developer.hashicorp.com/terraform/language/state/sensitive-data
+            kind: primary
+          - title: Checkov — IaC scanning
+            url: https://www.checkov.io/
+            kind: practice
+      - slug: 14-policy-as-code
+        title: Policy as code
+        day: 14
+        minutes: 90
+        type: build
+        objective: Express three organisation rules as tested Rego and run them against a plan in CI.
+        build: >-
+          In `estate/14-policy/`, write Rego for three rules: no ingress from
+          0.0.0.0/0 to port 22, no IAM action wildcard, and every resource
+          carries owner and environment tags. Add `opa test` cases for allow,
+          deny, and a missing-field edge. Then run conftest against the plan
+          JSON from day 13 and fail the build on any deny.
+        done_when:
+          - opa test reports at least six passing cases including one malformed input
+          - conftest deny messages name the rule and the resource address
+          - a plan that satisfies all rules produces no output and exit code zero
+        sources:
+          - title: Open Policy Agent — Documentation
+            url: https://www.openpolicyagent.org/docs/latest/
+            kind: primary
+          - title: Open Policy Agent — Policy language
+            url: https://www.openpolicyagent.org/docs/latest/policy-language/
+            kind: primary
+          - title: Gatekeeper — OPA for Kubernetes
+            url: https://open-policy-agent.github.io/gatekeeper/website/docs/
+            kind: practice
+      - slug: 15-ci-cd
+        title: CI/CD pipeline hardening
+        day: 15
+        minutes: 90
+        type: build
+        objective: Harden a workflow so a compromised dependency cannot read cloud credentials or write to the repository.
+        build: >-
+          Take a working GitHub Actions workflow and reduce it to
+          `permissions: contents: read`, pin every action to a commit SHA, and
+          replace static cloud keys with an OIDC role assumption scoped to one
+          environment. Write `estate/15-pipeline/gate.py` to fail on write-all
+          permissions, unpinned uses, pull_request_target with a head checkout,
+          and secrets echoed in a run step.
+        done_when:
+          - the hardened workflow passes actionlint and the gate with zero findings
+          - the gate rejects a seeded workflow for each of the four patterns, with the line quoted
+          - the workflow's cloud step has no long-lived key and requests a token with an audience and subject condition
+        sources:
+          - title: GitHub — Security hardening for GitHub Actions
+            url: https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
+            kind: primary
+          - title: GitHub — OIDC for cloud deployments
+            url: https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect
+            kind: primary
+          - title: actionlint — workflow static analysis
+            url: https://github.com/rhysd/actionlint
+            kind: practice
+      - slug: 16-supply-chain
+        title: Supply chain proof
+        day: 16
+        minutes: 90
+        type: build
+        objective: Prove an image came from your pipeline by signing it, attaching an SBOM, and rejecting anything unsigned.
+        build: >-
+          Build a small image, generate an SBOM, sign the image digest with a
+          local cosign key, and attach the SBOM as an attestation. Write
+          `estate/16-supply/verify.sh` that verifies signature and attestation
+          and refuses to deploy a tag with no matching digest. Add a SLSA v1
+          provenance file and a schema check for builder, build type, and
+          subject digest.
+        done_when:
+          - verify.sh passes for the signed digest and fails for a retagged or modified image
+          - the provenance subject digest equals the signed image digest
+          - an unsigned image is rejected by the deploy script with a non-zero exit
+        sources:
+          - title: SLSA — Build levels specification
+            url: https://slsa.dev/spec/v1.0/levels
+            kind: primary
+          - title: Sigstore — Signing containers with cosign
+            url: https://docs.sigstore.dev/cosign/signing/overview/
+            kind: primary
+          - title: Trivy — Documentation
+            url: https://trivy.dev/latest/docs/
+            kind: practice
+  - slug: week-5
+    title: Detection and IR
+    subtitle: see it, prove it
+    outcome: Turn an audited action into a tested detection, then run the incident without losing evidence.
+    sessions:
+      - slug: 17-logging
+        title: Audit logging coverage
+        day: 17
+        minutes: 90
+        type: build
+        objective: Design a trail whose coverage gaps you can name, and alert when someone tries to stop it.
+        build: >-
+          Create a CloudTrail trail in LocalStack with log file validation and
+          an S3 bucket policy that only the trail service can write.
+          `estate/17-logging/coverage.py` reads the delivered records plus a
+          supplied fixture of control-plane events and reports which event
+          sources, regions, and data events are present, missing, or not
+          auditable. Add a rule for StopLogging and DeleteTrail attempts.
+        done_when:
+          - the coverage report lists each event source with count and last-seen timestamp
+          - a fixture event from an unselected region appears in the missing list
+          - a StopLogging event raises an alert naming the principal, while a normal DescribeTrails does not
+        sources:
+          - title: AWS CloudTrail — User guide
+            url: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html
+            kind: primary
+          - title: AWS CloudTrail — Concepts
+            url: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html
+            kind: primary
+          - title: LocalStack — CloudTrail
+            url: https://docs.localstack.cloud/user-guide/aws/cloudtrail/
+            kind: practice
+      - slug: 18-detection
+        title: Detection engineering
+        day: 18
+        minutes: 90
+        type: build
+        objective: Write three detections that catch an attack sequence without firing on the admin who does the same thing on purpose.
+        build: >-
+          Build `estate/18-detection/` with three rules over the day-17 event
+          corpus: key creation followed by use from a new ASN, role assumption
+          into a sensitive account, and trail tampering. Add a labelled fixture
+          set of at least forty events including a break-glass administrator.
+          Run the rules, compute precision and recall, then tune until the
+          admin is quiet without losing the attack.
+        done_when:
+          - each rule states its logic, its false-positive hypothesis, and its data dependency
+          - the tuned set catches all three attack steps and fires zero times on the break-glass baseline
+          - removing one required log field causes the rule to report no-data, not a silent pass
+        sources:
+          - title: AWS GuardDuty — What is GuardDuty
+            url: https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html
+            kind: primary
+          - title: AWS Security Hub — What is Security Hub
+            url: https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html
+            kind: primary
+          - title: SigmaHQ — Vendor-neutral detection rules
+            url: https://github.com/SigmaHQ/sigma
+            kind: practice
+      - slug: 19-ir
+        title: Incident response for a leaked key
+        day: 19
+        minutes: 90
+        type: build
+        objective: Run a cloud credential-leak incident from first alert to containment decision with evidence intact.
+        build: >-
+          Write `estate/19-ir/runbook.md` for an exposed access key: triage
+          questions, containment options with their evidence cost, notification
+          triggers, and closure criteria. Then run a tabletop with five
+          injected facts, one of which is that the key is used by a production
+          batch job. Record decisions, timestamps, and the evidence you would
+          preserve before disabling anything.
+        done_when:
+          - the runbook rejects immediate key deletion when the same key is the only way to reach the audit bucket, and says why
+          - the timeline records each decision with its timestamp and the fact that triggered it
+          - every containment action has a named evidence-preservation step ordered before it
+        sources:
+          - title: AWS — Security incident response guide
+            url: https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/welcome.html
+            kind: primary
+          - title: NIST SP 800-61r3 — Incident response recommendations
+            url: https://csrc.nist.gov/pubs/sp/800/61/r3/final
+            kind: primary
+          - title: Blue Team Labs Online — investigation challenges
+            url: https://blueteamlabs.online/
+            kind: practice
+      - slug: 20-forensics
+        title: Cloud forensics from logs
+        day: 20
+        minutes: 90
+        type: build
+        objective: Attribute object reads to a specific access key and say which reads you cannot attribute.
+        build: >-
+          Using supplied CloudTrail and S3 access-log fixtures in real formats,
+          write `estate/20-forensics/reads.py` to reconstruct every GetObject on
+          one bucket, keyed by access key ID and source address, with a
+          confidence label. Include a presigned-URL read and a read by a
+          different key. Produce a timeline and an explicit unattributed bucket.
+        done_when:
+          - the timeline orders reads by timestamp with key ID, source IP, and object key
+          - the presigned-URL read is labelled unattributed rather than assigned to the bucket owner
+          - a read by an unrelated key is excluded from the suspect timeline and shown in the baseline
+        sources:
+          - title: AWS — Forensic investigation in the incident response guide
+            url: https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/forensic-investigation.html
+            kind: primary
+          - title: AWS S3 — Server access logging
+            url: https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html
+            kind: primary
+          - title: CyberDefenders — DFIR challenges
+            url: https://cyberdefenders.org/
+            kind: practice
+  - slug: week-6
+    title: Architecture and proof
+    subtitle: design, prove, defend
+    outcome: Defend an estate design on blast radius, control evidence, and cost of the next incident.
+    sessions:
+      - slug: 21-multi-account
+        title: Multi-account guardrails
+        day: 21
+        minutes: 90
+        type: build
+        objective: Design an OU and SCP set that blocks three classes of action even for account admins, and prove it with a decision matrix.
+        build: >-
+          Write `estate/21-org/org.yaml` describing four OUs, the accounts in
+          each, and the SCPs attached. Implement the SCP documents and
+          `eval.py`, which evaluates an action by a principal in an account
+          against the SCP chain plus the identity policy. Cover disabling the
+          trail, using a region outside the allowlist, and creating an IAM user
+          with a long-lived key.
+        done_when:
+          - the matrix shows each blocked action denied despite an identity policy that allows it
+          - the break-glass role succeeds only with its condition and is denied when the condition is removed
+          - an SCP that is syntactically valid but attaches to no OU is reported as an unenforced control
+        sources:
+          - title: AWS Organizations — Service control policies
+            url: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+            kind: primary
+          - title: AWS Control Tower — What is Control Tower
+            url: https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html
+            kind: primary
+          - title: CIS — Benchmarks
+            url: https://www.cisecurity.org/cis-benchmarks
+            kind: practice
+      - slug: 22-multi-cloud
+        title: Multi-cloud control mapping
+        day: 22
+        minutes: 90
+        type: build
+        objective: Map twelve controls across three providers and name where "equivalent" breaks.
+        build: >-
+          Build `estate/22-multicloud/controls.yaml` with twelve controls, each
+          naming the AWS, GCP, and Azure mechanism, the evidence source, the
+          owner, and a CIS or NIST reference. A schema check rejects any entry
+          with no evidence source. Then write a one-page note on three controls
+          where the default behaviour differs and what that costs an operator.
+        done_when:
+          - all twelve controls validate against the schema and cite a real benchmark section
+          - three controls are marked non-equivalent with the specific default that differs
+          - a control with an empty evidence field fails the check and names the field
+        sources:
+          - title: Google Cloud — Security foundations guide
+            url: https://cloud.google.com/architecture/security-foundations
+            kind: primary
+          - title: Microsoft Azure — Security architecture
+            url: https://learn.microsoft.com/en-us/azure/architecture/framework/security/overview
+            kind: primary
+          - title: CIS — Benchmarks
+            url: https://www.cisecurity.org/cis-benchmarks
+            kind: practice
+      - slug: 23-cost-risk
+        title: Risk-ranked backlog
+        day: 23
+        minutes: 90
+        type: build
+        objective: Rank a cloud finding backlog by risk reduced per unit of effort and defend what you defer.
+        build: >-
+          Write `estate/23-risk/rank.py` to score twelve findings by
+          exploitability, blast radius, and remediation cost in relative units,
+          and emit a ranked list with the rationale and a do-not-fix list. Add a
+          gate that refuses to defer any finding with internet exposure and
+          administrative impact. State every assumption in the output.
+        done_when:
+          - the ranking reproduces from the input file with a fixed seed and no hand edits
+          - the deferral gate blocks the two findings that combine exposure with admin impact
+          - one deliberately deferred low-blast finding names its compensating control and review date
+        sources:
+          - title: AWS Well-Architected — Security pillar
+            url: https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html
+            kind: primary
+          - title: AWS Well-Architected — Cost optimization pillar
+            url: https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+            kind: primary
+          - title: FinOps Foundation — Framework
+            url: https://www.finops.org/framework/
+            kind: practice
+      - slug: 24-capstone
+        title: The defended estate
+        day: 24
+        minutes: 180
+        type: project
+        objective: Deliver and defend a multi-account cloud estate that blocks, detects, and explains one real attack path.
+        build: >-
+          Assemble the previous twenty-three sessions into one repository: an
+          OU and SCP set, Terraform for the workload accounts, a policy gate in
+          CI, a signed image, a trail with tested detections, an incident
+          runbook, and a risk-ranked backlog. Drive one end-to-end attack from
+          the day-4 path: a low-privilege principal escalates, reads a bucket,
+          and tries to disable logging. Simulate the accounts with separate
+          LocalStack instances or isolated profiles and say so in the design
+          note. Present a fifteen-minute defence with the evidence pack open
+          beside the design.
+        done_when:
+          - the seeded escalation path is blocked at the named hop, while a compliant plan and the break-glass baseline pass the gate with no findings
+          - the attack's remaining steps are detected from logs with timestamps and the rule that fired
+          - the evidence pack reproduces three findings from raw log lines on a clean machine
+        sources:
+          - title: NIST — Cybersecurity Framework
+            url: https://www.nist.gov/cyberframework
+            kind: primary
+          - title: AWS — Security incident response guide
+            url: https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/welcome.html
+            kind: primary
+          - title: CloudGoat — attack scenarios for your own account
+            url: https://github.com/RhinoSecurityLabs/cloudgoat
+            kind: practice

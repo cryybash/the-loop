@@ -1,0 +1,595 @@
+{
+  "checks": [
+    {
+      "id": "redq-01-check",
+      "session": "01-scope",
+      "after": "the-idea",
+      "title": "Check: authorisation and scope",
+      "questions": [
+        {
+          "id": "redq-01-q1",
+          "type": "single",
+          "session": "01-scope",
+          "prompt": "Which document makes a lab engagement authorised rather than merely intended?",
+          "options": [
+            "A verbal okay from a colleague",
+            "A written scope and rules of engagement from someone who can authorise the work",
+            "A public bug bounty page for a different company",
+            "The scanner's terms of service"
+          ],
+          "answer": 1,
+          "explanation": "Authorisation must be written, specific, and granted by someone with authority over the assets. A colleague, an unrelated bounty page, and a tool licence cannot grant it."
+        },
+        {
+          "id": "redq-01-q2",
+          "type": "truefalse",
+          "session": "01-scope",
+          "prompt": "If a company runs a public bug bounty programme, every host it owns is in scope.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A bounty programme authorises only the assets and testing methods it lists, under its own terms. Unlisted subsidiaries, shared hosting, and internal ranges remain out of scope."
+        }
+      ]
+    },
+    {
+      "id": "redq-02-check",
+      "session": "02-recon",
+      "after": "the-idea",
+      "title": "Check: passive collection",
+      "questions": [
+        {
+          "id": "redq-02-q1",
+          "type": "single",
+          "session": "02-recon",
+          "prompt": "Which activity is passive reconnaissance?",
+          "options": [
+            "Running a version scan against the target",
+            "Querying certificate transparency logs for a domain",
+            "Sending a crafted request to the login page",
+            "Brute forcing subdomains against the authoritative server"
+          ],
+          "answer": 1,
+          "explanation": "Certificate transparency is a third-party public log, so the target receives no traffic. The other options send packets to the target or its DNS infrastructure."
+        },
+        {
+          "id": "redq-02-q2",
+          "type": "truefalse",
+          "session": "02-recon",
+          "prompt": "A certificate found in transparency logs proves the service is currently running and reachable.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A certificate proves a name existed at issuance time. It does not prove the host is live, still owned by the same organisation, or serving that certificate today."
+        }
+      ]
+    },
+    {
+      "id": "redq-03-check",
+      "session": "03-scanning",
+      "after": "the-idea",
+      "title": "Check: scans and evidence",
+      "questions": [
+        {
+          "id": "redq-03-q1",
+          "type": "single",
+          "session": "03-scanning",
+          "prompt": "What does an open TCP port prove?",
+          "options": [
+            "The service is vulnerable",
+            "A service is listening, not that it is exploitable",
+            "The host is unpatched",
+            "The firewall is disabled"
+          ],
+          "answer": 1,
+          "explanation": "An open port shows a listener accepted a connection. Vulnerability requires version, configuration, and behaviour checks; the port alone proves none of them."
+        },
+        {
+          "id": "redq-03-q2",
+          "type": "truefalse",
+          "session": "03-scanning",
+          "prompt": "A scope guard should run before the scanner starts, not after it finishes.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "The guard must prevent the packet, not document it afterwards. A post-scan check cannot undo traffic sent to an out-of-scope host."
+        }
+      ]
+    },
+    {
+      "id": "redq-04-check",
+      "session": "04-web-basics",
+      "after": "the-idea",
+      "title": "Check: web evidence",
+      "questions": [
+        {
+          "id": "redq-04-q1",
+          "type": "single",
+          "session": "04-web-basics",
+          "prompt": "What is the minimum evidence for a web finding?",
+          "options": [
+            "A screenshot of the home page",
+            "The exact request, the response, and the preconditions under which it reproduces",
+            "A scanner's severity label",
+            "A list of open ports"
+          ],
+          "answer": 1,
+          "explanation": "A developer needs to reproduce the behaviour. Request, response, and preconditions supply that; a screenshot or a label does not."
+        },
+        {
+          "id": "redq-04-q2",
+          "type": "truefalse",
+          "session": "04-web-basics",
+          "prompt": "A scanner alert can be reported as a confirmed finding without manual verification.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Scanner alerts are leads with false positives. Report them as confirmed only after reproducing the behaviour and capturing the evidence."
+        }
+      ]
+    },
+    {
+      "id": "redq-05-check",
+      "session": "05-credentials",
+      "after": "the-idea",
+      "title": "Check: guessing and policy",
+      "questions": [
+        {
+          "id": "redq-05-q1",
+          "type": "single",
+          "session": "05-credentials",
+          "prompt": "What is password spraying?",
+          "options": [
+            "Trying many passwords against one account",
+            "Trying a few common passwords across many accounts while respecting lockout",
+            "Cracking a stolen hash dump",
+            "Stealing a session cookie"
+          ],
+          "answer": 1,
+          "explanation": "Spraying spreads a small number of attempts across many accounts to stay under lockout thresholds. Many passwords against one account is brute force."
+        },
+        {
+          "id": "redq-05-q2",
+          "type": "truefalse",
+          "session": "05-credentials",
+          "prompt": "Modern password policy favours length and a blocklist over forced periodic rotation and composition rules.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "NIST SP 800-63B recommends longer memorised secrets, a blocklist of common and breached passwords, and no forced periodic rotation. Composition rules tend to produce predictable patterns."
+        }
+      ]
+    },
+    {
+      "id": "redq-06-check",
+      "session": "06-active-directory",
+      "after": "the-idea",
+      "title": "Check: directory exposure",
+      "questions": [
+        {
+          "id": "redq-06-q1",
+          "type": "single",
+          "session": "06-active-directory",
+          "prompt": "What makes a service account kerberoastable?",
+          "options": [
+            "It has no password",
+            "It has an SPN, so any authenticated user can request a service ticket encrypted with its key",
+            "It is a member of Domain Users",
+            "It is disabled"
+          ],
+          "answer": 1,
+          "explanation": "A service principal name lets a user request a TGS for that service. The ticket is encrypted with a key derived from the service account password and can be cracked offline."
+        },
+        {
+          "id": "redq-06-q2",
+          "type": "truefalse",
+          "session": "06-active-directory",
+          "prompt": "Nested group membership can grant more access than the groups shown directly on the account.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "Access is evaluated through the expanded group set. A user can inherit rights through a chain of nested groups that is invisible unless you recurse the membership."
+        }
+      ]
+    },
+    {
+      "id": "redq-07-check",
+      "session": "07-lateral",
+      "after": "the-idea",
+      "title": "Check: movement and logs",
+      "questions": [
+        {
+          "id": "redq-07-q1",
+          "type": "single",
+          "session": "07-lateral",
+          "prompt": "Which pair of events most suggests lateral movement on Windows?",
+          "options": [
+            "A 4624 type 3 network logon followed by 4672 special privileges on a new host",
+            "A single 4634 logoff",
+            "A 4688 process creation for notepad",
+            "A DNS query for a search engine"
+          ],
+          "answer": 0,
+          "explanation": "A remote network logon that immediately receives special privileges on a host the account does not usually touch is a classic movement pattern. The other events are common and weak on their own."
+        },
+        {
+          "id": "redq-07-q2",
+          "type": "truefalse",
+          "session": "07-lateral",
+          "prompt": "Every 4624 type 3 logon is malicious.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Type 3 is a network logon and is produced by ordinary file-share and service access. Detection depends on the account, source, destination, and baseline."
+        }
+      ]
+    },
+    {
+      "id": "redq-08-check",
+      "session": "08-c2",
+      "after": "the-idea",
+      "title": "Check: beacon behaviour",
+      "questions": [
+        {
+          "id": "redq-08-q1",
+          "type": "single",
+          "session": "08-c2",
+          "prompt": "What does beacon jitter change?",
+          "options": [
+            "The encryption algorithm",
+            "The regularity of check-in timing",
+            "The target's firewall rules",
+            "Only the payload size"
+          ],
+          "answer": 1,
+          "explanation": "Jitter randomises the sleep interval so check-ins are less periodic. It does not change cryptography, remote firewall policy, or the need for a channel."
+        },
+        {
+          "id": "redq-08-q2",
+          "type": "truefalse",
+          "session": "08-c2",
+          "prompt": "TLS encryption hides beacon timing and destination from network metadata.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "TLS hides content, but flow records still show timing, byte counts, and destinations, and SNI or DNS can reveal the name. Metadata remains available to defenders."
+        }
+      ]
+    },
+    {
+      "id": "redq-09-check",
+      "session": "09-reporting",
+      "after": "the-idea",
+      "title": "Check: severity and evidence",
+      "questions": [
+        {
+          "id": "redq-09-q1",
+          "type": "single",
+          "session": "09-reporting",
+          "prompt": "What does a CVSS base score describe?",
+          "options": [
+            "The business risk after controls",
+            "The intrinsic severity of a vulnerability under the stated metrics",
+            "The likelihood of exploitation in your company",
+            "The cost of remediation"
+          ],
+          "answer": 1,
+          "explanation": "Base metrics describe intrinsic technical severity. Business risk adds asset value, exposure, controls, and likelihood, which is why environmental and temporal metrics exist."
+        },
+        {
+          "id": "redq-09-q2",
+          "type": "truefalse",
+          "session": "09-reporting",
+          "prompt": "A report screenshot that includes a live session token is safe if the report is internal.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Internal distribution is not a security control. Tokens in screenshots or PDF metadata can be reused, so the source must be redacted before sharing."
+        }
+      ]
+    },
+    {
+      "id": "redq-10-check",
+      "session": "10-capstone",
+      "after": "the-idea",
+      "title": "Check: the engagement gate",
+      "questions": [
+        {
+          "id": "redq-10-q1",
+          "type": "single",
+          "session": "10-capstone",
+          "prompt": "What must exist before the first packet in the capstone?",
+          "options": [
+            "A working exploit",
+            "A written authorisation and scope for the named lab range",
+            "A public C2 server",
+            "A list of real employee accounts"
+          ],
+          "answer": 1,
+          "explanation": "Authorisation and scope are the gate. Tools and targets come after; real employee accounts and public C2 infrastructure never belong in the lab."
+        },
+        {
+          "id": "redq-10-q2",
+          "type": "truefalse",
+          "session": "10-capstone",
+          "prompt": "A redacted report should still let a reader reproduce the finding from the evidence.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "Redaction removes identifiers, not method. The request, preconditions, and observed behaviour must remain sufficient for a reader to reproduce the result in the lab."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "redq-final",
+    "kind": "exam",
+    "title": "Red Quick — final",
+    "pass": 0.8,
+    "minutes": 40,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "redq-e01",
+        "type": "single",
+        "session": "01-scope",
+        "prompt": "A host resolves to 10.20.30.9, but the written scope lists only 10.20.30.10. What do you do?",
+        "options": [
+          "Scan it because it is in the same /24",
+          "Ask for a written scope amendment before touching it",
+          "Scan only port 80",
+          "Treat it as in scope if it responds"
+        ],
+        "answer": 1,
+        "explanation": "Scope is exact. A neighbouring address may belong to another owner, and a verbal or assumed extension is not authorisation."
+      },
+      {
+        "id": "redq-e02",
+        "type": "truefalse",
+        "session": "01-scope",
+        "prompt": "A stop condition should name who can halt the engagement and how they do it.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "A stop condition without a person and a channel is not actionable. The engagement needs a named role and a contact method that works during the window."
+      },
+      {
+        "id": "redq-e03",
+        "type": "single",
+        "session": "02-recon",
+        "prompt": "What makes a passive reconnaissance item usable in a report?",
+        "options": [
+          "It appeared first in search results",
+          "It has a source, a collection date, and a confidence level",
+          "It mentions the company name",
+          "It was repeated in a chat"
+        ],
+        "answer": 1,
+        "explanation": "Provenance, date, and confidence let a reader judge the claim and re-check it later. Popularity or repetition is not evidence."
+      },
+      {
+        "id": "redq-e04",
+        "type": "single",
+        "session": "02-recon",
+        "prompt": "Which is the main privacy risk of passive reconnaissance?",
+        "options": [
+          "It generates too much network traffic",
+          "It can collect personal data about employees who did not consent",
+          "It requires root privileges",
+          "It changes the target's DNS records"
+        ],
+        "answer": 1,
+        "explanation": "Public sources often expose names, emails, and roles. Collect only what the engagement needs, keep it local, and never publish a dossier that identifies a person."
+      },
+      {
+        "id": "redq-e05",
+        "type": "single",
+        "session": "03-scanning",
+        "prompt": "Which scan stays within an authorised lab?",
+        "options": [
+          "nmap -sS 10.20.30.0/24 where that range is in the signed scope",
+          "nmap -sS 10.20.0.0/16 because it contains the lab",
+          "A scan of a random public IP to test the tool",
+          "A scan of the client's production range without a window"
+        ],
+        "answer": 0,
+        "explanation": "The authorised range in the scope is the only valid target. A larger containing range, a random host, or an unwindowed production scan all exceed permission."
+      },
+      {
+        "id": "redq-e06",
+        "type": "single",
+        "session": "03-scanning",
+        "prompt": "Why can a fast full-port scan be an availability risk?",
+        "options": [
+          "It encrypts traffic",
+          "It can exhaust connection tables or crash fragile services",
+          "It changes DNS records",
+          "It disables logging"
+        ],
+        "answer": 1,
+        "explanation": "High connection rates and aggressive probes can consume state or trigger bugs in old services. Availability is part of scope even in a lab."
+      },
+      {
+        "id": "redq-e07",
+        "type": "single",
+        "session": "04-web-basics",
+        "prompt": "Which OWASP Top 10 category covers viewing another user's record by changing an object id?",
+        "options": [
+          "A01 Broken Access Control",
+          "A03 Injection",
+          "A07 Identification and Authentication Failures",
+          "A09 Security Logging and Monitoring Failures"
+        ],
+        "answer": 0,
+        "explanation": "The server is failing to enforce that the object belongs to the requester. That is broken access control, specifically an insecure direct object reference."
+      },
+      {
+        "id": "redq-e08",
+        "type": "single",
+        "session": "04-web-basics",
+        "prompt": "You want to practise SQL injection. Where do you run it?",
+        "options": [
+          "A random site with a search box",
+          "A PortSwigger Academy lab or a local vulnerable app in your scope",
+          "A production login page with a test account",
+          "A competitor's site"
+        ],
+        "answer": 1,
+        "explanation": "Only a lab you are authorised to use. A test account does not grant permission to attack a production system, and a random or competitor site is out of scope."
+      },
+      {
+        "id": "redq-e09",
+        "type": "single",
+        "session": "05-credentials",
+        "prompt": "Why check the lockout threshold before an online guessing test?",
+        "options": [
+          "To choose a faster tool",
+          "To avoid locking out lab accounts and causing a denial of service",
+          "To make the password list longer",
+          "To bypass MFA"
+        ],
+        "answer": 1,
+        "explanation": "Staying below the threshold keeps the test from becoming an outage. The control you are testing must not damage the lab or its users."
+      },
+      {
+        "id": "redq-e10",
+        "type": "single",
+        "session": "05-credentials",
+        "prompt": "Which detection best catches spraying rather than a single mistyped password?",
+        "options": [
+          "One failed login for one account",
+          "Many failed logins across several accounts from one source in a short window",
+          "A successful login after a long session",
+          "A password change"
+        ],
+        "answer": 1,
+        "explanation": "Spraying is defined by breadth: a few attempts across many accounts. One failure is noise; a successful login or a password change is a different event."
+      },
+      {
+        "id": "redq-e11",
+        "type": "single",
+        "session": "06-active-directory",
+        "prompt": "Which Windows event records a Kerberos service ticket request?",
+        "options": ["4624", "4768", "4769", "4688"],
+        "answer": 2,
+        "explanation": "4769 is the service ticket request. 4768 is the TGT request, 4624 is a logon, and 4688 is process creation."
+      },
+      {
+        "id": "redq-e12",
+        "type": "single",
+        "session": "06-active-directory",
+        "prompt": "Why is a lab-only domain required for AD enumeration practice?",
+        "options": [
+          "Production domains are faster",
+          "Enumeration is read-only, so it is always safe",
+          "The lab avoids touching real users, real credentials, and real business systems",
+          "AD tools refuse to run elsewhere"
+        ],
+        "answer": 2,
+        "explanation": "Read-only queries still expose real personal data and can be logged as suspicious activity. A lab gives you the same mechanics without real people or production risk."
+      },
+      {
+        "id": "redq-e13",
+        "type": "single",
+        "session": "07-lateral",
+        "prompt": "What is the first requirement before moving between lab hosts?",
+        "options": [
+          "A working exploit",
+          "Lab-issued credentials and both hosts inside the authorised segment",
+          "A public IP address",
+          "A C2 server"
+        ],
+        "answer": 1,
+        "explanation": "Movement needs access you are allowed to use and targets you are allowed to touch. An exploit or a listener is optional; authorisation is not."
+      },
+      {
+        "id": "redq-e14",
+        "type": "single",
+        "session": "07-lateral",
+        "prompt": "Why is a timeline with unsynchronised clocks unreliable?",
+        "options": [
+          "It hides usernames",
+          "Event order can invert, so causality is wrong",
+          "It deletes logs",
+          "It changes logon types"
+        ],
+        "answer": 1,
+        "explanation": "If hosts disagree about time, a later event can appear earlier. Normalise to a common time source before you draw conclusions about cause."
+      },
+      {
+        "id": "redq-e15",
+        "type": "single",
+        "session": "08-c2",
+        "prompt": "Which signal most directly suggests beaconing in proxy logs?",
+        "options": [
+          "One large download",
+          "Regular small requests to the same destination at a consistent interval",
+          "A single 404 response",
+          "A browser update"
+        ],
+        "answer": 1,
+        "explanation": "Beaconing is periodic small check-ins. A one-off download or a single error lacks the repetition and regularity that define the pattern."
+      },
+      {
+        "id": "redq-e16",
+        "type": "single",
+        "session": "08-c2",
+        "prompt": "Where should a practice beacon send traffic?",
+        "options": [
+          "A public C2 service",
+          "A loopback or lab-only listener inside the authorised range",
+          "A random internet host",
+          "A colleague's machine"
+        ],
+        "answer": 1,
+        "explanation": "Loopback or the lab segment keeps the exercise self-contained. Public infrastructure, random hosts, and other people's machines are out of scope and unsafe."
+      },
+      {
+        "id": "redq-e17",
+        "type": "single",
+        "session": "09-reporting",
+        "prompt": "Which finding is reportable?",
+        "options": [
+          "A scanner said 'critical' with no verification",
+          "A reproducible issue with evidence, impact, and affected scope",
+          "A rumour from a colleague",
+          "An open port with no further analysis"
+        ],
+        "answer": 1,
+        "explanation": "A finding needs reproduction and impact. An unverified alert, a rumour, or a bare open port is a lead at best."
+      },
+      {
+        "id": "redq-e18",
+        "type": "single",
+        "session": "09-reporting",
+        "prompt": "What belongs in a remediation line?",
+        "options": [
+          "'Patch it'",
+          "An owner, a specific change, a test, and a date",
+          "A CVSS vector only",
+          "A screenshot"
+        ],
+        "answer": 1,
+        "explanation": "A fix is actionable only when someone owns it, the change is specific, and a test proves it worked by a date. 'Patch it' is a wish."
+      },
+      {
+        "id": "redq-e19",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "Which is a stop condition?",
+        "options": [
+          "'Finish in 120 minutes'",
+          "'If you reach a production system or real personal data, stop and contact the engagement owner'",
+          "'If the scan is slow'",
+          "'If you find no vulnerabilities'"
+        ],
+        "answer": 1,
+        "explanation": "A stop condition names a trigger and a response. Time limits and slow scans are logistics; unexpected production data or real personal data requires an immediate halt."
+      },
+      {
+        "id": "redq-e20",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "What is the best proof that the engagement stayed in scope?",
+        "options": [
+          "A verbal promise",
+          "A scope guard log showing allowed targets and refused out-of-scope attempts, plus flow evidence",
+          "A screenshot of the report cover",
+          "A list of tools used"
+        ],
+        "answer": 1,
+        "explanation": "Scope evidence must show what was allowed, what was refused, and what traffic actually left the host. A promise, a cover page, or a tool list proves none of that."
+      }
+    ]
+  }
+}

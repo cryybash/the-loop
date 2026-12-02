@@ -4,6 +4,7 @@ title: 'Capstone: bare OS to monitored service'
 minutes: 120
 type: project
 objective: Provision a host from a bare image to a monitored, documented service with evidence.
+build: "Starting from a fresh VM, provision the host using only your runbook: users, storage, packages, a hardened unit, a firewall, backups, monitoring, and a restore drill. Record every deviation."
 done_when:
 - the service starts from a fresh VM using only the runbook
 - monitoring, backup, and restore evidence are attached with timestamps

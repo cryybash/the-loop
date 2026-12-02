@@ -1,0 +1,645 @@
+{
+  "checks": [
+    {
+      "id": "leq-01-check",
+      "session": "01-cross-compile",
+      "after": "the-idea",
+      "title": "Check: host and target",
+      "questions": [
+        {
+          "id": "leq-01-q1",
+          "type": "single",
+          "session": "01-cross-compile",
+          "prompt": "You copy a dynamically linked aarch64 binary into a root filesystem that has no /lib, and running it prints `No such file or directory`. What is missing?",
+          "options": [
+            "The binary's execute bit",
+            "The dynamic loader named in the ELF header",
+            "A writable /tmp",
+            "An entry in binfmt_misc"
+          ],
+          "answer": 1,
+          "explanation": "The kernel reads PT_INTERP and tries to execute `/lib/ld-linux-aarch64.so.1`. When that path is absent exec fails with ENOENT, and the shell reports the binary's name. The execute bit would give `Permission denied`, not ENOENT."
+        },
+        {
+          "id": "leq-01-q2",
+          "type": "truefalse",
+          "session": "01-cross-compile",
+          "prompt": "`CROSS_COMPILE=aarch64-linux-gnu-` is a filename prefix; without it a kernel build uses the host compiler.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": true,
+          "explanation": "It is a prefix, not a program name: the trailing dash matters. With it unset or misspelled, the build invokes the host gcc and produces a host binary that QEMU rejects."
+        }
+      ]
+    },
+    {
+      "id": "leq-02-check",
+      "session": "02-rootfs",
+      "after": "the-idea",
+      "title": "Check: the initramfs contract",
+      "questions": [
+        {
+          "id": "leq-02-q1",
+          "type": "single",
+          "session": "02-rootfs",
+          "prompt": "Which archive does the kernel accept as an initramfs?",
+          "options": [
+            "A tar.gz",
+            "A cpio archive in newc or crc format, optionally compressed",
+            "An ext4 filesystem image",
+            "A squashfs image"
+          ],
+          "answer": 1,
+          "explanation": "The kernel's unpacker understands cpio newc/crc. A tar or ext4 image is not recognised and the boot stops before any init runs."
+        },
+        {
+          "id": "leq-02-q2",
+          "type": "single",
+          "session": "02-rootfs",
+          "prompt": "The kernel reports `No working init found` after you packed a tree that contains `init`. What is the most likely cause?",
+          "options": [
+            "The archive is gzip-compressed",
+            "`init` is not executable, or was packed with a path other than `./init`",
+            "The initramfs is larger than RAM",
+            "The kernel was built for another board"
+          ],
+          "answer": 1,
+          "explanation": "The kernel needs `/init` at the archive root with the execute bit. Packing from the parent directory stores `rootfs/init`, and a missing execute bit fails the same way: it then tries /sbin/init, /etc/init and gives up."
+        }
+      ]
+    },
+    {
+      "id": "leq-03-check",
+      "session": "03-init",
+      "after": "the-idea",
+      "title": "Check: what PID 1 owes the system",
+      "questions": [
+        {
+          "id": "leq-03-q1",
+          "type": "single",
+          "session": "03-init",
+          "prompt": "Which task belongs to PID 1 and not to an ordinary process?",
+          "options": [
+            "Reaping orphaned children",
+            "Opening a listening socket",
+            "Mounting a filesystem",
+            "Reading /proc/uptime"
+          ],
+          "answer": 0,
+          "explanation": "Orphans are re-parented to PID 1, so it is the only process guaranteed to see them exit. Any process can mount or open sockets, but only init (or a designated subreaper) inherits the whole tree."
+        },
+        {
+          "id": "leq-03-q2",
+          "type": "truefalse",
+          "session": "03-init",
+          "prompt": "Sending SIGTERM to PID 1 with no handler installed stops the machine.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "The kernel ignores signals with a default terminating action for init unless init installed a handler. Shutdown must be explicit: a handler that calls reboot(RB_POWER_OFF)."
+        }
+      ]
+    },
+    {
+      "id": "leq-04-check",
+      "session": "04-busybox",
+      "after": "the-idea",
+      "title": "Check: one binary, many names",
+      "questions": [
+        {
+          "id": "leq-04-q1",
+          "type": "single",
+          "session": "04-busybox",
+          "prompt": "How does a single BusyBox binary decide whether it is `ls` or `mount`?",
+          "options": [
+            "It reads /etc/busybox.conf at startup",
+            "It looks at argv[0], normally set by a symlink",
+            "It inspects its own extended attributes",
+            "It loads a plugin for each command"
+          ],
+          "answer": 1,
+          "explanation": "The applet is chosen from the name it was invoked as. `busybox ls` and a `/bin/ls` symlink reach the same code with different argv[0]."
+        },
+        {
+          "id": "leq-04-q2",
+          "type": "single",
+          "session": "04-busybox",
+          "prompt": "In the inittab line `::askfirst:-/bin/sh`, what does the leading `-` mean?",
+          "options": [
+            "Run the shell as a login shell",
+            "Run it only once",
+            "Run it as root",
+            "Suppress its output"
+          ],
+          "answer": 0,
+          "explanation": "The dash is prepended to argv[0], which marks a login shell, so /etc/profile and /etc/profile.d are read. It has nothing to do with privilege or output."
+        }
+      ]
+    },
+    {
+      "id": "leq-05-check",
+      "session": "05-device-tree",
+      "after": "the-idea",
+      "title": "Check: the tree QEMU gives you",
+      "questions": [
+        {
+          "id": "leq-05-q1",
+          "type": "single",
+          "session": "05-device-tree",
+          "prompt": "Why edit the DTB that QEMU's `dumpdtb` produced instead of writing a minimal dts from scratch?",
+          "options": [
+            "dtc cannot compile a minimal tree",
+            "The generated tree already describes memory, PSCI, the GIC, and the timer the kernel needs",
+            "QEMU refuses a DTB it did not generate",
+            "The kernel ignores trees without a model property"
+          ],
+          "answer": 1,
+          "explanation": "The dumped tree is the machine description QEMU's board model built: RAM, CPU nodes, interrupt controller, timer, PSCI, and the console. A minimal tree leaves the kernel without the devices it needs before it can print anything."
+        },
+        {
+          "id": "leq-05-q2",
+          "type": "truefalse",
+          "session": "05-device-tree",
+          "prompt": "`/proc/device-tree` is created when the root filesystem is mounted, as a copy of the boot device tree.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "It is a live view of the tree the kernel received at boot, exposed as files before any root filesystem exists. Reading it in a shell shows the same blob the drivers parsed."
+        }
+      ]
+    },
+    {
+      "id": "leq-06-check",
+      "session": "06-kernel-config",
+      "after": "the-idea",
+      "title": "Check: fragments and the resolved config",
+      "questions": [
+        {
+          "id": "leq-06-q1",
+          "type": "single",
+          "session": "06-kernel-config",
+          "prompt": "A fragment requests `CONFIG_DRM_VIRTIO_GPU=y`, but `.config` ends up without it. Why?",
+          "options": [
+            "merge_config.sh silently drops unknown lines",
+            "Its dependency CONFIG_DRM is disabled, so olddefconfig resolved it off",
+            "The symbol was renamed in newer kernels",
+            "The fragment was never read"
+          ],
+          "answer": 1,
+          "explanation": "Kconfig resolves dependencies after merging. A symbol whose dependency is off cannot be enabled, so the resolved .config is the only trustworthy result."
+        },
+        {
+          "id": "leq-06-q2",
+          "type": "single",
+          "session": "06-kernel-config",
+          "prompt": "Which observation proves the running kernel was built from the config you edited?",
+          "options": [
+            "The kernel boots",
+            "The new Image is smaller",
+            "`/proc/config.gz` matches the symbols in your `.config`",
+            "dmesg shows no errors"
+          ],
+          "answer": 2,
+          "explanation": "With CONFIG_IKCONFIG_PROC the kernel embeds the resolved config. Size and a successful boot are consistent with many configs; only the embedded config ties the running kernel to the file."
+        }
+      ]
+    },
+    {
+      "id": "leq-07-check",
+      "session": "07-boot",
+      "after": "the-idea",
+      "title": "Check: the arm64 handoff",
+      "questions": [
+        {
+          "id": "leq-07-q1",
+          "type": "single",
+          "session": "07-boot",
+          "prompt": "What does `booti` validate before starting an arm64 kernel?",
+          "options": [
+            "The ext4 superblock",
+            "The `ARM\\x64` magic at offset 56 of the Image header",
+            "The compatible string in the device tree",
+            "A checksum of the initramfs"
+          ],
+          "answer": 1,
+          "explanation": "The arm64 Image header carries a magic at offset 56. booti checks it and refuses anything else with `Bad Linux ARM64 Image magic!`, which is why a cpio archive loaded as a kernel fails immediately."
+        },
+        {
+          "id": "leq-07-q2",
+          "type": "truefalse",
+          "session": "07-boot",
+          "prompt": "`go` and `booti` both pass the device tree address in x0, so either works for an arm64 Image.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "`go` is a bare jump: no header validation, no x0 setup, no boot arguments. An Image started with `go` hangs without output. `booti` implements the boot protocol."
+        }
+      ]
+    },
+    {
+      "id": "leq-08-check",
+      "session": "08-storage",
+      "after": "the-idea",
+      "title": "Check: naming a filesystem",
+      "questions": [
+        {
+          "id": "leq-08-q1",
+          "type": "single",
+          "session": "08-storage",
+          "prompt": "Why prefer `mount LABEL=leqdata /data` over `mount /dev/vda /data`?",
+          "options": [
+            "Labels are faster to resolve",
+            "Device names follow probe order, while a label identifies the filesystem itself",
+            "ext4 requires a label to mount",
+            "Mounting by label skips the journal"
+          ],
+          "answer": 1,
+          "explanation": "vda/vdb are assigned as devices are discovered, so adding a disk moves them. A label is stored in the superblock and travels with the filesystem, which is what you actually mean."
+        },
+        {
+          "id": "leq-08-q2",
+          "type": "truefalse",
+          "session": "08-storage",
+          "prompt": "Because ext4 replays its journal after an unclean shutdown, writes made just before power loss are guaranteed to survive.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "The journal makes metadata consistent, not data durable. Pages not yet written are lost; `sync` and a clean unmount are what protect the last writes."
+        }
+      ]
+    },
+    {
+      "id": "leq-09-check",
+      "session": "09-image",
+      "after": "the-idea",
+      "title": "Check: what an image is",
+      "questions": [
+        {
+          "id": "leq-09-q1",
+          "type": "single",
+          "session": "09-image",
+          "prompt": "What makes `lab.img` flashable?",
+          "options": [
+            "It is compressed to save space",
+            "It contains the partition table and each filesystem at its recorded absolute offset",
+            "U-Boot is stored inside it",
+            "It is exactly 256 MiB"
+          ],
+          "answer": 1,
+          "explanation": "Writing the bytes to a medium reproduces the disk because the table and the partition contents are at the offsets the table names. U-Boot here comes from `-bios`, and the size is arbitrary."
+        },
+        {
+          "id": "leq-09-q2",
+          "type": "single",
+          "session": "09-image",
+          "prompt": "Two builds of the same image produce different sha256 sums. What is the likely reason?",
+          "options": [
+            "The build is corrupt",
+            "Filesystem UUIDs and timestamps differ between runs",
+            "dd writes bytes non-deterministically",
+            "gzip adds random padding"
+          ],
+          "answer": 1,
+          "explanation": "mke2fs and mkfs.vfat write fresh UUIDs, labels, and timestamps. That is non-reproducibility, not corruption; pinning the UUID and SOURCE_DATE_EPOCH is how you chase a stable hash."
+        }
+      ]
+    },
+    {
+      "id": "leq-10-check",
+      "session": "10-capstone",
+      "after": "the-idea",
+      "title": "Check: naming the failing layer",
+      "questions": [
+        {
+          "id": "leq-10-q1",
+          "type": "single",
+          "session": "10-capstone",
+          "prompt": "The boot log reaches `Run /sbin/init as init process` and then panics. Which layer do you inspect?",
+          "options": [
+            "Firmware",
+            "Bootloader",
+            "Kernel configuration",
+            "Root filesystem and init"
+          ],
+          "answer": 3,
+          "explanation": "Fixed earlier layers already proved themselves by getting this far. The kernel handed control to userspace, so the next failure is in the init program or the files it needs."
+        },
+        {
+          "id": "leq-10-q2",
+          "type": "single",
+          "session": "10-capstone",
+          "prompt": "Which is the strongest evidence that a layer works?",
+          "options": [
+            "It worked yesterday",
+            "A log line from this boot that only that layer can produce",
+            "The build printed no errors",
+            "The image hash matches the last build"
+          ],
+          "answer": 1,
+          "explanation": "A layer-specific line in the current boot is attributable evidence. A clean build, a matching hash, or yesterday's success say nothing about which program ran now."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "leq-final",
+    "kind": "exam",
+    "title": "Linux Embedded Quick — final",
+    "pass": 0.8,
+    "minutes": 35,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "leq-e01",
+        "type": "single",
+        "session": "01-cross-compile",
+        "prompt": "Your host is x86_64 and the target is aarch64. Which statement describes the build correctly?",
+        "options": [
+          "The compiler runs on aarch64 and emits x86_64",
+          "The compiler runs on x86_64 and emits aarch64",
+          "The compiler runs on both and emits both",
+          "The kernel rewrites the binary at boot"
+        ],
+        "answer": 1,
+        "explanation": "Cross-compilation means the tool's host is the build machine and its target is the board. Nothing is rewritten at boot; the ELF is aarch64 from the start."
+      },
+      {
+        "id": "leq-e02",
+        "type": "single",
+        "session": "01-cross-compile",
+        "prompt": "Why does `readelf -l hello | grep interpreter` print nothing for the hello you want to ship?",
+        "options": [
+          "The binary is stripped",
+          "It is statically linked, so there is no PT_INTERP segment",
+          "readelf needs root for that query",
+          "The binary is 32-bit"
+        ],
+        "answer": 1,
+        "explanation": "Only dynamically linked executables carry a PT_INTERP naming the loader. A static binary has none, which is exactly why it runs in a root filesystem with no libc."
+      },
+      {
+        "id": "leq-e03",
+        "type": "single",
+        "session": "02-rootfs",
+        "prompt": "What is `rootfs` in the kernel?",
+        "options": [
+          "The ext4 partition named by root=",
+          "A ramfs that is always present, which an initramfs is unpacked into",
+          "The squashfs in flash",
+          "A synonym for the initramfs archive"
+        ],
+        "answer": 1,
+        "explanation": "rootfs is a ramfs mounted before any driver probe. An initramfs is an archive unpacked into it; the archive itself is not a mounted filesystem."
+      },
+      {
+        "id": "leq-e04",
+        "type": "single",
+        "session": "02-rootfs",
+        "prompt": "You edit `rootfs/etc/motd`, reboot, and the old contents appear. Why?",
+        "options": [
+          "`/etc` is mounted read-only",
+          "The cpio archive was not repacked after the edit",
+          "The kernel caches files from the initramfs",
+          "motd is compiled into BusyBox"
+        ],
+        "answer": 1,
+        "explanation": "The kernel boots the archive, not the directory. An edit to rootfs only takes effect after find|cpio|gzip runs again, which is the most common self-inflicted confusion of week one."
+      },
+      {
+        "id": "leq-e05",
+        "type": "single",
+        "session": "03-init",
+        "prompt": "What happens if PID 1 returns from main?",
+        "options": [
+          "The next process becomes init",
+          "The kernel panics",
+          "The system reboots cleanly",
+          "Nothing, init is restarted"
+        ],
+        "answer": 1,
+        "explanation": "There is no parent to reap PID 1 and no fallback. The kernel panics with `Attempted to kill init!`, which is why every exit path must call reboot() or exec a replacement."
+      },
+      {
+        "id": "leq-e06",
+        "type": "single",
+        "session": "03-init",
+        "prompt": "Which call makes the machine power off from inside init?",
+        "options": [
+          "exit(0)",
+          "kill(1, SIGTERM)",
+          "reboot(RB_POWER_OFF)",
+          "umount(\"/\")"
+        ],
+        "answer": 2,
+        "explanation": "reboot() asks the kernel to stop the machine through PSCI or the platform's poweroff. exit() panics, SIGTERM is ignored by init, and unmounting the root does not power anything off."
+      },
+      {
+        "id": "leq-e07",
+        "type": "single",
+        "session": "04-busybox",
+        "prompt": "A BusyBox applet symlink such as `/bin/ls` is missing. What is the result?",
+        "options": [
+          "BusyBox falls back to its own name and still works",
+          "That command is unavailable unless you call `busybox ls`",
+          "BusyBox recreates the symlink at boot",
+          "The shell searches /usr/bin instead"
+        ],
+        "answer": 1,
+        "explanation": "The applet is selected from argv[0], so with no `ls` link there is nothing to dispatch on. `busybox ls` still works because the first argument names the applet."
+      },
+      {
+        "id": "leq-e08",
+        "type": "single",
+        "session": "04-busybox",
+        "prompt": "Why must the BusyBox in this rootfs be statically linked?",
+        "options": [
+          "Static binaries use less flash",
+          "There is no libc or dynamic loader in the rootfs to satisfy a dynamic binary",
+          "The kernel only executes static init",
+          "BusyBox cannot be built dynamically"
+        ],
+        "answer": 1,
+        "explanation": "The rootfs contains only what you put there. A dynamic BusyBox would demand an interpreter and shared libraries that do not exist, failing with ENOENT before the shell starts."
+      },
+      {
+        "id": "leq-e09",
+        "type": "single",
+        "session": "05-device-tree",
+        "prompt": "What does a Linux driver match against to bind to a device tree node?",
+        "options": [
+          "The node's path in the tree",
+          "The `compatible` property",
+          "The size of the `reg` property",
+          "The `model` property"
+        ],
+        "answer": 1,
+        "explanation": "Each driver has a table of compatible strings; the node's compatible list is compared against it. Path, reg, and model describe the hardware but do not select the driver."
+      },
+      {
+        "id": "leq-e10",
+        "type": "single",
+        "session": "05-device-tree",
+        "prompt": "When you pass `-dtb qemu-lab.dtb`, which tree does the kernel parse?",
+        "options": [
+          "The tree compiled into the Image",
+          "The blob QEMU passes in x0, from -dtb or its generated tree",
+          "A tree stored in the initramfs",
+          "Whatever /proc/device-tree contains at mount time"
+        ],
+        "answer": 1,
+        "explanation": "The boot contract puts the device tree address in x0. QEMU loads the -dtb file there, or its own generated tree when none is given; /proc/device-tree is a view of that same blob."
+      },
+      {
+        "id": "leq-e11",
+        "type": "single",
+        "session": "06-kernel-config",
+        "prompt": "What does `make olddefconfig` do?",
+        "options": [
+          "Deletes the current .config",
+          "Resolves the config, answering unset symbols with their defaults",
+          "Builds the kernel with the old config",
+          "Copies the architecture defconfig over .config"
+        ],
+        "answer": 1,
+        "explanation": "It keeps your answers where they are valid and fills the rest with defaults, producing a consistent .config. `defconfig` is the one that overwrites everything."
+      },
+      {
+        "id": "leq-e12",
+        "type": "single",
+        "session": "06-kernel-config",
+        "prompt": "Why is grepping your fragment not proof that an option is enabled?",
+        "options": [
+          "Fragments are never read by Kconfig",
+          "Dependencies can turn a requested symbol off in the resolved config",
+          "grep skips comment lines",
+          "merge_config.sh reorders the lines"
+        ],
+        "answer": 1,
+        "explanation": "The fragment is a request. Kconfig enforces dependencies, so a symbol whose prerequisite is disabled is dropped or forced. Only the resolved .config and /proc/config.gz describe the build."
+      },
+      {
+        "id": "leq-e13",
+        "type": "single",
+        "session": "07-boot",
+        "prompt": "What does the bootloader pass to an arm64 kernel in x0?",
+        "options": [
+          "The initrd address",
+          "The device tree address",
+          "The command line pointer",
+          "The kernel entry point"
+        ],
+        "answer": 1,
+        "explanation": "The arm64 boot protocol puts the DTB address in x0, with the MMU and caches off. The initrd and command line are described in the tree, not in registers."
+      },
+      {
+        "id": "leq-e14",
+        "type": "single",
+        "session": "07-boot",
+        "prompt": "In the U-Boot chain you built, where does the kernel command line come from?",
+        "options": [
+          "It is baked into Image at build time",
+          "The bootloader's bootargs, placed in the device tree",
+          "The first line of the initramfs",
+          "QEMU's -append, which works without -kernel"
+        ],
+        "answer": 1,
+        "explanation": "U-Boot prepares a bootargs property in the tree it hands over; the kernel reads it during early boot. -append only applies to QEMU's -kernel path."
+      },
+      {
+        "id": "leq-e15",
+        "type": "single",
+        "session": "08-storage",
+        "prompt": "You add a second disk and a mount by `/dev/vda` stops working. Why?",
+        "options": [
+          "ext4 forgot the filesystem UUID",
+          "Device names shifted because they follow probe order",
+          "The kernel lost the virtio driver",
+          "The filesystem label changed on its own"
+        ],
+        "answer": 1,
+        "explanation": "vda, vdb, and so on are assigned in discovery order, so a new disk can take the name your script assumed. A label or PARTUUID is stable because it lives with the filesystem."
+      },
+      {
+        "id": "leq-e16",
+        "type": "single",
+        "session": "08-storage",
+        "prompt": "What does `sync` do before you power off?",
+        "options": [
+          "Unmounts every filesystem",
+          "Flushes dirty pages to the block device",
+          "Replays the ext4 journal",
+          "Marks the filesystem clean in the superblock"
+        ],
+        "answer": 1,
+        "explanation": "sync writes buffered data out to the device. Unmounting is a separate step, the journal is replayed on the next mount, and the clean flag is set by the unmount."
+      },
+      {
+        "id": "leq-e17",
+        "type": "single",
+        "session": "09-image",
+        "prompt": "Why must each filesystem be written at the exact offset recorded in the partition table?",
+        "options": [
+          "dd validates the table before writing",
+          "The table is the map the bootloader and kernel follow to find the filesystem",
+          "The kernel rebuilds the table from the filesystem",
+          "U-Boot requires 1 MiB alignment"
+        ],
+        "answer": 1,
+        "explanation": "Nothing checks your arithmetic. The reader trusts the table, so bytes written at the wrong offset produce a valid-looking table and an unreadable partition."
+      },
+      {
+        "id": "leq-e18",
+        "type": "single",
+        "session": "09-image",
+        "prompt": "What does `root=/dev/vda2` in the append line name?",
+        "options": [
+          "The FAT boot partition",
+          "The second partition of the first virtio disk",
+          "The whole disk",
+          "The initramfs archive"
+        ],
+        "answer": 1,
+        "explanation": "Linux names partitions as vda1, vda2. The root filesystem is the ext4 partition at offset 65 MiB, which is the second partition on the first virtio disk."
+      },
+      {
+        "id": "leq-e19",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "Which sequence lists the layers in the order they execute?",
+        "options": [
+          "Kernel, firmware, bootloader, init",
+          "Firmware, bootloader, kernel, root filesystem, init",
+          "Bootloader, firmware, init, kernel",
+          "Root filesystem, kernel, bootloader, firmware"
+        ],
+        "answer": 1,
+        "explanation": "Firmware runs first and starts the bootloader; the bootloader loads kernel and tree; the kernel mounts the root filesystem and executes init. Every failure can be placed on that line."
+      },
+      {
+        "id": "leq-e20",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "A clean rebuild fails while your working tree still builds. What is the likely cause?",
+        "options": [
+          "The cross-compiler is broken",
+          "Hidden state in the tree that the script relies on, such as an old .config or installed rootfs",
+          "QEMU caches images between runs",
+          "The image is too large for the disk"
+        ],
+        "answer": 1,
+        "explanation": "A build that only works in place depends on artefacts left by earlier manual steps. Deleting the outputs and building in a copy is the test that exposes it."
+      }
+    ]
+  }
+}

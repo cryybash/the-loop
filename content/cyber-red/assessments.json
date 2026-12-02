@@ -1,0 +1,733 @@
+{
+  "checks": [],
+  "tests": [
+    {
+      "id": "rdx-t1",
+      "kind": "test",
+      "title": "Module 1 — Access and adversary tradecraft",
+      "weeks": ["week-1", "week-2"],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "rdx-t1-q01",
+          "type": "single",
+          "session": "01-initial-access",
+          "prompt": "A delivery matrix maps each initial-access route to what the target, proxy, mail gateway, and endpoint each observe. What is the main defensive value of writing it before running a lab simulation?",
+          "options": [
+            "It predicts which sensor sees each step, so the exercise measures detection rather than only access",
+            "It guarantees the payload will evade the endpoint agent",
+            "It removes the need for a scope agreement",
+            "It proves the target organisation consented"
+          ],
+          "answer": 0,
+          "explanation": "The matrix is a detection plan: it states the expected telemetry per delivery route so each step can be checked against a sensor. It does not guarantee evasion, replace scope, or prove consent on its own."
+        },
+        {
+          "id": "rdx-t1-q02",
+          "type": "truefalse",
+          "session": "02-metasploit",
+          "prompt": "A Metasploit session that lands in memory leaves no evidence on the target host.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Memory-only payloads still create a process, a network connection, and authentication events, and the exploited service usually logs the request. The lab writeup should name those artifacts rather than assume fileless means invisible."
+        },
+        {
+          "id": "rdx-t1-q03",
+          "type": "single",
+          "session": "03-password-attacks",
+          "prompt": "The same wordlist and GPU crack NTLM hashes in seconds and a memory-hard KDF in days. Which conclusion belongs in the client report?",
+          "options": [
+            "Replace the KDF with NTLM so authentication performs better",
+            "The KDF raises offline cost, so keep it and add MFA and a length policy",
+            "The users must have chosen strong passwords because the KDF was slow",
+            "The result is invalid because hashcat cannot attack memory-hard KDFs"
+          ],
+          "answer": 1,
+          "explanation": "The measured gap is the point: a slow KDF multiplies offline guessing cost. The defensible recommendation keeps that cost and adds MFA and length, rather than weakening the hash for speed. Fast cracking does not by itself prove password strength."
+        },
+        {
+          "id": "rdx-t1-q04",
+          "type": "multi",
+          "session": "04-active-directory",
+          "prompt": "Which BloodHound edges directly grant control over the target principal or object? Select all that apply.",
+          "options": [
+            "GenericAll",
+            "MemberOf",
+            "WriteDACL",
+            "ForceChangePassword"
+          ],
+          "answer": [0, 2, 3],
+          "explanation": "GenericAll grants full control, WriteDACL allows the attacker to rewrite permissions, and ForceChangePassword allows a password reset. MemberOf describes group membership and is a path ingredient, not by itself a control edge."
+        },
+        {
+          "id": "rdx-t1-q05",
+          "type": "single",
+          "session": "05-lateral-movement",
+          "prompt": "You authenticate to a second lab host with a stolen NTLM hash. Which event pair on the target best evidences the network logon and its elevated context?",
+          "options": [
+            "4624 logon type 3 and 4672 special privileges assigned",
+            "4624 logon type 2 and 4634 logoff",
+            "4768 TGT request and 4769 service ticket request",
+            "4688 process creation and 5156 network connection"
+          ],
+          "answer": 0,
+          "explanation": "Pass-the-hash produces a network logon, recorded as 4624 type 3, and 4672 appears when administrative privileges are assigned. Type 2 is an interactive logon, Kerberos ticket events belong to ticket flows, and process or connection events do not establish the logon type."
+        },
+        {
+          "id": "rdx-t1-q06",
+          "type": "truefalse",
+          "session": "06-persistence",
+          "prompt": "A Run key and a scheduled task that launch the same binary produce identical telemetry, so one detection covers both.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "The two mechanisms write different registry and task-service artifacts and execute through different parents, so a rule tuned to one will usually miss the other. Each mechanism needs its own detection and its own removal check."
+        },
+        {
+          "id": "rdx-t1-q07",
+          "type": "single",
+          "session": "07-c2",
+          "prompt": "A defender wants to find a beacon without knowing its destination in advance. Which feature of the captured traffic is most useful?",
+          "options": [
+            "The destination IP address",
+            "The exact request URI",
+            "A regular connection interval with jitter across repeated sessions",
+            "The server's TLS certificate common name"
+          ],
+          "answer": 2,
+          "explanation": "Timing and repetition survive changes of IP, URI, and certificate, which is why beacon analysis starts with interval and jitter. Destination-based rules only work after the infrastructure is known."
+        }
+      ]
+    },
+    {
+      "id": "rdx-t2",
+      "kind": "test",
+      "title": "Module 2 — Escalation and Active Directory depth",
+      "weeks": ["week-3", "week-4"],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "rdx-t2-q01",
+          "type": "single",
+          "session": "08-evasion",
+          "prompt": "An obfuscated payload avoids the EDR but crashes on a host with a different OS build. What is the correct reading of this trade-off?",
+          "options": [
+            "Obfuscation is always worth the loss of reliability",
+            "The variant defeated the EDR, so it should be used everywhere",
+            "The reliability cost must be weighed against the coverage gained, and the build-specific crash is a defect to fix or reject",
+            "The crash proves the EDR blocked the payload"
+          ],
+          "answer": 2,
+          "explanation": "Evasion is an engineering trade-off, not a binary win: a variant that only works on one build is fragile. The crash is a compatibility defect, not evidence of detection, and shipping it everywhere would fail on other hosts."
+        },
+        {
+          "id": "rdx-t2-q02",
+          "type": "multi",
+          "session": "09-privesc",
+          "prompt": "Which Linux findings are actual privilege-escalation primitives rather than enumeration noise? Select all that apply.",
+          "options": [
+            "A SUID binary with a documented GTFOBins escape",
+            "A world-writable /etc/passwd",
+            "A root-owned cron script that is not writable by your user",
+            "A sudo rule granting NOPASSWD on a shell"
+          ],
+          "answer": [0, 1, 3],
+          "explanation": "A SUID escape runs with the binary's privileges, a writable passwd file allows a root-equivalent account, and NOPASSWD on a shell is direct root. A root-owned script you cannot modify is not a primitive until some other weakness gives you write access."
+        },
+        {
+          "id": "rdx-t2-q03",
+          "type": "short",
+          "session": "10-ad-lab-report",
+          "prompt": "Which FIRST standard supplies the vector string used to score each finding? Answer with the acronym.",
+          "answer": "CVSS",
+          "aliases": ["CVSS v3.1", "CVSS3.1", "common vulnerability scoring system"],
+          "explanation": "FIRST publishes the Common Vulnerability Scoring System, and its vector string records the metric values behind a score. Using it keeps severity consistent and auditable across findings."
+        },
+        {
+          "id": "rdx-t2-q04",
+          "type": "single",
+          "session": "11-kerberos",
+          "prompt": "Kerberoasting succeeds because a service account has an SPN and RC4 is permitted. Which change removes the offline crack without breaking the service?",
+          "options": [
+            "Disable the service account",
+            "Move the service to a group managed service account with AES and rotate the password",
+            "Enable pre-authentication on the account",
+            "Remove the SPN from the account"
+          ],
+          "answer": 1,
+          "explanation": "A gMSA with a long random managed password and AES removes the value of the crackable ticket while the service keeps running. Disabling the account breaks the service, pre-authentication does not stop service-ticket requests, and removing the SPN breaks Kerberos service name resolution."
+        },
+        {
+          "id": "rdx-t2-q05",
+          "type": "truefalse",
+          "session": "12-ad-acl",
+          "prompt": "An ACE inherited from a parent OU can be deleted directly from a child object's DACL.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Inherited ACEs are not stored as editable entries on the child; the child's DACL shows them as inherited. To remove one you change inheritance on the child or modify the ACE at the parent, which is why blind cleanup attempts fail."
+        },
+        {
+          "id": "rdx-t2-q06",
+          "type": "single",
+          "session": "13-trusts",
+          "prompt": "What does SID filtering on a forest trust primarily block?",
+          "options": [
+            "All authentication across the trust",
+            "Injection of SIDs from the other forest into access tokens",
+            "Kerberos delegation between domains",
+            "LDAP queries against the trusted forest"
+          ],
+          "answer": 1,
+          "explanation": "SID filtering strips or rejects SIDs that do not belong to the trusting forest, which defeats SID-history escalation. It does not disable the trust, delegation, or directory queries."
+        },
+        {
+          "id": "rdx-t2-q07",
+          "type": "multi",
+          "session": "14-adcs",
+          "prompt": "Which settings combine to make an ESC1 certificate-template finding exploitable? Select all that apply.",
+          "options": [
+            "The enrollee may supply the subject in the request",
+            "The template allows client authentication",
+            "Manager approval is required before issuance",
+            "A low-privileged principal has enroll rights on the template"
+          ],
+          "answer": [0, 1, 3],
+          "explanation": "ESC1 needs a requester who can enrol, the ability to specify an arbitrary subject, and an EKU that permits authentication. Manager approval breaks the chain by inserting an authorisation step before issuance."
+        },
+        {
+          "id": "rdx-t2-q08",
+          "type": "single",
+          "session": "15-identity-hybrid",
+          "prompt": "A tenant uses password hash sync. Which on-prem compromise gives the shortest path into the cloud tenant?",
+          "options": [
+            "A workstation local administrator with no directory role",
+            "The directory-sync service account or its server",
+            "A domain user with no group membership",
+            "The certificate-authority web enrolment page"
+          ],
+          "answer": 1,
+          "explanation": "The sync account holds directory replication rights and its server holds the bridge to the tenant, so compromising it exposes the credential material that reaches the cloud. A local admin or ordinary user has no equivalent path without further escalation."
+        }
+      ]
+    },
+    {
+      "id": "rdx-t3",
+      "kind": "test",
+      "title": "Module 3 — Identity, infrastructure, and tradecraft depth",
+      "weeks": ["week-5", "week-6"],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "rdx-t3-q01",
+          "type": "single",
+          "session": "16-cloud-paths",
+          "prompt": "In Microsoft Entra ID, which log records that a new secret was added to an application registration?",
+          "options": [
+            "The interactive sign-in log",
+            "The audit log",
+            "The Azure resource health log",
+            "The network security group flow log"
+          ],
+          "answer": 1,
+          "explanation": "Entra audit logs record directory changes, including credential and secret updates on applications. Sign-in logs record authentication attempts, and the other two logs do not cover directory object changes."
+        },
+        {
+          "id": "rdx-t3-q02",
+          "type": "truefalse",
+          "session": "17-token-theft",
+          "prompt": "Pass-the-ticket requires the plaintext password of the account whose ticket was stolen.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "The stolen ticket itself is the authentication material, so no password is needed while the ticket is valid. That is why ticket lifetime, Credential Guard, and tiered administration matter more than password rotation alone."
+        },
+        {
+          "id": "rdx-t3-q03",
+          "type": "single",
+          "session": "18-credential-stores",
+          "prompt": "Which material does Credential Guard specifically protect from direct LSASS memory reads?",
+          "options": [
+            "DPAPI master keys stored in a user profile",
+            "LSA secrets and NTLM hashes held in LSASS",
+            "The macOS login keychain",
+            "Passwords saved in a browser profile database"
+          ],
+          "answer": 1,
+          "explanation": "Credential Guard isolates LSA secrets and derived credential material in a virtualised process, blocking common LSASS dumping. User-profile DPAPI keys, keychains, and browser databases are separate stores with their own protections."
+        },
+        {
+          "id": "rdx-t3-q04",
+          "type": "short",
+          "session": "19-c2-infrastructure",
+          "prompt": "Name the component placed between a beacon and the team server so the team server is not directly reachable. One word.",
+          "answer": "redirector",
+          "aliases": ["proxy", "relay"],
+          "explanation": "A redirector forwards only the expected traffic and keeps the team server off the path a defender can see directly. A proxy or relay serves the same role when configured to filter and forward."
+        },
+        {
+          "id": "rdx-t3-q05",
+          "type": "multi",
+          "session": "20-egress",
+          "prompt": "Which features help detect DNS tunnelling in a packet capture? Select all that apply.",
+          "options": [
+            "High-entropy labels in query names",
+            "Unusually long query names",
+            "Repeated TXT or NULL queries to one domain",
+            "An HTTPS SNI that matches a known CDN"
+          ],
+          "answer": [0, 1, 2],
+          "explanation": "Tunnelling encodes data in labels, so entropy, length, and repeated TXT or NULL queries to one domain are strong signals. A CDN-matching SNI describes HTTPS traffic and says nothing about DNS tunnelling."
+        },
+        {
+          "id": "rdx-t3-q06",
+          "type": "single",
+          "session": "21-edr-evasion",
+          "prompt": "Changing the parent process stops an EDR alert, but the payload now fails on hosts without that parent. How should the result be recorded?",
+          "options": [
+            "As a clean evasion success with no caveats",
+            "As a coverage gain with a measured reliability cost, and the variant is rejected for environments lacking the parent",
+            "As proof the EDR is broken",
+            "As a detection failure that should be hidden from the client"
+          ],
+          "answer": 1,
+          "explanation": "The honest record states what changed, what was gained, and what broke. A variant that only works with one parent is environment-specific, which is a reliability cost the client needs to see."
+        },
+        {
+          "id": "rdx-t3-q07",
+          "type": "single",
+          "session": "22-anti-forensics",
+          "prompt": "A Windows Security log is cleared on a lab host. Which event ID records the clearing in that log?",
+          "options": ["1102", "104", "4688", "4624"],
+          "answer": 0,
+          "explanation": "Security event 1102 records that the audit log was cleared. Event 104 is the System-log equivalent from the event log service, 4688 is process creation, and 4624 is a logon."
+        },
+        {
+          "id": "rdx-t3-q08",
+          "type": "truefalse",
+          "session": "23-ops-security",
+          "prompt": "A lab engagement that uses only its own domains and certificates cannot leak infrastructure data through certificate transparency logs.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Certificate transparency logs are public by design, so any publicly trusted certificate issued for the lab domain appears there. OPSEC planning must treat CT as an exposed source, not a private one."
+        },
+        {
+          "id": "rdx-t3-q09",
+          "type": "short",
+          "session": "24-reporting-depth",
+          "prompt": "Which CVSS metric group contains Privileges Required and User Interaction? Answer with the group name.",
+          "answer": "Exploitability",
+          "aliases": ["exploitability metrics", "exploitability metric group"],
+          "explanation": "CVSS groups Attack Vector, Attack Complexity, Privileges Required, and User Interaction as the Exploitability metrics. The Impact group covers confidentiality, integrity, and availability."
+        }
+      ]
+    },
+    {
+      "id": "rdx-t4",
+      "kind": "test",
+      "title": "Module 4 — Prove it",
+      "weeks": ["week-7"],
+      "pass": 0.8,
+      "minutes": 20,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "rdx-t4-q01",
+          "type": "multi",
+          "session": "25-detection-mapping",
+          "prompt": "Which items are required in a technique-to-detection matrix entry? Select all that apply.",
+          "options": [
+            "The data source and field that would show the behaviour",
+            "A rule, or an explicit documented gap",
+            "A test result from a replay",
+            "Only the offensive tool version used"
+          ],
+          "answer": [0, 1, 2],
+          "explanation": "A useful entry ties the technique to observable telemetry, a rule or an admitted gap, and a test result. Tool versions are context, not evidence of coverage."
+        },
+        {
+          "id": "rdx-t4-q02",
+          "type": "single",
+          "session": "26-lab-chain",
+          "prompt": "A rerun of the lab chain from a clean snapshot produces a different timeline. What is the correct handling?",
+          "options": [
+            "Discard the rerun because it did not match",
+            "Keep both timelines, explain the difference, and state which evidence is authoritative",
+            "Edit the first timeline so the two agree",
+            "Report only the faster run"
+          ],
+          "answer": 1,
+          "explanation": "A difference is data: it may come from patched controls, timing, or a changed environment. Keeping both and explaining the delta is honest; editing or discarding evidence destroys the audit trail."
+        },
+        {
+          "id": "rdx-t4-q03",
+          "type": "single",
+          "session": "27-debrief",
+          "prompt": "A client asks whether the attack was real. Which answer is both honest and useful?",
+          "options": [
+            "Yes, we owned the production domain",
+            "It ran in the agreed lab replica; here is the evidence, and here is what would differ in production",
+            "It does not matter, only the report matters",
+            "The tools were real, so the impact was real"
+          ],
+          "answer": 1,
+          "explanation": "The debrief must state the scope plainly, show evidence, and separate demonstrated lab impact from production assumptions. Claiming production access that did not happen is a integrity failure; dismissing the question loses the client."
+        },
+        {
+          "id": "rdx-t4-q04",
+          "type": "short",
+          "session": "28-capstone",
+          "prompt": "Every finding in the engagement pack must link to its remediation and to what other artifact? Answer with one word.",
+          "answer": "evidence",
+          "aliases": ["capture", "hash", "artifact"],
+          "explanation": "A finding without evidence is an assertion. The pack links each finding to a capture, log extract, or hash so a third party can verify the claim and the retest."
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "rdx-final",
+    "kind": "exam",
+    "title": "Red Team Path — final",
+    "pass": 0.8,
+    "minutes": 70,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "rdx-final-q01",
+        "type": "single",
+        "session": "01-initial-access",
+        "prompt": "What is the main defensive value of writing a delivery matrix before running a phishing simulation?",
+        "options": [
+          "It predicts which sensor sees each step so the test measures detection, not only access",
+          "It guarantees the lure will bypass the mail gateway",
+          "It removes the need for written authorisation",
+          "It proves the payload is harmless"
+        ],
+        "answer": 0,
+        "explanation": "The matrix sets expected telemetry per route so each step can be checked against a sensor. It cannot guarantee bypass, and it does not replace authorisation or prove safety."
+      },
+      {
+        "id": "rdx-final-q02",
+        "type": "truefalse",
+        "session": "02-metasploit",
+        "prompt": "A successful exploit module in the lab proves the vulnerability is remotely exploitable in production.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Lab success depends on the exact version, configuration, network path, and payload used. Production may differ in any of them, so the finding must state its preconditions rather than generalise."
+      },
+      {
+        "id": "rdx-final-q03",
+        "type": "short",
+        "session": "03-password-attacks",
+        "prompt": "Name the property of a password hash function that most raises offline cracking cost. One word or short phrase.",
+        "answer": "memory-hard",
+        "aliases": ["slow", "work factor", "iterations", "key stretching"],
+        "explanation": "Memory-hard KDFs such as Argon2, scrypt, and bcrypt force large memory or repeated work per guess, so GPU throughput collapses. The measured guesses per second, not the algorithm name alone, is the evidence."
+      },
+      {
+        "id": "rdx-final-q04",
+        "type": "single",
+        "session": "04-active-directory",
+        "prompt": "Which BloodHound edge means a principal can rewrite the target object's permissions?",
+        "options": ["GenericAll", "WriteDACL", "MemberOf", "CanRDP"],
+        "answer": 1,
+        "explanation": "WriteDACL grants the right to modify the discretionary ACL, which can then be used to grant further rights such as DCSync. GenericAll is broader, MemberOf is membership, and CanRDP permits remote desktop logon."
+      },
+      {
+        "id": "rdx-final-q05",
+        "type": "multi",
+        "session": "05-lateral-movement",
+        "prompt": "Which controls would break pass-the-hash between two lab hosts? Select all that apply.",
+        "options": [
+          "Disabling NTLM where it is not required",
+          "Credential Guard on the source host",
+          "Reusing the same local administrator password on every host",
+          "Tiered administration with unique local administrator passwords"
+        ],
+        "answer": [0, 1, 3],
+        "explanation": "Disabling NTLM removes the protocol, Credential Guard protects the material, and unique local passwords stop reuse of one hash across hosts. Reusing the same local password enables the attack rather than breaking it."
+      },
+      {
+        "id": "rdx-final-q06",
+        "type": "single",
+        "session": "06-persistence",
+        "prompt": "Which evidence best proves a persistence mechanism is gone?",
+        "options": [
+          "The installer file was deleted",
+          "The mechanism no longer appears, the detection stays quiet, and a reboot recheck is clean",
+          "The detection did not fire during the removal",
+          "The host was renamed"
+        ],
+        "answer": 1,
+        "explanation": "Removal is proven by the artifact being absent, the detection no longer firing, and survival across a reboot, since some mechanisms restore themselves. Deleting one file or a quiet alert is not enough."
+      },
+      {
+        "id": "rdx-final-q07",
+        "type": "single",
+        "session": "07-c2",
+        "prompt": "Which beacon feature is most useful to a defender who does not yet know the destination?",
+        "options": [
+          "The destination IP",
+          "The exact URI path",
+          "Periodic connections with jitter across repeated sessions",
+          "The server certificate subject"
+        ],
+        "answer": 2,
+        "explanation": "Timing and repetition remain visible after infrastructure changes, which is why beacon analysis starts there. IP, URI, and certificate rules only work once the infrastructure is known."
+      },
+      {
+        "id": "rdx-final-q08",
+        "type": "truefalse",
+        "session": "08-evasion",
+        "prompt": "Defeating one EDR signature once means the technique will stay undetected after the next product update.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "A signature defeat is version-specific. Vendors update detections, so the result must name the product and version tested and be treated as a point-in-time measurement."
+      },
+      {
+        "id": "rdx-final-q09",
+        "type": "single",
+        "session": "09-privesc",
+        "prompt": "A SUID binary appears in GTFOBins. What does that tell you?",
+        "options": [
+          "The binary is guaranteed to be exploitable on every host",
+          "There is a documented way to use the binary's privileges if the SUID bit is set and the binary is reachable",
+          "The host is already root",
+          "The binary has no detection value"
+        ],
+        "answer": 1,
+        "explanation": "GTFOBins documents behaviours that can escape to a shell or read files with the binary's effective privileges. It is a candidate, not a guarantee: the SUID bit, version, and execution context must be verified."
+      },
+      {
+        "id": "rdx-final-q10",
+        "type": "short",
+        "session": "10-ad-lab-report",
+        "prompt": "Which report section maps each finding to a fix the client can verify? One word.",
+        "answer": "remediation",
+        "aliases": ["recommendations", "remediation plan", "fixes"],
+        "explanation": "The remediation section gives the fix, the owner, and a verification step per finding. A finding without a verifiable fix leaves the client unable to close it."
+      },
+      {
+        "id": "rdx-final-q11",
+        "type": "single",
+        "session": "11-kerberos",
+        "prompt": "Which account property makes AS-REP roasting possible?",
+        "options": [
+          "A service principal name is set",
+          "Kerberos pre-authentication is disabled",
+          "Constrained delegation is configured",
+          "The password never expires"
+        ],
+        "answer": 1,
+        "explanation": "Without pre-authentication the domain returns an AS-REP encrypted with the user's key to anyone who asks, and it can be cracked offline. An SPN enables Kerberoasting, not AS-REP roasting."
+      },
+      {
+        "id": "rdx-final-q12",
+        "type": "truefalse",
+        "session": "12-ad-acl",
+        "prompt": "WriteDACL on a domain object lets a principal grant itself the rights needed for DCSync.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "The principal can rewrite the object's ACL to add replication permissions such as Replicating Directory Changes All, then request replication data. The change appears in directory-service access and object-modification events."
+      },
+      {
+        "id": "rdx-final-q13",
+        "type": "single",
+        "session": "13-trusts",
+        "prompt": "Which trust setting limits authentication across a trust to specifically allowed accounts?",
+        "options": [
+          "SID filtering",
+          "Selective authentication",
+          "Forest transitivity",
+          "Name suffix routing"
+        ],
+        "answer": 1,
+        "explanation": "Selective authentication requires the Allowed to Authenticate permission on the target resource for each account. SID filtering blocks foreign SIDs, transitivity describes trust shape, and name suffix routing resolves names."
+      },
+      {
+        "id": "rdx-final-q14",
+        "type": "multi",
+        "session": "14-adcs",
+        "prompt": "Which changes reduce ESC1 exposure? Select all that apply.",
+        "options": [
+          "Require manager approval before issuance",
+          "Remove the Enrollee Supplies Subject flag",
+          "Restrict the template to a non-authentication EKU where possible",
+          "Publish the CA root certificate to all domain users"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "Approval inserts authorisation, removing subject control stops impersonation, and removing client-authentication EKUs makes the certificate useless for logon. Publishing the root is normal and does not fix the template."
+      },
+      {
+        "id": "rdx-final-q15",
+        "type": "single",
+        "session": "15-identity-hybrid",
+        "prompt": "With password hash sync, which on-prem identity is the highest-value target for reaching the cloud tenant?",
+        "options": [
+          "A helpdesk account that resets user passwords",
+          "The directory-sync account and the server that runs it",
+          "A workstation local administrator",
+          "A user in the protected users group"
+        ],
+        "answer": 1,
+        "explanation": "The sync account holds directory replication rights, and its server handles the credential material that reaches the tenant. Helpdesk rights and local admin matter, but they do not provide the same bridge."
+      },
+      {
+        "id": "rdx-final-q16",
+        "type": "truefalse",
+        "session": "16-cloud-paths",
+        "prompt": "Adding a credential to an app registration in Entra ID is recorded in the audit log.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "Entra audit logs capture application and service-principal credential changes, including who made them and when. That entry is the primary detection for this persistence path."
+      },
+      {
+        "id": "rdx-final-q17",
+        "type": "single",
+        "session": "17-token-theft",
+        "prompt": "Which Windows protection makes direct LSASS ticket extraction substantially harder?",
+        "options": [
+          "User Account Control",
+          "Credential Guard",
+          "Windows Firewall",
+          "BitLocker"
+        ],
+        "answer": 1,
+        "explanation": "Credential Guard isolates credential material from LSASS in a virtualised process. UAC, the firewall, and disk encryption address different threats."
+      },
+      {
+        "id": "rdx-final-q18",
+        "type": "multi",
+        "session": "18-credential-stores",
+        "prompt": "Which of these are credential stores covered in the lab? Select all that apply.",
+        "options": [
+          "Windows LSA secrets",
+          "DPAPI master keys",
+          "The macOS keychain",
+          "The Sysmon operational log"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "LSA secrets, DPAPI keys, and the macOS keychain all hold reusable secrets. Sysmon is a telemetry source that may record access, not a credential store."
+      },
+      {
+        "id": "rdx-final-q19",
+        "type": "truefalse",
+        "session": "19-c2-infrastructure",
+        "prompt": "A redirector hides the team server's address from the victim host, but the redirector's hosting provider can still see the redirector's address.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "The redirector changes what the victim and its network see, not what the hosting provider sees. Infrastructure hygiene has to account for the provider's logs and the certificate or domain registration trail."
+      },
+      {
+        "id": "rdx-final-q20",
+        "type": "single",
+        "session": "20-egress",
+        "prompt": "Which egress channel usually has the lowest throughput but survives the most restrictive networks?",
+        "options": ["HTTPS", "DNS", "SMB", "ICMP"],
+        "answer": 1,
+        "explanation": "DNS is commonly allowed through resolvers even when direct outbound traffic is blocked, but label size limits make it slow. HTTPS is faster but easier to restrict or inspect, and SMB and ICMP are often blocked outright."
+      },
+      {
+        "id": "rdx-final-q21",
+        "type": "multi",
+        "session": "21-edr-evasion",
+        "prompt": "Which telemetry sources can reveal process injection? Select all that apply.",
+        "options": [
+          "Sysmon event 8, CreateRemoteThread",
+          "Sysmon event 10, ProcessAccess",
+          "Sysmon event 1 alone, process creation",
+          "ETW threat-intelligence events"
+        ],
+        "answer": [0, 1, 3],
+        "explanation": "Remote thread creation, cross-process access with suspicious rights, and ETW threat-intelligence events all expose injection. Process creation alone shows the launcher but not the cross-process write."
+      },
+      {
+        "id": "rdx-final-q22",
+        "type": "single",
+        "session": "22-anti-forensics",
+        "prompt": "A Security log is cleared. Which source best proves the gap independently of the deleted log?",
+        "options": [
+          "A screenshot of the now-empty log",
+          "A forwarded copy at the collector plus a missing-heartbeat alert",
+          "The event ID in the cleared log",
+          "The host's current uptime"
+        ],
+        "answer": 1,
+        "explanation": "A central collector retains events the host no longer has, and a missing heartbeat shows the gap even when the local log is empty. The cleared log itself cannot prove what it used to contain."
+      },
+      {
+        "id": "rdx-final-q23",
+        "type": "truefalse",
+        "session": "23-ops-security",
+        "prompt": "Certificate transparency logs are a private channel and do not expose newly issued certificates.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "CT logs are public append-only records, so a publicly trusted certificate for a lab domain is visible to anyone monitoring them. OPSEC plans must treat CT as an exposed source."
+      },
+      {
+        "id": "rdx-final-q24",
+        "type": "single",
+        "session": "24-reporting-depth",
+        "prompt": "What belongs on the one-page executive summary?",
+        "options": [
+          "Every command run and its output",
+          "Top risks with business impact and a ranked remediation list",
+          "A CVSS vector for each technical finding",
+          "Raw packet captures as an appendix"
+        ],
+        "answer": 1,
+        "explanation": "The executive page is for decisions: the few risks that matter, what they mean for the business, and the order to fix them. Commands, vectors, and captures belong in the technical appendix."
+      },
+      {
+        "id": "rdx-final-q25",
+        "type": "short",
+        "session": "25-detection-mapping",
+        "prompt": "How should a technique with no available telemetry be marked in the coverage matrix? One word.",
+        "answer": "unknown",
+        "aliases": ["gap", "uncovered", "no telemetry"],
+        "explanation": "Missing telemetry is not coverage. Marking it unknown or as a gap keeps the coverage number honest and puts the item on the remediation list."
+      },
+      {
+        "id": "rdx-final-q26",
+        "type": "single",
+        "session": "26-lab-chain",
+        "prompt": "What makes a lab chain replayable by a third party?",
+        "options": [
+          "Screenshots of the final desktop",
+          "A clean snapshot, scripted steps, and evidence hashes",
+          "The operator's memory of the session",
+          "A highlight video"
+        ],
+        "answer": 1,
+        "explanation": "Replay needs a known starting state, reproducible steps, and hashes that tie evidence to the run. Screenshots, memory, and video cannot reproduce the chain or prove integrity."
+      },
+      {
+        "id": "rdx-final-q27",
+        "type": "multi",
+        "session": "27-debrief",
+        "prompt": "Which items belong in a 20-minute client debrief? Select all that apply.",
+        "options": [
+          "Scope and authorisation",
+          "Top three risks with evidence",
+          "Every command executed",
+          "Retest criteria for each finding"
+        ],
+        "answer": [0, 1, 3],
+        "explanation": "The debrief covers what was agreed, what mattered, the evidence behind it, and how the client can verify fixes. A full command list belongs in the appendix and would crowd out the decisions."
+      },
+      {
+        "id": "rdx-final-q28",
+        "type": "truefalse",
+        "session": "28-capstone",
+        "prompt": "A capstone pack may omit cleanup evidence if the findings are strong enough.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Cleanup and restore evidence is part of the engagement contract, not an optional extra. Without it the client cannot know the lab was returned to a safe state, and the pack fails its own replay test."
+      }
+    ]
+  }
+}

@@ -1,0 +1,941 @@
+{
+  "checks": [],
+  "tests": [
+    {
+      "id": "led-t1",
+      "kind": "test",
+      "title": "Module 1 — Toolchain and kernel",
+      "weeks": [
+        "week-1",
+        "week-2"
+      ],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "led-t1-q01",
+          "type": "single",
+          "session": "01-toolchain",
+          "prompt": "A dynamically linked AArch64 binary reports `ELF 64-bit LSB executable, ARM aarch64`, but `qemu-aarch64 ./hello` prints `No such file or directory`. What is missing?",
+          "options": [
+            "A statically linked libc inside the binary",
+            "The target ELF interpreter and libraries, which `-L` supplies",
+            "Kernel modules for the target",
+            "A device tree blob"
+          ],
+          "answer": 1,
+          "explanation": "`file` only reads the ELF header. The guest loader named in PT_INTERP (`/lib/ld-linux-aarch64.so.1`) is absent on the host, so exec fails with ENOENT. `qemu-aarch64 -L <sysroot>` points the guest loader at the target libraries. Static linking embeds libc and removes the dependency."
+        },
+        {
+          "id": "led-t1-q02",
+          "type": "multi",
+          "session": "02-buildroot",
+          "prompt": "Which statements about Buildroot's directories are true?",
+          "options": [
+            "`dl/` holds downloaded source archives and can be shared between builds",
+            "`output/host/` contains the cross toolchain used to build target packages",
+            "`output/build/` must never be deleted or the cross toolchain is lost",
+            "`make clean` also deletes `dl/`"
+          ],
+          "answer": [
+            0,
+            1
+          ],
+          "explanation": "`dl/` is the download cache and `output/host/` is the host/toolchain sysroot. `output/build/` holds per-package build trees and can be removed (you lose incremental work, not the toolchain). `make clean` removes `output/`, not `dl/`."
+        },
+        {
+          "id": "led-t1-q03",
+          "type": "predict",
+          "session": "03-yocto",
+          "prompt": "You delete `tmp/` but keep `sstate-cache/`, then rerun `bitbake core-image-minimal`. What happens?",
+          "options": [
+            "A full rebuild from source",
+            "Tasks restore from shared state and the rebuild is much faster",
+            "BitBake refuses to start without `tmp/`",
+            "Only the rootfs is regenerated and the kernel is rebuilt from source"
+          ],
+          "answer": 1,
+          "explanation": "Shared state stores task outputs keyed by inputs. With `tmp/` gone BitBake recreates the work directories but restores matching tasks from `SSTATE_DIR` instead of recompiling them. Deleting the sstate cache as well forces the slow path."
+        },
+        {
+          "id": "led-t1-q04",
+          "type": "single",
+          "session": "04-layers",
+          "prompt": "Two layers provide a recipe with the same name. Which one is used?",
+          "options": [
+            "The layer parsed first",
+            "The layer with the higher `BBFILE_PRIORITY`",
+            "The layer with the lexicographically first name",
+            "Both recipes are merged"
+          ],
+          "answer": 1,
+          "explanation": "BitBake resolves same-named recipes by layer priority; the higher priority wins. That is why a board layer overrides a vendor or distro recipe rather than editing it in place. `bitbake-layers show-layers` prints the priorities and order."
+        },
+        {
+          "id": "led-t1-q05",
+          "type": "truefalse",
+          "session": "05-kernel-config",
+          "prompt": "A driver built as a loadable module is available early enough to mount the root filesystem when no initramfs is used.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Without an initramfs the kernel mounts root itself, before userspace and module loading. Root-critical drivers (storage controller, filesystem, crypto) must be built in. A module would only help if an initramfs loaded it first."
+        },
+        {
+          "id": "led-t1-q06",
+          "type": "single",
+          "session": "06-drivers",
+          "prompt": "What causes a platform driver's probe to be called for a device tree node?",
+          "options": [
+            "The node's `compatible` value matching an entry in `of_match_table`",
+            "The driver being loaded before the device",
+            "A sysfs write to `bind`",
+            "The node name starting with the driver name"
+          ],
+          "answer": 0,
+          "explanation": "The platform bus compares the node's `compatible` string with the driver's `of_match_table`; a match creates the device and calls probe. Node names are labels for humans, and `bind` is a manual override, not the normal path."
+        },
+        {
+          "id": "led-t1-q07",
+          "type": "single",
+          "session": "07-device-tree",
+          "prompt": "`dtc` warns that the unit address and the first address in `reg` do not match. What is the fix?",
+          "options": [
+            "Remove the `reg` property",
+            "Make the node name's unit address equal the first `reg` address",
+            "Add `status = \"okay\"`",
+            "Move the node under `/chosen`"
+          ],
+          "answer": 1,
+          "explanation": "The unit address after `@` is a human-readable copy of the first `reg` address. `led@10000000` with `reg = <0x20000000 ...>` is inconsistent, and the warning catches a real copy/paste bug. Removing `reg` hides the mistake."
+        },
+        {
+          "id": "led-t1-q08",
+          "type": "short",
+          "session": "08-modules",
+          "prompt": "Which command regenerates `modules.dep` and the other module dependency files for a kernel release?",
+          "options": [],
+          "answer": [
+            "depmod"
+          ],
+          "explanation": "`depmod` reads the module metadata under `/lib/modules/<release>` and writes `modules.dep`, `modules.alias`, and related maps. `modprobe` consumes those files; without `depmod` it cannot resolve dependencies."
+        }
+      ]
+    },
+    {
+      "id": "led-t2",
+      "kind": "test",
+      "title": "Module 2 — Boot and storage",
+      "weeks": [
+        "week-3",
+        "week-4"
+      ],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "led-t2-q01",
+          "type": "single",
+          "session": "09-bootloader",
+          "prompt": "With `qemu-system-aarch64 -kernel Image -append ...`, which component is bypassed?",
+          "options": [
+            "The kernel's own decompressor",
+            "U-Boot",
+            "The initramfs",
+            "The device tree"
+          ],
+          "answer": 1,
+          "explanation": "QEMU loads the kernel directly, generates or loads a DTB, and enters the kernel, so U-Boot never runs. The kernel still decompresses itself and can still use an initramfs; the bootloader stage is what disappears."
+        },
+        {
+          "id": "led-t2-q02",
+          "type": "truefalse",
+          "session": "10-u-boot",
+          "prompt": "If U-Boot's saved environment fails its CRC check, U-Boot refuses to boot until the environment is erased.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "U-Boot warns and falls back to the built-in default environment, which is why a corrupt environment usually still reaches a prompt. Relying on that fallback for recovery is safe only if the default `bootcmd` is useful."
+        },
+        {
+          "id": "led-t2-q03",
+          "type": "single",
+          "session": "11-init",
+          "prompt": "Which BusyBox inittab action restarts a service whenever it exits?",
+          "options": [
+            "`once`",
+            "`respawn`",
+            "`sysinit`",
+            "`wait`"
+          ],
+          "answer": 1,
+          "explanation": "`respawn` restarts the process after it exits and is how getty and watchdog-style services stay alive. `once` runs it a single time at startup, and `sysinit` runs the boot script before other entries."
+        },
+        {
+          "id": "led-t2-q04",
+          "type": "predict",
+          "session": "12-rootfs",
+          "prompt": "An initramfs has a static BusyBox and an `/init` symlink but no `/dev/console`. The command line sets `console=ttyAMA0`. What do you observe after the kernel messages?",
+          "options": [
+            "A login prompt",
+            "A shell prompt",
+            "No usable shell, because init cannot open its console",
+            "A kernel panic before init starts"
+          ],
+          "answer": 2,
+          "explanation": "The kernel boots and execs `/init`, but it cannot open `/dev/console` for standard input and output, so the process has nowhere to read or print. The kernel may log a warning, but it does not panic before init. Creating the 5,1 device node fixes it."
+        },
+        {
+          "id": "led-t2-q05",
+          "type": "single",
+          "session": "13-flash",
+          "prompt": "Which order prepares a fresh MTD device for a mountable UBI volume?",
+          "options": [
+            "`ubimkvol`, `ubiformat`, `ubiattach`",
+            "`ubiformat`, `ubiattach`, `ubimkvol`",
+            "`ubiattach`, `ubimkvol`, `ubiformat`",
+            "`ubiformat`, `ubimkvol`, `ubiattach`"
+          ],
+          "answer": 1,
+          "explanation": "`ubiformat` erases and writes UBI headers, `ubiattach` creates the UBI device from those headers, and `ubimkvol` creates a volume inside it. Creating a volume before attaching has no UBI device to act on."
+        },
+        {
+          "id": "led-t2-q06",
+          "type": "multi",
+          "session": "14-filesystems",
+          "prompt": "Which statements about an overlayfs read-only root are true?",
+          "options": [
+            "`upperdir` and `workdir` must be on the same filesystem",
+            "`workdir` must be an empty directory at mount time",
+            "The lower layer can be a squashfs mount",
+            "Writes to the lower layer modify the squashfs image"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "explanation": "Overlayfs requires `workdir` on the same filesystem as `upperdir` and empty for a fresh mount. The lower layer can be any read-only filesystem, including squashfs. Writes are copy-up into `upperdir`; the lower image is never modified."
+        },
+        {
+          "id": "led-t2-q07",
+          "type": "single",
+          "session": "15-ota",
+          "prompt": "Which order makes an A/B update survive a power loss at any point?",
+          "options": [
+            "Set the boot slot, write the inactive slot, then verify",
+            "Write the inactive slot, verify it, then set the boot slot",
+            "Erase both slots, write the new image, then set the slot",
+            "Write the active slot, then copy it to the inactive slot"
+          ],
+          "answer": 1,
+          "explanation": "The selector is the commit point. Until the inactive slot is fully written, synced, and verified, the old slot must remain selected. Flipping first or erasing both leaves a window with no bootable slot."
+        },
+        {
+          "id": "led-t2-q08",
+          "type": "short",
+          "session": "16-recovery",
+          "prompt": "Which U-Boot environment variable names the command that runs when the boot counter exceeds its limit?",
+          "options": [],
+          "answer": [
+            "altbootcmd"
+          ],
+          "explanation": "`bootcmd` runs on a normal boot; when `CONFIG_BOOTCOUNT_LIMIT` is exceeded, U-Boot runs `altbootcmd` instead. Pointing it at a recovery image or recovery script is the standard fallback pattern."
+        }
+      ]
+    },
+    {
+      "id": "led-t3",
+      "kind": "test",
+      "title": "Module 3 — Security and support",
+      "weeks": [
+        "week-5",
+        "week-6"
+      ],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "led-t3-q01",
+          "type": "single",
+          "session": "17-secure-boot",
+          "prompt": "Where does U-Boot find the public key used to verify a signed FIT?",
+          "options": [
+            "Inside the FIT itself",
+            "In U-Boot's control device tree, where `mkimage -K` wrote it",
+            "In `/etc/keys` on the root filesystem",
+            "In the kernel command line"
+          ],
+          "answer": 1,
+          "explanation": "The public key must be in the control FDT that U-Boot trusts, not in the payload being verified. `mkimage -f its -K u-boot.dtb` inserts it, and U-Boot's `FIT_SIGNATURE` code uses that key to check the signed configuration."
+        },
+        {
+          "id": "led-t3-q02",
+          "type": "truefalse",
+          "session": "18-verified-boot",
+          "prompt": "dm-verity prevents an attacker with write access from modifying the underlying block device.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "dm-verity detects modification by comparing hashes up the Merkle tree to the trusted root hash; it does not block writes to the backing device. Its guarantee is that altered data cannot be read successfully, not that it cannot be written."
+        },
+        {
+          "id": "led-t3-q03",
+          "type": "multi",
+          "session": "19-hardening",
+          "prompt": "Which measures reduce the kernel's attack surface on the target?",
+          "options": [
+            "`CONFIG_STRICT_KERNEL_RWX`",
+            "`kernel.dmesg_restrict = 1`",
+            "`kernel.unprivileged_bpf_disabled = 1`",
+            "Building every optional subsystem as a module and loading all of them"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "explanation": "Strict RWX keeps kernel text and rodata non-writable, `dmesg_restrict` hides kernel pointers and logs from unprivileged users, and disabling unprivileged BPF closes a large attack surface. Loading every module does the opposite: it adds code and attack surface."
+        },
+        {
+          "id": "led-t3-q04",
+          "type": "single",
+          "session": "20-updates",
+          "prompt": "A validly signed but older update bundle is offered. Which control stops the downgrade?",
+          "options": [
+            "The bundle signature",
+            "A monotonic version or anti-rollback policy enforced by the installer",
+            "dm-verity",
+            "The bootloader's CRC check"
+          ],
+          "answer": 1,
+          "explanation": "A signature proves origin and integrity, not freshness. An old signed bundle remains valid forever, so the installer or bootloader must compare versions or a rollback counter and refuse anything not newer. dm-verity protects the root filesystem, not update ordering."
+        },
+        {
+          "id": "led-t3-q05",
+          "type": "single",
+          "session": "21-debug",
+          "prompt": "QEMU is started with `-s -S`. Why does the guest not boot?",
+          "options": [
+            "The CPU is halted at reset until a debugger continues it",
+            "The kernel image is missing",
+            "The serial console is disabled",
+            "GDB replaces the bootloader"
+          ],
+          "answer": 0,
+          "explanation": "`-S` freezes the CPU at reset and `-s` opens a GDB server on port 1234. The guest runs only after GDB connects and issues `continue`. This is how you set breakpoints before the first instruction of the boot chain."
+        },
+        {
+          "id": "led-t3-q06",
+          "type": "predict",
+          "session": "22-tracing",
+          "prompt": "With `function_graph` enabled, you write one function name to `set_graph_function`. What does the trace contain?",
+          "options": [
+            "Every kernel function",
+            "That function and the functions it calls",
+            "Only functions that call it",
+            "Only kprobe events"
+          ],
+          "answer": 1,
+          "explanation": "`set_graph_function` sets the root of the call graph, so tracing starts at that function and follows its callees. `set_ftrace_filter` restricts which functions the function tracer records; the per-CPU overrun counter still matters when the volume is high."
+        },
+        {
+          "id": "led-t3-q07",
+          "type": "single",
+          "session": "23-bringup",
+          "prompt": "A new board shows no serial output at all, not even U-Boot. What is the most useful first distinction?",
+          "options": [
+            "Whether the root filesystem is corrupt",
+            "Whether the boot ROM and boot medium run at all, versus the console being misconfigured",
+            "Whether systemd started",
+            "Whether the kernel modules match"
+          ],
+          "answer": 1,
+          "explanation": "No output before U-Boot means you cannot yet blame Linux. Separate 'the SoC never fetched the bootloader' (power, clocks, boot pins, medium, ROM strap) from 'it runs but the console is on another UART, baud, or pinmux'. That split decides the next measurement."
+        },
+        {
+          "id": "led-t3-q08",
+          "type": "multi",
+          "session": "24-bsp",
+          "prompt": "What belongs in a pinned BSP manifest?",
+          "options": [
+            "Exact source revisions for the kernel, bootloader, and build system",
+            "The build configuration, patches, and rootfs overlay",
+            "The boot scripts and image layout",
+            "Only the final binary image, with no sources"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "explanation": "A BSP is the recipe, not the cake. Pinned revisions, configuration, patches, overlay, and boot scripts let someone rebuild and audit the image. Shipping only a binary cannot be reproduced, patched, or checked for license obligations."
+        }
+      ]
+    },
+    {
+      "id": "led-t4",
+      "kind": "test",
+      "title": "Module 4 — Production and proof",
+      "weeks": [
+        "week-7",
+        "week-8"
+      ],
+      "pass": 0.8,
+      "minutes": 20,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "led-t4-q01",
+          "type": "single",
+          "session": "25-testing",
+          "prompt": "Why run the automated boot test with `-snapshot`?",
+          "options": [
+            "To make the guest boot faster",
+            "To discard guest writes so every run starts from the same image",
+            "To enable networking",
+            "To capture serial output"
+          ],
+          "answer": 1,
+          "explanation": "`-snapshot` gives QEMU a temporary overlay, so writes during the test vanish when it exits. The next run therefore sees the same disk state, which makes failures reproducible. It does not affect serial capture or speed."
+        },
+        {
+          "id": "led-t4-q02",
+          "type": "multi",
+          "session": "26-ci",
+          "prompt": "What should a CI cache key include so a stale cache cannot hide a toolchain change?",
+          "options": [
+            "A hash of the manifest and build configuration",
+            "The toolchain version or image tag",
+            "The branch name alone",
+            "The previous job id"
+          ],
+          "answer": [
+            0,
+            1
+          ],
+          "explanation": "The key must change whenever an input changes: manifest, config, and toolchain. A branch-only key reuses objects across unrelated configurations, and a job-id key never hits. The cache is an optimization, so the build must still verify the resulting hash."
+        },
+        {
+          "id": "led-t4-q03",
+          "type": "single",
+          "session": "27-maintenance",
+          "prompt": "What makes a `git bisect run` result untrustworthy?",
+          "options": [
+            "Using a script instead of manual commands",
+            "A test that is nondeterministic or depends on external state",
+            "Bisecting more than 100 commits",
+            "Marking the first good and bad revisions"
+          ],
+          "answer": 1,
+          "explanation": "Bisect assumes the test deterministically classifies every revision. A flaky boot test or one that depends on a shared server can mark a good commit bad and send the search down the wrong half. Freeze inputs and make the test self-contained first."
+        },
+        {
+          "id": "led-t4-q04",
+          "type": "truefalse",
+          "session": "28-docs",
+          "prompt": "A runbook contains a destructive `dd` command. `make docs-check` should execute it on the developer host to prove the command works.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Docs checks should execute only what is safe, and a destructive command must be explicitly marked and run against a disposable device or image, never the host. The check can validate its syntax and arguments without running the write."
+        },
+        {
+          "id": "led-t4-q05",
+          "type": "multi",
+          "session": "29-review",
+          "prompt": "Which are real trust boundaries worth naming in the BSP review?",
+          "options": [
+            "Update server to device",
+            "Bootloader to kernel",
+            "Unprivileged service to root",
+            "Kernel to userspace inside the same process"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "explanation": "Each named boundary crosses a privilege or authenticity change and needs a control plus a test: signed metadata and TLS for the server, verified FIT for the bootloader handoff, and privilege separation for services. Kernel and userspace in one process share an address space, so that is not a boundary."
+        },
+        {
+          "id": "led-t4-q06",
+          "type": "predict",
+          "session": "30-capstone",
+          "prompt": "An update to slot B boots, but the health check fails and B is never marked good. What does the next boot do?",
+          "options": [
+            "Boots B again because it is the newest slot",
+            "Boots A because the selector still points at the last known-good slot",
+            "Enters the bootloader prompt and waits",
+            "Erases both slots and reinstalls from the network"
+          ],
+          "answer": 1,
+          "explanation": "The selector changes only after a slot proves healthy. A failed health check leaves the selector on A and increments the failure evidence, so the next boot returns to A. Booting B again would loop, and erasing both would destroy the fallback."
+        },
+        {
+          "id": "led-t4-q07",
+          "type": "single",
+          "session": "29-review",
+          "prompt": "What is the strongest evidence that a trust-boundary control in the BSP actually works?",
+          "options": [
+            "A diagram that labels the boundary",
+            "A test that fails when the control is removed",
+            "A policy document that requires the control",
+            "A code comment explaining the control"
+          ],
+          "answer": 1,
+          "explanation": "A control is only real if removing it makes a test fail. The diagram, policy, and comment describe intent; the failing test demonstrates the mechanism is wired in and observable."
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "led-final",
+    "kind": "exam",
+    "title": "Linux Embedded Deep — final",
+    "pass": 0.8,
+    "minutes": 75,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "led-e01",
+        "type": "single",
+        "session": "01-toolchain",
+        "prompt": "What does `qemu-aarch64 -L /path/to/sysroot ./hello` add that a bare `qemu-aarch64 ./hello` lacks?",
+        "options": [
+          "A kernel image",
+          "A search path for the guest's ELF interpreter and libraries",
+          "A device tree",
+          "A writable root filesystem"
+        ],
+        "answer": 1,
+        "explanation": "For a dynamically linked guest binary, QEMU must find the target's `ld-linux` and shared libraries. `-L` prefixes the guest's absolute library paths with the sysroot. A static binary needs neither."
+      },
+      {
+        "id": "led-e02",
+        "type": "multi",
+        "session": "02-buildroot",
+        "prompt": "Which Buildroot mechanisms add files or run steps at image creation time?",
+        "options": [
+          "`BR2_ROOTFS_OVERLAY`",
+          "`BR2_ROOTFS_POST_BUILD_SCRIPT`",
+          "`BR2_ROOTFS_POST_IMAGE_SCRIPT`",
+          "`BR2_TARGET_GENERIC_HOSTNAME`"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "Overlays copy files into the target, post-build scripts run before image creation, and post-image scripts run after. `BR2_TARGET_GENERIC_HOSTNAME` sets one string; it is not a hook."
+      },
+      {
+        "id": "led-e03",
+        "type": "short",
+        "session": "03-yocto",
+        "prompt": "Which Yocto variable names the shared-state cache directory?",
+        "options": [],
+        "answer": [
+          "SSTATE_DIR",
+          "sstate_dir"
+        ],
+        "explanation": "`SSTATE_DIR` points at the shared-state cache. Its counterpart `SSTATE_MIRRORS` lets a build fetch cache objects from a mirror. Keeping this directory across `tmp/` deletions is what makes rebuilds fast."
+      },
+      {
+        "id": "led-e04",
+        "type": "truefalse",
+        "session": "04-layers",
+        "prompt": "A `.bbappend` file must share the recipe's base name and may use `%` as a version wildcard.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answer": true,
+        "explanation": "`busybox_%.bbappend` applies to every busybox version in the layer search path. The base name must match the recipe or BitBake reports an unapplied append, which is a common cause of a change that silently does nothing."
+      },
+      {
+        "id": "led-e05",
+        "type": "predict",
+        "session": "05-kernel-config",
+        "prompt": "You set `CONFIG_VIRTIO_MMIO=m`, boot with `root=/dev/vda`, and use no initramfs. What happens?",
+        "options": [
+          "The system boots normally",
+          "The kernel cannot find the root device because the driver is not loaded",
+          "The root mounts read-only",
+          "QEMU refuses to start"
+        ],
+        "answer": 1,
+        "explanation": "The virtio MMIO driver is needed to enumerate `/dev/vda`. As a module it lives in the root filesystem that has not been mounted yet. Build it in, or load it from an initramfs."
+      },
+      {
+        "id": "led-e06",
+        "type": "multi",
+        "session": "06-drivers",
+        "prompt": "Which are valid evidence that a platform driver bound to its device tree node?",
+        "options": [
+          "A probe message in `dmesg` naming the device",
+          "A device link under `/sys/bus/platform/drivers/<driver>/`",
+          "The node disappearing from `/proc/device-tree`",
+          "A new entry in `/etc/fstab`"
+        ],
+        "answer": [
+          0,
+          1
+        ],
+        "explanation": "Probe output and the sysfs driver/device links are the direct evidence. `/proc/device-tree` describes the hardware, not the driver state, and `/etc/fstab` is unrelated."
+      },
+      {
+        "id": "led-e07",
+        "type": "short",
+        "session": "07-device-tree",
+        "prompt": "Which device tree property does a driver's `of_match_table` compare against?",
+        "options": [],
+        "answer": [
+          "compatible",
+          "the compatible property",
+          "compatible string"
+        ],
+        "explanation": "The `compatible` property is a list of strings from most specific to most generic. A driver matches if any entry equals one of its `compatible` values. The node name and `reg` address are not used for matching."
+      },
+      {
+        "id": "led-e08",
+        "type": "single",
+        "session": "08-modules",
+        "prompt": "What does `depmod` produce that `modprobe` needs?",
+        "options": [
+          "The kernel image",
+          "The module dependency and alias maps",
+          "The device tree",
+          "The initramfs"
+        ],
+        "answer": 1,
+        "explanation": "`depmod` scans module metadata and writes `modules.dep`, `modules.alias`, and related files. `modprobe` uses them to resolve a module name and load its dependencies in order."
+      },
+      {
+        "id": "led-e09",
+        "type": "truefalse",
+        "session": "09-bootloader",
+        "prompt": "On arm64 the bootloader passes the device tree blob address to the kernel in `x0`.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answer": true,
+        "explanation": "The arm64 boot protocol puts the DTB physical address in `x0` and requires `x1` through `x3` to be zero. That is why a bootloader that loads the kernel but forgets the DTB produces a kernel that cannot find its hardware."
+      },
+      {
+        "id": "led-e10",
+        "type": "single",
+        "session": "10-u-boot",
+        "prompt": "What does `saveenv` do?",
+        "options": [
+          "Writes the current environment to the configured persistent backend",
+          "Saves the kernel image to disk",
+          "Creates a new environment from defaults",
+          "Locks the environment read-only"
+        ],
+        "answer": 0,
+        "explanation": "`saveenv` serializes the environment to whatever backend the build selected (FAT file, raw MMC offset, NAND, SPI). If the backend is read-only or `ENV_IS_NOWHERE`, the command fails or the values vanish on reset."
+      },
+      {
+        "id": "led-e11",
+        "type": "predict",
+        "session": "11-init",
+        "prompt": "PID 1 exits on a Linux system. What is the result?",
+        "options": [
+          "The kernel reboots",
+          "The kernel panics with 'Attempted to kill init!'",
+          "The nearest getty takes over",
+          "Nothing; another process becomes PID 1"
+        ],
+        "answer": 1,
+        "explanation": "PID 1 is special: the kernel does not deliver fatal signals to it in the usual way, and if it exits the kernel panics because no process remains to reap orphans or run init. Supervisors must never let the init process exit."
+      },
+      {
+        "id": "led-e12",
+        "type": "multi",
+        "session": "12-rootfs",
+        "prompt": "Which items are required in a minimal initramfs that runs a dynamically linked BusyBox as `/init`?",
+        "options": [
+          "An executable `/init`",
+          "`/dev/console`",
+          "The target's dynamic loader and libc",
+          "`/etc/fstab`"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "The kernel execs `/init`, which needs its interpreter and libraries, and it needs `/dev/console` for standard I/O. `/etc/fstab` is optional; the kernel command line or init script can mount everything."
+      },
+      {
+        "id": "led-e13",
+        "type": "single",
+        "session": "13-flash",
+        "prompt": "Which command erases an MTD device and writes the UBI headers that make it attachable?",
+        "options": [
+          "`ubimkvol`",
+          "`ubiformat`",
+          "`ubiattach`",
+          "`ubidetach`"
+        ],
+        "answer": 1,
+        "explanation": "`ubiformat` prepares the raw MTD device, including erase counters and UBI headers. `ubiattach` then builds the UBI device, and `ubimkvol` creates volumes inside it."
+      },
+      {
+        "id": "led-e14",
+        "type": "single",
+        "session": "14-filesystems",
+        "prompt": "Why must overlayfs `workdir` be on the same filesystem as `upperdir`?",
+        "options": [
+          "Because the kernel stores temporary copy-up state there and needs atomic rename",
+          "Because squashfs requires it",
+          "Because `workdir` holds the lower layer",
+          "Because ext4 cannot mount two directories"
+        ],
+        "answer": 0,
+        "explanation": "Overlayfs uses `workdir` for transient objects during copy-up and relies on rename semantics within one filesystem. Placing it on another mount breaks those atomic operations, and the mount is rejected."
+      },
+      {
+        "id": "led-e15",
+        "type": "multi",
+        "session": "15-ota",
+        "prompt": "Which properties must an A/B updater have to survive an interrupted write?",
+        "options": [
+          "The inactive slot is written, never the running one",
+          "The new slot is verified before the selector changes",
+          "The old slot stays intact until the new one is proven",
+          "Both slots are erased before writing"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "A/B is a commit protocol: write aside, verify, then switch. Keeping the old slot until the new one proves itself is the rollback path. Erasing both removes the only fallback and turns a power loss into a brick."
+      },
+      {
+        "id": "led-e16",
+        "type": "single",
+        "session": "16-recovery",
+        "prompt": "What is the role of U-Boot's `altbootcmd`?",
+        "options": [
+          "It runs instead of `bootcmd` when the boot counter exceeds the limit",
+          "It saves the environment",
+          "It loads the device tree",
+          "It resets the boot counter"
+        ],
+        "answer": 0,
+        "explanation": "The bootcount framework increments a counter each boot; past the limit, U-Boot runs `altbootcmd`. Pointing it at a recovery image is how a device that cannot boot its main slot still offers a repair path."
+      },
+      {
+        "id": "led-e17",
+        "type": "single",
+        "session": "17-secure-boot",
+        "prompt": "What does signing a FIT image prove to U-Boot?",
+        "options": [
+          "That the payload is confidential",
+          "That the payload is authentic and unmodified",
+          "That the payload is newer",
+          "That the payload was built reproducibly"
+        ],
+        "answer": 1,
+        "explanation": "The signature covers hashes of the payload and configuration, so a valid signature proves the holder of the private key signed exactly these bytes. It says nothing about secrecy, freshness, or build reproducibility."
+      },
+      {
+        "id": "led-e18",
+        "type": "predict",
+        "session": "18-verified-boot",
+        "prompt": "One data block of a dm-verity protected image is changed on disk. What does a read of the affected file return?",
+        "options": [
+          "The old data",
+          "The new data",
+          "An I/O error",
+          "A kernel panic"
+        ],
+        "answer": 2,
+        "explanation": "dm-verity recomputes the hash of the block, compares it with the Merkle tree, and fails the bio when it differs. The read returns EIO and the corruption is logged; the system does not silently serve altered data."
+      },
+      {
+        "id": "led-e19",
+        "type": "multi",
+        "session": "19-hardening",
+        "prompt": "Which of these are build-time kernel hardening options?",
+        "options": [
+          "`CONFIG_STRICT_KERNEL_RWX`",
+          "`CONFIG_STACKPROTECTOR_STRONG`",
+          "`CONFIG_RANDOMIZE_BASE`",
+          "`kernel.kptr_restrict`"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "The three `CONFIG_` symbols are compiled into the kernel. `kernel.kptr_restrict` is a runtime sysctl, so it belongs in the sysctl policy and must be verified after boot, not in `/proc/config.gz`."
+      },
+      {
+        "id": "led-e20",
+        "type": "truefalse",
+        "session": "20-updates",
+        "prompt": "A valid signature proves that an update is newer than the installed version.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answer": false,
+        "explanation": "Signatures provide authenticity and integrity, not freshness. An attacker can replay an old, validly signed bundle. Anti-rollback needs a version or counter comparison in the installer or bootloader."
+      },
+      {
+        "id": "led-e21",
+        "type": "short",
+        "session": "21-debug",
+        "prompt": "Which kernel build artifact does GDB load to map addresses to functions and source lines?",
+        "options": [],
+        "answer": [
+          "vmlinux",
+          "the vmlinux file"
+        ],
+        "explanation": "`vmlinux` is the unstripped ELF with debug information. `Image` is the stripped bootable binary, so GDB can use it for raw addresses at best, not source lines. `scripts/decode_stacktrace.sh` also expects `vmlinux`."
+      },
+      {
+        "id": "led-e22",
+        "type": "single",
+        "session": "22-tracing",
+        "prompt": "Which tracefs file selects the active tracer?",
+        "options": [
+          "`current_tracer`",
+          "`available_tracers`",
+          "`trace_options`",
+          "`set_ftrace_filter`"
+        ],
+        "answer": 0,
+        "explanation": "Writing `function_graph` or `function` to `current_tracer` activates that tracer. `available_tracers` is read-only, and the filter files narrow what the selected tracer records."
+      },
+      {
+        "id": "led-e23",
+        "type": "single",
+        "session": "23-bringup",
+        "prompt": "The kernel boots but the serial console stays silent after the handoff, and `console=ttyAMA0` was intended. What is the most likely cause?",
+        "options": [
+          "The root filesystem is corrupt",
+          "The console device name does not match the UART the board uses",
+          "The kernel lacks module support",
+          "The bootloader did not load an initramfs"
+        ],
+        "answer": 1,
+        "explanation": "The kernel can boot fine while writing its console to a different device. On QEMU virt the PL011 is `ttyAMA0`; many boards use `ttyS0`, `ttymxc0`, or `ttySTM0`. The device tree's stdout-path and the command line must agree with the real UART."
+      },
+      {
+        "id": "led-e24",
+        "type": "multi",
+        "session": "24-bsp",
+        "prompt": "Which artifacts make a BSP reproducible for a new engineer?",
+        "options": [
+          "Pinned revisions of the kernel, bootloader, and build system",
+          "The build configuration and patches",
+          "The boot scripts and partition layout",
+          "A verbal description of the build server"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "Reproduction needs the exact inputs and layout in version control. Tribal knowledge on a build server is the opposite of a BSP: it cannot be diffed, reviewed, or rebuilt after the server is gone."
+      },
+      {
+        "id": "led-e25",
+        "type": "truefalse",
+        "session": "25-testing",
+        "prompt": "A test that only checks QEMU exited with status zero proves that userspace started.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answer": false,
+        "explanation": "QEMU exits zero when the guest shuts down cleanly, including after a panic-triggered reboot or a test that never logged in. The harness must assert a positive marker (login prompt, service heartbeat, expected version) and fail on timeout."
+      },
+      {
+        "id": "led-e26",
+        "type": "single",
+        "session": "26-ci",
+        "prompt": "Why upload the image, test log, and hash manifest as CI artifacts?",
+        "options": [
+          "To make the pipeline run faster",
+          "To leave auditable evidence of exactly what was tested and shipped",
+          "To avoid caching",
+          "To sign the kernel"
+        ],
+        "answer": 1,
+        "explanation": "Artifacts bind a test result to a specific image and set of inputs. Without them a green pipeline is an assertion with nothing to inspect later, and a release cannot be traced back to its build."
+      },
+      {
+        "id": "led-e27",
+        "type": "predict",
+        "session": "27-maintenance",
+        "prompt": "`git bisect start`, then `git bisect bad`, then `git bisect good v6.6`, then `git bisect run ./test.sh`. What does Git do?",
+        "options": [
+          "Runs the test on every commit in the range",
+          "Binary-searches the range, running the test at each midpoint",
+          "Applies the test as a patch",
+          "Rebuilds the kernel once"
+        ],
+        "answer": 1,
+        "explanation": "Bisect picks the midpoint of the known-good to known-bad range, runs the script, and uses its exit status to halve the range until one commit remains. It assumes the test is deterministic and that the range is linear enough for the search."
+      },
+      {
+        "id": "led-e28",
+        "type": "truefalse",
+        "session": "28-docs",
+        "prompt": "If a runbook command is destructive, `make docs-check` should run it on the host to prove it works.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answer": false,
+        "explanation": "A docs check must not endanger the machine reading the docs. Destructive commands should be marked, checked for syntax and arguments, and executed only against a disposable image or device. Running `dd` on the host is how documentation tests destroy laptops."
+      },
+      {
+        "id": "led-e29",
+        "type": "single",
+        "session": "29-review",
+        "prompt": "An attacker replaces the kernel image on the boot partition. Which STRIDE category is this, and which control addresses it?",
+        "options": [
+          "Spoofing; a password policy",
+          "Tampering; a signed FIT verified by the bootloader",
+          "Repudiation; an audit log",
+          "Denial of service; a watchdog"
+        ],
+        "answer": 1,
+        "explanation": "Modifying stored data is tampering. A signed FIT makes the bootloader verify the hash and signature before executing the kernel, so the swapped image is rejected. A log records the attempt but does not stop it."
+      },
+      {
+        "id": "led-e30",
+        "type": "single",
+        "session": "30-capstone",
+        "prompt": "After an update to slot B, the health check fails. What must the bootloader do on the next boot?",
+        "options": [
+          "Boot B again until it succeeds",
+          "Boot the last slot marked good, normally A",
+          "Erase B and boot A",
+          "Stay at the U-Boot prompt"
+        ],
+        "answer": 1,
+        "explanation": "The new slot is marked good only after the health check passes. Until then the selector remains on the last known-good slot, so the next boot falls back to A while B's failure is recorded. Retrying B forever is a boot loop; staying at the prompt is not a product."
+      }
+    ]
+  }
+}

@@ -1,5 +1,1177 @@
 {
-  "checks": [],
+  "checks": [
+    {
+      "id": "swed-01-check",
+      "session": "01-python-core",
+      "after": "build",
+      "title": "Check: pure functions and import time",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which function is the cleanest unit-test target?",
+          "options": [
+            "One that reads an environment variable and returns it",
+            "One that takes a string and returns a parsed dataclass",
+            "One that opens a socket when the module is imported",
+            "One that writes to a fixed path on disk"
+          ],
+          "answer": 1,
+          "explanation": "A pure function depends only on its arguments, so the test needs no environment, socket, or filesystem setup. The others hide inputs or produce side effects."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Moving a config-file read out of module scope and into a function called from `main()` makes the module importable in a test.",
+          "answer": true,
+          "explanation": "Import then only defines names. The read happens when `main()` runs, so a test can import and exercise the package without the file existing."
+        }
+      ]
+    },
+    {
+      "id": "swed-02-check",
+      "session": "02-types-tests",
+      "after": "build",
+      "title": "Check: one contract, two checks",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A type checker accepts a call, but the unit test fails on the returned value. What did each check?",
+          "options": [
+            "Both checked the same thing",
+            "The type checker checked the shape; the test checked the behaviour",
+            "The test checked the shape; the type checker checked the behaviour",
+            "Neither checked anything useful"
+          ],
+          "answer": 1,
+          "explanation": "Types describe shape before runtime. Tests assert behaviour at runtime. A wrong value with the right type is exactly the gap between them."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "Which kind of test crosses a real boundary, such as a temporary database file, and cleans it up afterwards?",
+          "answer": "integration",
+          "aliases": [
+            "integration test",
+            "an integration test",
+            "integration tests"
+          ],
+          "explanation": "An integration test exercises real collaborators. The cleanup is what keeps it repeatable."
+        }
+      ]
+    },
+    {
+      "id": "swed-03-check",
+      "session": "03-git-workflow",
+      "after": "build",
+      "title": "Check: history you can bisect",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does `git bisect` need in order to find the breaking commit?",
+          "options": [
+            "A squashed history with one large commit",
+            "A reliable pass/fail command and commits that can each be checked out and tested",
+            "A remote branch to compare against",
+            "Signed commits from every author"
+          ],
+          "answer": 1,
+          "explanation": "Bisect halves the range by testing commits. If any commit cannot be built or tested, the search has no signal."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A commit that mixes a refactor with a behaviour change is easier to review than two focused commits.",
+          "answer": false,
+          "explanation": "The reviewer cannot separate mechanical changes from behaviour, so a regression hides in the noise. Split them."
+        }
+      ]
+    },
+    {
+      "id": "swed-04-check",
+      "session": "04-debug",
+      "after": "build",
+      "title": "Check: evidence before guesses",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A bug appears in production but not on demand. What is the next useful step?",
+          "options": [
+            "Rewrite the suspected function",
+            "Add targeted logging or an assertion at the suspected boundary and capture the next occurrence",
+            "Restart the service and hope",
+            "Turn on debug logging for everything"
+          ],
+          "answer": 1,
+          "explanation": "Evidence first. Instrument the boundary where your model of the system could be wrong, then reproduce from the recorded data."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Profiling a function that looks fast in isolation can still identify it as the bottleneck when it is called in a hot loop.",
+          "answer": true,
+          "explanation": "Per-call cost times call count is the load. Measure the whole path, not one call in isolation."
+        }
+      ]
+    },
+    {
+      "id": "swed-05-check",
+      "session": "05-sql",
+      "after": "build",
+      "title": "Check: grouping and aggregation",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A `GROUP BY` report returns fewer rows than the table. Why?",
+          "options": [
+            "The join silently lost rows",
+            "Rows were collapsed into one row per group, which is what grouping does",
+            "The database served a cached result",
+            "The filter removed the missing rows"
+          ],
+          "answer": 1,
+          "explanation": "Grouping reduces many rows to one per key. That is the operation, not a sign of a bug."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "Which SQL clause filters groups after aggregation?",
+          "answer": "having",
+          "aliases": [
+            "HAVING",
+            "having clause",
+            "the having clause"
+          ],
+          "explanation": "`WHERE` filters rows before grouping; `HAVING` filters the grouped result."
+        }
+      ]
+    },
+    {
+      "id": "swed-06-check",
+      "session": "06-schema-migrations",
+      "after": "build",
+      "title": "Check: migrations you can rerun",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Why write a migration so it is safe to re-run?",
+          "options": [
+            "It executes faster",
+            "A failed or repeated run must not leave the schema in an unknown state",
+            "It removes the need for backups",
+            "The database engine requires it"
+          ],
+          "answer": 1,
+          "explanation": "Operators retry migrations and CI runs them again. An idempotent step is checkable; a half-applied one is a guess."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Dropping a column in the same migration that deploys code which no longer uses it is safe to roll back.",
+          "answer": false,
+          "explanation": "The previous code still selects the column. Remove the code first, deploy it, then drop in a later migration so the older version can still run."
+        }
+      ]
+    },
+    {
+      "id": "swed-07-check",
+      "session": "07-transactions",
+      "after": "build",
+      "title": "Check: two sessions, one row",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Session A updates a row and has not committed. Session B issues `SELECT ... FOR UPDATE` on the same row. What happens?",
+          "options": [
+            "B reads the uncommitted value",
+            "B waits until A commits or rolls back",
+            "B receives a duplicate row",
+            "B's transaction is silently committed"
+          ],
+          "answer": 1,
+          "explanation": "The row lock serialises the two writers. B's read waits for the lock, then sees the committed result."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A read-modify-write transaction is protected from a lost update by default on every database.",
+          "answer": false,
+          "explanation": "Under read-committed both readers can see the old value and overwrite each other. You need a lock or a stronger isolation level."
+        }
+      ]
+    },
+    {
+      "id": "swed-08-check",
+      "session": "08-modeling",
+      "after": "build",
+      "title": "Check: one enforcement point",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "An order total must equal the sum of its lines. Where should that rule be enforced?",
+          "options": [
+            "In the HTML form",
+            "In every handler that happens to write an order",
+            "In one domain method or repository boundary that all writes pass through",
+            "Only in a reporting query"
+          ],
+          "answer": 2,
+          "explanation": "One enforcement point means one place to test and one place to fix. Scattered checks drift apart."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "What do you call the boundary that hides storage details from the domain model?",
+          "answer": "repository",
+          "aliases": [
+            "a repository",
+            "repository pattern",
+            "the repository"
+          ],
+          "explanation": "The repository maps rows to domain objects. Replacing it in a test then requires no database."
+        }
+      ]
+    },
+    {
+      "id": "swed-09-check",
+      "session": "09-http",
+      "after": "build",
+      "title": "Check: methods and statuses",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A client repeats a `PUT` with the same body. What should the server do?",
+          "options": [
+            "Create a second resource",
+            "Leave the resource in the same final state",
+            "Return 409 Conflict",
+            "Return 500 Internal Server Error"
+          ],
+          "answer": 1,
+          "explanation": "`PUT` replaces the resource at a known URL, so repeating it is idempotent. The final state is the same."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Returning 200 for a delete that did not happen is fine as long as the body explains it.",
+          "answer": false,
+          "explanation": "The status is part of the contract. A failed delete must not look like a success to a client that only reads the status."
+        }
+      ]
+    },
+    {
+      "id": "swed-10-check",
+      "session": "10-rest",
+      "after": "build",
+      "title": "Check: pages that stay stable",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Why does cursor pagination need a stable sort key?",
+          "options": [
+            "It makes the query faster",
+            "Without it, inserts can shift the window and repeat or skip rows",
+            "It removes the need for a filter",
+            "It avoids the use of an index"
+          ],
+          "answer": 1,
+          "explanation": "A cursor points into an ordered set. If the order is not stable, the next page can re-show or skip records."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A page size with a default but no maximum lets a client turn one request into an unbounded scan.",
+          "answer": true,
+          "explanation": "The server must cap the page size. A default alone still allows a client to ask for everything."
+        }
+      ]
+    },
+    {
+      "id": "swed-11-check",
+      "session": "11-validation",
+      "after": "build",
+      "title": "Check: all or nothing at the boundary",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A create request has one invalid field and several valid ones. What should the endpoint do?",
+          "options": [
+            "Write the valid fields and ignore the invalid one",
+            "Reject the whole request and write nothing",
+            "Return 200 with a warning",
+            "Retry the request with defaults"
+          ],
+          "answer": 1,
+          "explanation": "A partial write leaves the client with a record it did not ask for. Validate first, then write once."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Ignoring an unknown field is only acceptable when the API contract documents that policy.",
+          "answer": true,
+          "explanation": "Either reject unknown fields or ignore them, but the choice is part of the contract and must be tested."
+        }
+      ]
+    },
+    {
+      "id": "swed-12-check",
+      "session": "12-versioning",
+      "after": "build",
+      "title": "Check: changes clients can survive",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which change is backward compatible for existing clients?",
+          "options": [
+            "Removing a field they may read",
+            "Renaming a field",
+            "Adding a new optional field",
+            "Changing a field's type"
+          ],
+          "answer": 2,
+          "explanation": "Additive optional changes are safe. Removal, rename, and type changes break clients that depend on the old shape."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A deprecation with no removal date and no owner gives clients nothing to plan around.",
+          "answer": true,
+          "explanation": "A date and an owner turn a warning into a deadline. Without them, the old path lives forever."
+        }
+      ]
+    },
+    {
+      "id": "swed-13-check",
+      "session": "13-authn",
+      "after": "build",
+      "title": "Check: sessions that fail closed",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "How should a session token be generated?",
+          "options": [
+            "From the user ID so it is easy to look up",
+            "From a cryptographically secure random source",
+            "From the current timestamp",
+            "From an incrementing database counter"
+          ],
+          "answer": 1,
+          "explanation": "A predictable token can be guessed or enumerated. Use a CSPRNG and store only a hash if you can."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A session that has expired on the server is still effectively valid if a cache keeps accepting it.",
+          "answer": true,
+          "explanation": "Expiry only matters if every check honours it. A cache that skips the check is the real session lifetime."
+        }
+      ]
+    },
+    {
+      "id": "swed-14-check",
+      "session": "14-authz",
+      "after": "build",
+      "title": "Check: authorization on the server",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Where must an object-level authorization check run?",
+          "options": [
+            "In the client before it sends the request",
+            "In middleware that trusts a user-supplied header",
+            "On the server, on every access to that object",
+            "Only on list endpoints"
+          ],
+          "answer": 2,
+          "explanation": "The server owns the decision. A client check or a trusted header is a request to be bypassed."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "Which identifier must appear in the query that fetches a tenant-owned row?",
+          "answer": "tenant id",
+          "aliases": [
+            "tenant identifier",
+            "tenant key",
+            "the tenant id",
+            "tenant_id"
+          ],
+          "explanation": "Scoping the query by tenant means a missing application check cannot return another tenant's row."
+        }
+      ]
+    },
+    {
+      "id": "swed-15-check",
+      "session": "15-secrets",
+      "after": "build",
+      "title": "Check: secrets out of the artifact",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which practice keeps a secret out of a container image?",
+          "options": [
+            "Baking it into an environment variable at build time",
+            "Injecting it at runtime from a secret store",
+            "Committing a `.env` file next to the code",
+            "Logging it once to confirm the value"
+          ],
+          "answer": 1,
+          "explanation": "Build-time values are stored in the image layers. Runtime injection keeps the secret outside the artifact."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A rotation plan that requires editing code is not a rotation plan.",
+          "answer": true,
+          "explanation": "Rotation must be an operational action. If it needs a deploy and a code change, it will not happen during an incident."
+        }
+      ]
+    },
+    {
+      "id": "swed-16-check",
+      "session": "16-appsec",
+      "after": "build",
+      "title": "Check: fix the sink",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A new regression test passes both before and after the fix. What does that tell you?",
+          "options": [
+            "The fix is proven",
+            "The test does not exercise the bug",
+            "The bug was never real",
+            "The fix is unnecessary"
+          ],
+          "answer": 1,
+          "explanation": "A regression test must fail without the fix. If it passes both ways it is not testing the vulnerable path."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Escaping input at the edge is enough protection for an injection sink that trusted callers also reach.",
+          "answer": false,
+          "explanation": "The sink is the boundary that must be safe. Another caller can reach it without the edge check."
+        }
+      ]
+    },
+    {
+      "id": "swed-17-check",
+      "session": "17-queues",
+      "after": "build",
+      "title": "Check: delivery after a crash",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "predict",
+          "prompt": "A consumer finishes the work, then crashes before acknowledging. Under at-least-once delivery, what happens next?",
+          "options": [
+            "The message is lost",
+            "The message is redelivered and the work may run twice",
+            "The broker marks it done",
+            "The queue is deleted"
+          ],
+          "answer": 1,
+          "explanation": "The ack never arrived, so the broker redelivers. The consumer must therefore tolerate a repeat."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "At-most-once delivery can lose a message but will not duplicate it.",
+          "answer": true,
+          "explanation": "The broker removes the message before delivery. A crash after that point loses work rather than repeating it."
+        }
+      ]
+    },
+    {
+      "id": "swed-18-check",
+      "session": "18-workers",
+      "after": "build",
+      "title": "Check: retries with limits",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Why add jitter to exponential backoff?",
+          "options": [
+            "To make retries faster",
+            "So many clients do not retry in lockstep and re-crash the dependency",
+            "To hide failures from the logs",
+            "To avoid needing a dead-letter queue"
+          ],
+          "answer": 1,
+          "explanation": "Without jitter, every failed client retries at the same instant. Jitter spreads the load that caused the failure."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "Where does a job go after it exhausts its bounded retries?",
+          "answer": "dead letter queue",
+          "aliases": [
+            "dead-letter queue",
+            "dlq",
+            "dead letter",
+            "dead-letter"
+          ],
+          "explanation": "The dead-letter record keeps the failure and its reason so it can be inspected instead of retried forever."
+        }
+      ]
+    },
+    {
+      "id": "swed-19-check",
+      "session": "19-idempotency",
+      "after": "build",
+      "title": "Check: replay without a second effect",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A client retries a create with the same idempotency key and the same body. What should the server return?",
+          "options": [
+            "A second resource",
+            "The original result",
+            "409 Conflict",
+            "500 Internal Server Error"
+          ],
+          "answer": 1,
+          "explanation": "The stored result is the contract. The retry must not create a second effect."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "An idempotency key with no retention window grows the store without bound.",
+          "answer": true,
+          "explanation": "Keys and results are data. A retention window and an owner keep that data bounded and explainable."
+        }
+      ]
+    },
+    {
+      "id": "swed-20-check",
+      "session": "20-scheduling",
+      "after": "build",
+      "title": "Check: one runner per schedule",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Two workers start the same scheduled job at the same moment. What prevents a double run?",
+          "options": [
+            "A shorter interval",
+            "A shared lock or lease that only one worker can hold",
+            "Storing the time in UTC",
+            "The operating system scheduler"
+          ],
+          "answer": 1,
+          "explanation": "The lock is the coordination point. Interval and time zone do not stop two processes from firing together."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "In which time zone should a scheduled job store its run times?",
+          "answer": "utc",
+          "aliases": [
+            "UTC",
+            "coordinated universal time",
+            "Coordinated Universal Time"
+          ],
+          "explanation": "Store UTC and convert for display. Local time changes under daylight saving and breaks intervals."
+        }
+      ]
+    },
+    {
+      "id": "swed-21-check",
+      "session": "21-logging",
+      "after": "build",
+      "title": "Check: logs that are safe",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What is the risk of logging the full request body?",
+          "options": [
+            "Logs get shorter",
+            "Secrets and personal data land in a store with different retention and access rules",
+            "The request slows to a crawl",
+            "The log format breaks"
+          ],
+          "answer": 1,
+          "explanation": "The log store is a copy of your data with weaker controls. Log identifiers and outcomes, not payloads."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A descriptive free-text message with no stable fields stays searchable at scale.",
+          "answer": false,
+          "explanation": "Prose varies per call site. Stable field names are what make a query possible across services."
+        }
+      ]
+    },
+    {
+      "id": "swed-22-check",
+      "session": "22-metrics",
+      "after": "build",
+      "title": "Check: metrics with meaning",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Why should a metric carry a unit?",
+          "options": [
+            "So dashboards look complete",
+            "So a count, a duration, and a rate are not compared or aggregated as if they were the same",
+            "So the exporter validates labels",
+            "So alerts fire faster"
+          ],
+          "answer": 1,
+          "explanation": "Units are part of the meaning. Without them, sums and averages across metrics are meaningless."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A label whose value contains a request path with IDs multiplies the number of time series.",
+          "answer": true,
+          "explanation": "Each distinct label value is a new series. High-cardinality labels are how a metrics backend falls over."
+        }
+      ]
+    },
+    {
+      "id": "swed-23-check",
+      "session": "23-tracing",
+      "after": "build",
+      "title": "Check: traces that cross boundaries",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "How does a trace follow work from the API into a background worker?",
+          "options": [
+            "The worker starts a new unrelated trace",
+            "The trace context is propagated in the message the worker consumes",
+            "The worker reads the API log file",
+            "Sampling copies the trace automatically"
+          ],
+          "answer": 1,
+          "explanation": "The context must travel with the work. A message without trace headers starts a new, disconnected trace."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "Which identifier ties the spans of one request together?",
+          "answer": "trace id",
+          "aliases": [
+            "trace identifier",
+            "traceid",
+            "trace-id",
+            "the trace id"
+          ],
+          "explanation": "Every span in the request carries the same trace ID; each span has its own ID and a parent."
+        }
+      ]
+    },
+    {
+      "id": "swed-24-check",
+      "session": "24-slo",
+      "after": "build",
+      "title": "Check: an SLO you can measure",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "An SLI has to be computed from what?",
+          "options": [
+            "A user survey",
+            "Telemetry you already collect and can measure continuously",
+            "The deploy log",
+            "The on-call rota"
+          ],
+          "answer": 1,
+          "explanation": "If the SLI cannot be computed from existing data on a schedule, it cannot be monitored or budgeted."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "An SLO target without a window is just a number.",
+          "answer": true,
+          "explanation": "Availability over a month and over a year are different promises. The window is part of the target."
+        }
+      ]
+    },
+    {
+      "id": "swed-25-check",
+      "session": "25-ci",
+      "after": "build",
+      "title": "Check: checks that block merge",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A job passes locally but fails in CI because a tool's version differs. What is the fix?",
+          "options": [
+            "Rerun until it goes green",
+            "Pin the tool version so both environments run the same thing",
+            "Disable the check in CI",
+            "Add a retry loop"
+          ],
+          "answer": 1,
+          "explanation": "An unpinned tool makes the pipeline non-reproducible. Pinning the inputs is the fix, not retrying the symptom."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A pipeline that runs only after merge still protects the merge.",
+          "answer": false,
+          "explanation": "The check has to run before merge to block it. After merge it only reports that main is broken."
+        }
+      ]
+    },
+    {
+      "id": "swed-26-check",
+      "session": "26-packaging",
+      "after": "build",
+      "title": "Check: artifacts you can identify",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does installing the artifact in a clean environment prove?",
+          "options": [
+            "The tests are fast",
+            "The package does not depend on files left in the source tree",
+            "The version number is semantic",
+            "The image is small"
+          ],
+          "answer": 1,
+          "explanation": "The clean environment removes the accidental dependencies your working tree provides."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "Which value identifies the exact artifact bytes you shipped?",
+          "answer": "digest",
+          "aliases": [
+            "sha256",
+            "hash",
+            "artifact digest",
+            "image digest",
+            "sha256 digest"
+          ],
+          "explanation": "A version is a name; the digest is the identity. Two builds can share a version and differ in bytes."
+        }
+      ]
+    },
+    {
+      "id": "swed-27-check",
+      "session": "27-containers",
+      "after": "build",
+      "title": "Check: a container that tells the truth",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A health check that only confirms the process exists gives false confidence because:",
+          "options": [
+            "the process can be up while the service cannot answer requests",
+            "health checks must always be HTTP",
+            "the container is not isolated",
+            "the image is too small"
+          ],
+          "answer": 0,
+          "explanation": "The check must exercise the service's own readiness, not just PID 1. A wedged event loop still has a live process."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A multi-stage build keeps compilers and build caches out of the final image.",
+          "answer": true,
+          "explanation": "Only the copied artifacts reach the final stage, so the runtime image is smaller and has less attack surface."
+        }
+      ]
+    },
+    {
+      "id": "swed-28-check",
+      "session": "28-deploy",
+      "after": "build",
+      "title": "Check: a gate that stops",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "The new version starts but fails its health check. What should the deploy script do?",
+          "options": [
+            "Continue and send an alert",
+            "Stop and leave the previous version serving",
+            "Roll back the database schema",
+            "Retry the health check forever"
+          ],
+          "answer": 1,
+          "explanation": "A gate that only warns is not a gate. The deploy must stop before traffic moves."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A rollback command that has never been executed is a plan, not a capability.",
+          "answer": true,
+          "explanation": "The value of a rollback is that it was run and its output recorded. An untested command fails when it matters."
+        }
+      ]
+    },
+    {
+      "id": "swed-29-check",
+      "session": "29-performance",
+      "after": "build",
+      "title": "Check: one variable at a time",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "predict",
+          "prompt": "Run 1 handles 100 requests per second at 50 ms p50. Run 2 handles 200 per second at 120 ms p50, same error rate. What does that pattern show?",
+          "options": [
+            "The network got faster",
+            "Latency rose with throughput, so a queue or resource is saturating",
+            "Nothing measurable changed",
+            "The test method must have changed"
+          ],
+          "answer": 1,
+          "explanation": "More work at worse latency is the signature of a resource near its limit. The next step is to find which one."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "If throughput rises while p99 latency also rises, the change is automatically an improvement.",
+          "answer": false,
+          "explanation": "The user experiences the tail. Trade-offs are judged against the SLO, not throughput alone."
+        }
+      ]
+    },
+    {
+      "id": "swed-30-check",
+      "session": "30-caching",
+      "after": "build",
+      "title": "Check: staleness you can state",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A cache entry has a 60-second TTL. What is the most a read can be stale?",
+          "options": [
+            "Not at all",
+            "Up to 60 seconds",
+            "Until the process restarts",
+            "Without bound"
+          ],
+          "answer": 1,
+          "explanation": "The TTL is the staleness bound. State it, and a stale read becomes a known property instead of a surprise."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A hit rate you did not measure is an assumption.",
+          "answer": true,
+          "explanation": "The cache either serves reads or it does not. Count hits and misses; otherwise you are guessing at the benefit."
+        }
+      ]
+    },
+    {
+      "id": "swed-31-check",
+      "session": "31-docs",
+      "after": "build",
+      "title": "Check: docs that work alone",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What makes an API reference trustworthy?",
+          "options": [
+            "It is long",
+            "It is generated from the contract and matches the implemented statuses",
+            "It was written once by hand",
+            "It has screenshots"
+          ],
+          "answer": 1,
+          "explanation": "Generated from the contract, it moves with the code. A hand-written reference drifts on the first change."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "Which document tells an on-call engineer how to start, check, and roll back the service?",
+          "answer": "runbook",
+          "aliases": [
+            "a runbook",
+            "operations runbook",
+            "ops runbook",
+            "the runbook"
+          ],
+          "explanation": "The runbook is the operational path: start, health, rollback, escalation. It is tested by someone else following it."
+        }
+      ]
+    },
+    {
+      "id": "swed-32-check",
+      "session": "32-capstone",
+      "after": "the-idea",
+      "title": "Check: the proof chain",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A rebuild works only on your machine because of an exported variable. Which link of the proof chain is broken?",
+          "options": [
+            "The clean checkout installs and tests",
+            "The API contract",
+            "The SLO",
+            "The cache rule"
+          ],
+          "answer": 0,
+          "explanation": "A clean checkout is the first link. If it needs your shell, the handover has not happened."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A rollback that works only because the database is small is still a valid rollback.",
+          "answer": false,
+          "explanation": "The migration compatibility rule has to hold at real size. Otherwise the rollback is a rehearsal, not a capability."
+        }
+      ]
+    },
+    {
+      "id": "swed-33-check",
+      "session": "33-tenant-model",
+      "after": "build",
+      "title": "Check: tenant predicates",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which test proves the tenant predicate is doing the work?",
+          "options": [
+            "A test that queries without the predicate and expects rows",
+            "A test that removes the predicate and expects the isolation test to fail",
+            "A unit test of the model class",
+            "A load test with two tenants"
+          ],
+          "answer": 1,
+          "explanation": "Removing the predicate must break the test. That is what shows the test depends on the protection."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A nullable tenant key is fine as long as the application always sets it.",
+          "answer": false,
+          "explanation": "The schema should make the miss impossible. A null key is a row with no owner and no boundary."
+        }
+      ]
+    },
+    {
+      "id": "swed-34-check",
+      "session": "34-tenant-isolation",
+      "after": "build",
+      "title": "Check: isolation that fails closed",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A repository query runs without a tenant predicate. What should the boundary do?",
+          "options": [
+            "Return all rows",
+            "Fail closed with an error",
+            "Default to the first tenant",
+            "Log and continue"
+          ],
+          "answer": 1,
+          "explanation": "Failing closed makes the mistake loud in tests. Returning all rows makes it a cross-tenant leak."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Row-level security protects data only if the application connects as a role that is subject to its policies.",
+          "answer": true,
+          "explanation": "A table owner or a superuser bypasses RLS. The policy is only as good as the role the app uses."
+        }
+      ]
+    },
+    {
+      "id": "swed-35-check",
+      "session": "35-queue-scaling",
+      "after": "build",
+      "title": "Check: consumers and fairness",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "You add consumers and throughput stops rising. What is the likely limit?",
+          "options": [
+            "The number of tenants",
+            "A shared downstream resource such as the database",
+            "The queue name",
+            "The consumer's log level"
+          ],
+          "answer": 1,
+          "explanation": "Consumers compete for whatever they share. Adding workers past that point only adds contention."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Fairness across tenants can be measured with per-tenant latency, not only total throughput.",
+          "answer": true,
+          "explanation": "Total throughput can hide one tenant starving. Per-tenant latency shows the distribution."
+        }
+      ]
+    },
+    {
+      "id": "swed-36-check",
+      "session": "36-backpressure",
+      "after": "build",
+      "title": "Check: shed load on purpose",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What must happen to work that is shed under overload?",
+          "options": [
+            "It is dropped silently",
+            "It is counted and visible in a metric or log",
+            "It is retried forever",
+            "It is written to the database"
+          ],
+          "answer": 1,
+          "explanation": "Shed work is a decision. Count it so the operator can see how much was refused and why."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Accepting work you cannot finish is better than returning an overload error.",
+          "answer": false,
+          "explanation": "Unbounded acceptance turns overload into unbounded latency. A documented refusal lets the client retry."
+        }
+      ]
+    },
+    {
+      "id": "swed-37-check",
+      "session": "37-reliability-drills",
+      "after": "build",
+      "title": "Check: drills with a hypothesis",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A drill kills a worker and the service keeps serving. What is the useful finding?",
+          "options": [
+            "Nothing; the drill failed",
+            "Redundancy works, and the recovery time is measured",
+            "The worker was not needed",
+            "The service should be restarted"
+          ],
+          "answer": 1,
+          "explanation": "A drill that does not break the service still produces evidence: the hypothesis held and recovery has a number."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "An alert on the cause but not on the user-visible symptom is enough.",
+          "answer": false,
+          "explanation": "The on-call needs to know users are affected. A cause-only alert can fire while the service is healthy, or stay silent while it is not."
+        }
+      ]
+    },
+    {
+      "id": "swed-38-check",
+      "session": "38-incident-response",
+      "after": "build",
+      "title": "Check: timelines and owners",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What makes a postmortem action useful?",
+          "options": [
+            "It names the person responsible",
+            "It has an owner and a date",
+            "It is long and detailed",
+            "It is written by the responder alone"
+          ],
+          "answer": 1,
+          "explanation": "An action without an owner and a date is an intention. The pair is what makes it trackable."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A timeline rebuilt from memory is acceptable when the incident was short.",
+          "answer": false,
+          "explanation": "Memory rewrites order and drops detail. Logs and chat are the record; the timeline is reconstructed from them."
+        }
+      ]
+    },
+    {
+      "id": "swed-39-check",
+      "session": "39-cost",
+      "after": "build",
+      "title": "Check: cost with reliability",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "After a cost change, what must be rechecked?",
+          "options": [
+            "Nothing if the bill went down",
+            "Latency and reliability",
+            "The marketing copy",
+            "The git history"
+          ],
+          "answer": 1,
+          "explanation": "Cheaper at worse latency is a trade, not a saving. Re-measure the user-visible numbers."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A saving that doubles p99 latency is not a cost optimisation for the user.",
+          "answer": true,
+          "explanation": "The bill is one side. If the tail degrades, the saving is paid for by the people using the service."
+        }
+      ]
+    },
+    {
+      "id": "swed-40-check",
+      "session": "40-second-capstone",
+      "after": "build",
+      "title": "Check: the isolation proof",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which artifact proves tenant isolation in the second increment?",
+          "options": [
+            "A design document",
+            "A test that attempts a cross-tenant read and fails closed",
+            "A dashboard",
+            "A migration timestamp"
+          ],
+          "answer": 1,
+          "explanation": "A test that fails when the boundary is removed is proof. A document is a claim about intent."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A load test may miss the SLO as long as the deviation and its cause are written down.",
+          "answer": true,
+          "explanation": "An explained deviation is evidence. An unexplained pass or fail is not."
+        }
+      ]
+    }
+  ],
   "tests": [
     {
       "id": "swe-t1",
@@ -376,6 +1548,136 @@
           ],
           "answer": 1,
           "explanation": "If the SLO allows 99.9%, the remaining 0.1% is the budget for change and failure."
+        }
+      ]
+    },
+    {
+      "id": "swe-t4",
+      "kind": "test",
+      "title": "Module test — tenancy and second increments",
+      "weeks": [
+        "week-9"
+      ],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "sdt4-01",
+          "type": "single",
+          "session": "33-tenant-model",
+          "prompt": "Where should the tenant boundary be enforced so a missing application check cannot leak data?",
+          "options": [
+            "Only in the UI",
+            "In the database or a single repository guard",
+            "In a naming convention",
+            "In the API documentation"
+          ],
+          "answer": 1,
+          "explanation": "A boundary enforced at one choke point, ideally the database, survives a forgotten WHERE clause in application code."
+        },
+        {
+          "id": "sdt4-02",
+          "type": "truefalse",
+          "session": "34-tenant-isolation",
+          "prompt": "A per-tenant rate limit protects one tenant from another tenant's traffic burst.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": true,
+          "explanation": "Without a per-tenant budget, one noisy tenant can consume shared capacity and starve the rest."
+        },
+        {
+          "id": "sdt4-03",
+          "type": "single",
+          "session": "35-queue-scaling",
+          "prompt": "Why partition a work queue by tenant before adding consumers?",
+          "options": [
+            "It makes messages smaller",
+            "It limits head-of-line blocking between tenants",
+            "It removes the need for idempotency",
+            "It guarantees exactly-once delivery"
+          ],
+          "answer": 1,
+          "explanation": "Partitioning keeps one tenant's slow jobs from blocking another's. It does not remove duplicate delivery or the need for idempotent effects."
+        },
+        {
+          "id": "sdt4-04",
+          "type": "single",
+          "session": "36-backpressure",
+          "prompt": "What is the point of returning 503 with a Retry-After header under overload?",
+          "options": [
+            "To hide the failure",
+            "To tell clients to back off while the service stays bounded",
+            "To make every request succeed",
+            "To disable logging"
+          ],
+          "answer": 1,
+          "explanation": "Load shedding is deliberate: reject excess work with a clear signal so latency and stability stay bounded."
+        },
+        {
+          "id": "sdt4-05",
+          "type": "multi",
+          "session": "37-reliability-drills",
+          "prompt": "Which belong in a reliability drill record? Select all that apply.",
+          "options": [
+            "A hypothesis written before the drill",
+            "The alert that fired",
+            "The user-visible effect",
+            "The recovery time"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "explanation": "A drill is evidence: state the hypothesis, observe the alert and the user impact, and measure recovery."
+        },
+        {
+          "id": "sdt4-06",
+          "type": "single",
+          "session": "38-incident-response",
+          "prompt": "What makes a postmortem blameless?",
+          "options": [
+            "It omits the timeline",
+            "It names the person who caused it",
+            "It focuses on systemic contributing factors and owned actions",
+            "It is written only by managers"
+          ],
+          "answer": 2,
+          "explanation": "Blameless postmortems examine conditions and decisions, not individuals, so the next incident is less likely."
+        },
+        {
+          "id": "sdt4-07",
+          "type": "single",
+          "session": "39-cost",
+          "prompt": "What makes a cost optimisation credible?",
+          "options": [
+            "A vendor estimate",
+            "One changed variable and measured before/after cost with reliability rechecked",
+            "A larger instance",
+            "Deleting logs"
+          ],
+          "answer": 1,
+          "explanation": "Unit cost must be measured from real usage, and the change must not silently trade away reliability."
+        },
+        {
+          "id": "sdt4-08",
+          "type": "short",
+          "session": "40-second-capstone",
+          "prompt": "Name the test that proves one tenant cannot read another tenant's object. One phrase.",
+          "answer": [
+            "cross-tenant test",
+            "tenant isolation test",
+            "cross tenant access test"
+          ],
+          "aliases": [
+            "isolation test",
+            "tenant boundary test"
+          ],
+          "explanation": "The increment is proven by a test that requests another tenant's object and is refused without leaking existence."
         }
       ]
     }
@@ -835,6 +2137,116 @@
         ],
         "answer": 1,
         "explanation": "The rollback is tested when the new version is broken. A documented command is not proof until it runs."
+      },
+      {
+        "id": "sde-33",
+        "type": "single",
+        "session": "33-tenant-model",
+        "prompt": "What does a tenant key on every tenant-owned row enable?",
+        "options": [
+          "Faster joins only",
+          "A single place to scope reads and writes",
+          "Automatic backups",
+          "Smaller indexes"
+        ],
+        "answer": 1,
+        "explanation": "The key is the anchor for scoping every query and for database-enforced isolation."
+      },
+      {
+        "id": "sde-34",
+        "type": "truefalse",
+        "session": "34-tenant-isolation",
+        "prompt": "Returning 403 for another tenant's object can confirm that the object exists.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answer": true,
+        "explanation": "A distinct 403 versus 404 can be an enumeration oracle. Refuse without revealing existence where that matters."
+      },
+      {
+        "id": "sde-35",
+        "type": "single",
+        "session": "35-queue-scaling",
+        "prompt": "Two consumers receive the same message. What must the handler provide?",
+        "options": [
+          "A longer timeout",
+          "An idempotent effect",
+          "A second queue",
+          "A global lock"
+        ],
+        "answer": 1,
+        "explanation": "At-least-once delivery means duplicates happen. The effect must be idempotent or deduplicated."
+      },
+      {
+        "id": "sde-36",
+        "type": "single",
+        "session": "36-backpressure",
+        "prompt": "What happens to latency if a service accepts unbounded work under overload?",
+        "options": [
+          "It stays flat",
+          "It grows without bound as queues fill",
+          "It improves",
+          "It becomes zero"
+        ],
+        "answer": 1,
+        "explanation": "Unbounded admission turns overload into queueing delay and eventual collapse. Shedding keeps latency bounded."
+      },
+      {
+        "id": "sde-37",
+        "type": "single",
+        "session": "37-reliability-drills",
+        "prompt": "A drill kills a worker but no alert fires. What is the finding?",
+        "options": [
+          "The drill was unnecessary",
+          "Detection is missing for a real failure mode",
+          "The worker was healthy",
+          "Alerts are optional"
+        ],
+        "answer": 1,
+        "explanation": "The drill exposed a detection gap. Fix the alert before calling the system reliable."
+      },
+      {
+        "id": "sde-38",
+        "type": "single",
+        "session": "38-incident-response",
+        "prompt": "Why keep a scribe during an incident?",
+        "options": [
+          "To write code",
+          "To keep a timestamped record while responders work",
+          "To talk to customers",
+          "To approve changes"
+        ],
+        "answer": 1,
+        "explanation": "The timeline is evidence for the postmortem and for anyone who was not in the room."
+      },
+      {
+        "id": "sde-39",
+        "type": "single",
+        "session": "39-cost",
+        "prompt": "Unit cost is most useful when it is expressed per what?",
+        "options": [
+          "Per server",
+          "Per request or per tenant",
+          "Per developer",
+          "Per month"
+        ],
+        "answer": 1,
+        "explanation": "A unit such as cost per thousand requests or per tenant makes changes comparable and attributable."
+      },
+      {
+        "id": "sde-40",
+        "type": "single",
+        "session": "40-second-capstone",
+        "prompt": "What must a second increment prove beyond new features?",
+        "options": [
+          "More lines of code",
+          "Isolation, load behaviour, and a tested rollback",
+          "A new logo",
+          "A larger team"
+        ],
+        "answer": 1,
+        "explanation": "The increment is done when the boundary holds, the SLO is measured, and the release can be reversed."
       }
     ]
   }

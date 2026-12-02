@@ -2,10 +2,15 @@ slug: cyber-embedded
 title: Embedded / IoT Security
 tagline: Get a shell, get the firmware, get the story
 description: >
-  Eight sessions on hardware you own or a lab image provided with the course.
-  You find the debug header, pull the root filesystem, run the firmware under
-  emulation, and find the auth check in a stripped binary. Nothing here touches
-  a device that is not yours and not powered down before you open it.
+  Twenty-four sessions across six weeks on hardware you own or a lab image
+  provided with the course. You find the debug header, pull the root
+  filesystem, run the firmware under emulation, and find the auth check in a
+  stripped binary. The later weeks go deeper into secure boot and OTA trust,
+  timing and fault models, BLE and bus decoding, JTAG and SWD, memory
+  corruption, RTOS scheduling, secure defaults, detection, vulnerability
+  research, CVSS, and coordinated disclosure, ending in a full device
+  assessment. Nothing here touches a device that is not yours and not powered
+  down before you open it.
 accent: "#7ee787"
 language: c
 status: later
@@ -16,8 +21,9 @@ track: iotsec
 variant: deep
 level: advanced
 prerequisites: [iotsec-quick]
-hours: 60
+hours: 90
 outcome: "Tear down firmware and write a responsible-disclosure report."
+capstone: 24-capstone
 weeks:
   - slug: week-1
     title: Get a shell, get the firmware
@@ -221,4 +227,424 @@ weeks:
             kind: primary
           - title: DVRF — a target to assess end to end
             url: https://github.com/praetorian-inc/DVRF
+            kind: practice
+  - slug: week-3
+    title: Trust and physical depth
+    subtitle: boot, updates, power, faults
+    outcome: Prove a trust chain, verify an update, and explain physical attacks.
+    sessions:
+      - slug: 09-secure-boot
+        title: Secure boot and the chain of trust
+        day: 9
+        minutes: 90
+        type: build
+        objective: Build a chain-of-trust table for a board you own and prove a modified boot stage is rejected.
+        build: >-
+          On an owned board with verified boot, or a QEMU and U-Boot image you
+          build, record every stage from ROM to rootfs: what hashes or signs the
+          next stage, where the key or hash lives, and what happens on failure.
+          Then change one byte of a signed stage and capture the rejection.
+        done_when:
+          - The table covers ROM, bootloader, kernel, and rootfs, and names the key store for each verification
+          - The modified image fails verification and the console or log names the failing stage
+          - The write-up states the authorisation boundary, limited to your board or a local emulator, with the recovery path documented
+        sources:
+          - title: NIST SP 800-193 — Platform Firmware Resiliency Guidelines
+            url: https://csrc.nist.gov/pubs/sp/800/193/final
+            kind: primary
+          - title: U-Boot documentation — verified and measured boot
+            url: https://docs.u-boot.org/en/latest/
+            kind: primary
+          - title: DVRF — compare a vendor boot chain
+            url: https://github.com/praetorian-inc/DVRF
+            kind: practice
+      - slug: 10-ota
+        title: Update and OTA security
+        day: 10
+        minutes: 90
+        type: build
+        objective: Verify an OTA manifest against signature, version, and target before applying it.
+        build: >-
+          Write a verifier that takes a manifest with version, target, payload
+          hash, and signature, plus a public key. Generate a local key pair,
+          sign a payload, and test acceptance and rejection. Add anti-rollback
+          and wrong-device checks, then apply a valid update to a scratch image.
+        done_when:
+          - A valid manifest is accepted while a tampered payload, replayed older version, wrong key, and wrong target are each rejected with a distinct message
+          - The verifier refuses to proceed when the payload hash is absent or the key file is missing
+          - The update policy names who may authorise an update on the device and how a failed update rolls back
+        sources:
+          - title: NISTIR 8259 — Foundational Cybersecurity Activities for IoT Device Manufacturers
+            url: https://csrc.nist.gov/pubs/ir/8259/final
+            kind: primary
+          - title: The Update Framework — securing software update systems
+            url: https://theupdateframework.github.io/
+            kind: primary
+          - title: OpenWrt docs — sysupgrade and keeping configuration
+            url: https://openwrt.org/docs/guide-user/installation/sysupgrade.attributes
+            kind: practice
+      - slug: 11-side-channels
+        title: Side-channel basics
+        day: 11
+        minutes: 90
+        type: build
+        objective: Measure a timing difference in a comparison and replace it with a constant-time check.
+        build: >-
+          Compile a C harness with an early-exit byte comparison and a
+          constant-time comparison. Time both over matching prefixes from zero
+          to seven bytes with enough samples, report the mean and a confidence
+          interval for each, and implement the constant-time version with
+          volatile reads and a fixed-length accumulator.
+        done_when:
+          - The harness prints per-prefix means and 95 percent intervals for both comparisons, and either shows the early-exit trend or quantifies the noise floor and the sample count needed
+          - The constant-time version's per-prefix means overlap within their intervals
+          - The report states that measurements were taken on your own machine or board, never against a device you do not own
+        sources:
+          - title: BearSSL — constant-time crypto
+            url: https://www.bearssl.org/constanttime.html
+            kind: primary
+          - title: OWASP Firmware Security Testing Methodology
+            url: https://github.com/scriptingxss/owasp-fstm
+            kind: primary
+          - title: ChipWhisperer documentation — measurement and analysis
+            url: https://chipwhisperer.readthedocs.io/en/latest/
+            kind: practice
+      - slug: 12-fault-injection
+        title: Fault injection concepts
+        day: 12
+        minutes: 90
+        type: build
+        objective: Model a single-fault skip in a secure-boot check and identify which faults bypass it.
+        build: >-
+          Write a small state machine for a signature check, then enumerate
+          single-instruction skips and single-bit flips in that check. Classify
+          each outcome as accept-invalid, crash, or reject. If you own a glitch
+          board, ground one parameter in a measurement; otherwise state that the
+          software model is the substitute.
+        done_when:
+          - The enumeration covers every instruction in the check and records an outcome for each fault
+          - At least one fault does not bypass the check, and the reason is explained
+          - A countermeasure table maps each bypass class to a defence, and the work is limited to owned hardware or the local model
+        sources:
+          - title: NIST SP 800-193 — Platform Firmware Resiliency Guidelines
+            url: https://csrc.nist.gov/pubs/sp/800/193/final
+            kind: primary
+          - title: ChipWhisperer documentation — glitching and countermeasures
+            url: https://chipwhisperer.readthedocs.io/en/latest/
+            kind: practice
+  - slug: week-4
+    title: Radio and hardware
+    subtitle: BLE, buses, debug, bench
+    outcome: Decode wireless and bus traffic and use debug hardware safely.
+    sessions:
+      - slug: 13-rf
+        title: RF and wireless basics
+        day: 13
+        minutes: 90
+        type: build
+        objective: Decode a BLE advertisement from your own device and separate identity from payload.
+        build: >-
+          Capture advertising reports with btmon or a BLE sniffer on your own
+          device, export one raw advertising payload, and write a decoder for
+          flags, local name, service UUIDs, manufacturer data, and TX power. If
+          the host has no radio, encode a payload from the assigned-numbers
+          table and decode that, stating the substitute. Compare the framing
+          with sub-GHz OOK at the concept level, without transmitting.
+        done_when:
+          - The decoder's output matches btmon's parsed fields for one advertisement, or the field values you encoded from the assigned-numbers table when no radio is present
+          - A truncated AD structure is rejected with a byte offset instead of being silently parsed
+          - The capture comes from your own device, and no active connection or injection is attempted against any other device
+        sources:
+          - title: Bluetooth SIG — core specifications
+            url: https://www.bluetooth.com/specifications/
+            kind: primary
+          - title: Bluetooth SIG — assigned numbers and AD types
+            url: https://www.bluetooth.com/specifications/assigned-numbers/
+            kind: primary
+          - title: rtl_433 — sub-GHz protocol decoding
+            url: https://github.com/merbanan/rtl_433
+            kind: practice
+      - slug: 14-logic
+        title: Logic analysis and bus protocols
+        day: 14
+        minutes: 90
+        type: build
+        objective: Decode an SPI or I2C transaction from captured edges and match it to a register read.
+        build: >-
+          Use sigrok-cli with the demo driver, or a logic analyzer on an owned
+          board, to capture a transaction. Decode it with the SPI or I2C
+          decoder and reconstruct the register address and value. Repeat with
+          the wrong chip-select or clock phase and explain the failure.
+        done_when:
+          - Decoded bytes and the register value match the datasheet or the observed device behaviour
+          - The wrong chip-select or clock-phase capture is shown as malformed and is not trusted
+          - Probing is limited to your board or the demo driver, and the wiring is documented before power is applied
+        sources:
+          - title: Linux kernel documentation — SPI
+            url: https://docs.kernel.org/driver-api/spi.html
+            kind: primary
+          - title: Linux kernel documentation — I2C
+            url: https://docs.kernel.org/i2c/
+            kind: primary
+          - title: sigrok — protocol decoders
+            url: https://sigrok.org/wiki/Protocol_decoders
+            kind: practice
+      - slug: 15-debug
+        title: JTAG and SWD depth
+        day: 15
+        minutes: 90
+        type: build
+        objective: Halt an owned MCU over SWD or JTAG and read its vector table and a protected region.
+        build: >-
+          Use OpenOCD and a debug probe, or an emulator's gdbstub as the stated
+          substitute, to halt the core, read the initial stack pointer and reset
+          vector from address zero, set a breakpoint in main, dump a flash page,
+          and check readout protection. Record the exact commands and output.
+        done_when:
+          - The transcript shows a halt, the vector table values, a breakpoint hit, and a flash read
+          - Readout protection is checked and the production recommendation states that debug access must be locked
+          - The target is your board or a local emulator, the wiring is documented, and the session ends with debug disabled
+        sources:
+          - title: OpenOCD — GDB and OpenOCD
+            url: https://openocd.org/doc/html/GDB-and-OpenOCD.html
+            kind: primary
+          - title: OpenOCD — general commands
+            url: https://openocd.org/doc/html/General-Commands.html
+            kind: primary
+          - title: Raspberry Pi OpenOCD — SWD support for RP2040
+            url: https://github.com/raspberrypi/openocd
+            kind: practice
+      - slug: 16-hardware-tools
+        title: Hardware tooling and lab safety
+        day: 16
+        minutes: 90
+        type: build
+        objective: Set up a current-limited bench for an owned board and record its boot current profile.
+        build: >-
+          Put an owned low-voltage board on a current-limited supply, or use a
+          USB power meter with a documented limit. Set an appropriate current
+          limit, capture boot current for 30 seconds, and write a lab SOP
+          covering ESD, isolation, lithium cells, and stop conditions.
+        done_when:
+          - The current profile records the limit and observed peak, and a safe over-limit test load shows the supply limiting instead of damaging the board
+          - The SOP names who may use the bench, what is never powered, and the stop condition for a hot or swollen cell
+          - Only low-voltage owned hardware is used, with no mains work and no unattended battery charging
+        sources:
+          - title: OSHA 3075 — Controlling Electrical Hazards
+            url: https://www.osha.gov/sites/default/files/publications/OSHA3075.pdf
+            kind: primary
+          - title: Adafruit learning system — power and bench practice
+            url: https://learn.adafruit.com/
+            kind: practice
+  - slug: week-5
+    title: Exploit and defend
+    subtitle: memory, scheduling, defaults, detection
+    outcome: Prove a memory bug, harden a service, and detect device abuse.
+    sessions:
+      - slug: 17-memory-corruption
+        title: Embedded memory corruption
+        day: 17
+        minutes: 90
+        type: build
+        objective: Prove a stack overflow in a local lab binary and show which mitigation stops it.
+        build: >-
+          Write a 60-line C service with a fixed-size stack buffer and an
+          unchecked copy. Build it once with no protections and once with stack
+          protector, NX, and PIE. Send an oversized input locally, use GDB to
+          show the saved return address overwrite, then add a bounds check.
+        done_when:
+          - The unprotected build crashes under the oversized input and GDB shows the overwritten return address
+          - The hardened build aborts with a stack-smashing report, and the bounds-checked build rejects the input cleanly
+          - All testing is against your own local binary or a provided emulator image, with no remote device involved
+        sources:
+          - title: OWASP — buffer overflow
+            url: https://owasp.org/www-community/vulnerabilities/Buffer_Overflow
+            kind: primary
+          - title: OWASP Firmware Security Testing Methodology
+            url: https://github.com/scriptingxss/owasp-fstm
+            kind: primary
+          - title: pwn.college — binary exploitation practice
+            url: https://pwn.college/
+            kind: practice
+      - slug: 18-rtos
+        title: RTOS security and scheduling
+        day: 18
+        minutes: 90
+        type: build
+        objective: Reproduce priority inversion in a FreeRTOS POSIX build and fix it with priority inheritance.
+        build: >-
+          Build the FreeRTOS POSIX port with three tasks at low, medium, and
+          high priority sharing one resource. Log timestamps around the lock.
+          Run with a binary semaphore, which has no inheritance, then with a
+          mutex, which does, and record the high-priority task's wait time in
+          each case.
+        done_when:
+          - The timeline shows the high-priority task blocked by the medium task with the binary semaphore, and the wait collapsing with the mutex
+          - Stack high-water marks for all tasks are recorded, and an undersized stack is shown to trip the overflow hook
+          - The build runs on your host or an emulator, and task priorities plus the watchdog policy are documented
+        sources:
+          - title: The FreeRTOS book — tasks and resource management
+            url: https://www.freertos.org/Documentation/RTOS_book.html
+            kind: primary
+          - title: Zephyr documentation — mutexes and priority inheritance
+            url: https://docs.zephyrproject.org/latest/kernel/services/synchronization/mutexes.html
+            kind: primary
+          - title: FreeRTOS kernel source and POSIX port
+            url: https://github.com/FreeRTOS/FreeRTOS
+            kind: practice
+      - slug: 19-app-hardening
+        title: Hardening and secure defaults
+        day: 19
+        minutes: 90
+        type: build
+        objective: Harden a small device web service and prove the defaults are gone.
+        build: >-
+          Take a local embedded-style web UI, either your own small app or
+          IoTGoat in emulation. Remove default credentials, force first-boot
+          setup, disable debug and diagnostic routes, drop privileges, and add
+          secure headers and login rate limiting. Write a probe script for each
+          control.
+        done_when:
+          - The probe reports at least three failures on the original build and zero on the hardened build
+          - Every management route requires authentication and the factory default credential is rejected
+          - Hardening is verified only on your local app or emulator, and the change is reversible with an ownership note
+        sources:
+          - title: OWASP ASVS — verification requirements
+            url: https://owasp.org/www-project-application-security-verification-standard/
+            kind: primary
+          - title: NIST SP 800-213 — IoT device cybersecurity requirements
+            url: https://csrc.nist.gov/pubs/sp/800/213/final
+            kind: primary
+          - title: OWASP IoTGoat — vulnerable firmware target
+            url: https://github.com/OWASP/IoTGoat
+            kind: practice
+      - slug: 20-detection
+        title: Device telemetry and detection
+        day: 20
+        minutes: 90
+        type: build
+        objective: Turn device logs into five detections with measured false positives.
+        build: >-
+          Define signals for failed logins, an unexpected shell, firmware hash
+          drift, a configuration change, and a new outbound destination.
+          Implement a local parser over a sample log that emits JSON alerts,
+          then run it against a benign log and tune the thresholds.
+        done_when:
+          - All five injected events are detected with a timestamp and device identifier, while a benign reboot produces no alert
+          - Each rule records a false-positive case and the parameter that controls it
+          - Telemetry stays local and content-minimised, with no packet payloads or credentials stored
+        sources:
+          - title: NIST SP 800-92 — Guide to Computer Security Log Management
+            url: https://csrc.nist.gov/pubs/sp/800/92/final
+            kind: primary
+          - title: OWASP IoT Top 10
+            url: https://owasp.org/www-project-internet-of-things/
+            kind: primary
+          - title: OWASP IoTGoat — log and service behaviour
+            url: https://github.com/OWASP/IoTGoat
+            kind: practice
+  - slug: week-6
+    title: Research and proof
+    subtitle: fuzzing, scoring, disclosure, capstone
+    outcome: Research, score, disclose, and defend a full device assessment.
+    sessions:
+      - slug: 21-vuln-research
+        title: Vulnerability research method
+        day: 21
+        minutes: 90
+        type: build
+        objective: Run a coverage-guided fuzz campaign against a small parser and triage what it finds.
+        build: >-
+          Write a 50-line parser for a device configuration format with one
+          known bug, build it with AFL++ or libFuzzer, seed three inputs, and
+          run for ten minutes with a timeout. Triage every crash, deduplicate
+          by stack trace, and write a root-cause note.
+        done_when:
+          - The campaign starts from a clean corpus and reports coverage plus executions per second
+          - At least one crash is reproduced under GDB with a minimal input, or a no-crash result includes coverage evidence
+          - The target is your local parser or a provided lab binary, and scope plus time box are written before fuzzing starts
+        sources:
+          - title: OWASP Firmware Security Testing Methodology
+            url: https://github.com/scriptingxss/owasp-fstm
+            kind: primary
+          - title: AFL++ — coverage-guided fuzzing
+            url: https://aflplus.plus/
+            kind: practice
+          - title: OSS-Fuzz — fuzzing workflow and triage
+            url: https://github.com/google/oss-fuzz
+            kind: practice
+      - slug: 22-cvss
+        title: CVSS and advisory writing
+        day: 22
+        minutes: 90
+        type: build
+        objective: Score three findings with CVSS and defend every metric in an advisory.
+        build: >-
+          Write up three findings from your lab, an auth bypass, an information
+          leak, and a denial of service. Give each a CVSS v4.0 vector, base and
+          environmental scores, and a one-page advisory with affected versions,
+          impact, workaround, and timeline. Record why each metric was chosen.
+        done_when:
+          - All three vectors parse and the calculator's scores are reproduced exactly
+          - The environmental score differs from base for at least one finding, with a stated deployment reason
+          - A finding without reproducible evidence is rejected rather than scored
+        sources:
+          - title: FIRST — Common Vulnerability Scoring System
+            url: https://www.first.org/cvss/
+            kind: primary
+          - title: NVD — CVSS metrics and vectors
+            url: https://nvd.nist.gov/vuln-metrics/cvss
+            kind: primary
+          - title: FIRST CVSS v4.0 calculator
+            url: https://www.first.org/cvss/calculator/4.0
+            kind: practice
+      - slug: 23-disclosure
+        title: Coordinated disclosure
+        day: 23
+        minutes: 90
+        type: build
+        objective: Write a coordinated disclosure plan with dates, contacts, and a publication rule.
+        build: >-
+          For one lab finding, draft the initial vendor report, a 90-day
+          timeline, escalation to a coordinator if the vendor is silent, and a
+          public advisory. Redact identifying data and define what you will not
+          publish.
+        done_when:
+          - The timeline has dated report, reminder, escalation, and publication decision points
+          - The draft contains no personal data, local paths, or third-party identifiers
+          - The publication rule states the conditions for publishing and the fallback when the vendor does not respond
+        sources:
+          - title: CISA — coordinated vulnerability disclosure process
+            url: https://www.cisa.gov/coordinated-vulnerability-disclosure-process
+            kind: primary
+          - title: CISA — Secure by Design
+            url: https://www.cisa.gov/resources-tools/resources/secure-by-design
+            kind: primary
+          - title: disclose.io — disclosure program guidance
+            url: https://www.disclose.io/
+            kind: practice
+      - slug: 24-capstone
+        title: "Capstone: device assessment report"
+        day: 24
+        minutes: 180
+        type: project
+        objective: Deliver a reproducible device assessment report with one proven finding and a disclosure plan.
+        build: >-
+          Assess one owned device or documented emulator end to end: recon,
+          firmware extraction, analysis, one proven finding, CVSS, remediation,
+          disclosure plan, and a reproduction package. The report must state
+          scope and authorisation and separate tested from inferred.
+        done_when:
+          - A second person reproduces the top finding from the package alone
+          - Every finding has evidence, a CVSS vector, and a specific remediation, and untested claims are labelled
+          - Scope, authorisation, and disclosure timeline are present, and no third-party device or data is included
+        sources:
+          - title: OWASP Firmware Security Testing Methodology
+            url: https://github.com/scriptingxss/owasp-fstm
+            kind: primary
+          - title: binwalk — firmware image extraction
+            url: https://github.com/ReFirmLabs/binwalk
+            kind: practice
+          - title: Firmware Analysis Toolkit — emulate the extracted image
+            url: https://github.com/attify/firmware-analysis-toolkit
             kind: practice

@@ -1,0 +1,83 @@
+slug: linux-embedded-quick
+title: Linux Embedded Quick
+tagline: Build a bootable Linux image from toolchain to userspace
+description: >
+  Ten sessions that take you from a cross-compiler to a flashable disk image you
+  can boot in QEMU with no hardware. You build every layer yourself — the kernel,
+  the root filesystem, the init process, the device tree, the bootloader handoff —
+  and finish with one script that reproduces the whole image and one document that
+  explains what each layer does.
+accent: "#a5d6ff"
+language: c
+status: active
+group: Embedded
+order: 43
+focus: [cross-compilation, boot, root filesystem, device tree]
+track: linux-embedded
+variant: quick
+level: foundation
+prerequisites: [linux-admin-quick, c-quick]
+hours: 18
+outcome: "Build a bootable Linux image for an emulated board and explain each layer."
+capstone: 10-capstone
+weeks:
+  - slug: week-1
+    title: Build the pieces
+    subtitle: toolchain, root filesystem, init
+    outcome: Cross-compile for aarch64, assemble a root filesystem, and boot your own init under QEMU.
+    sessions:
+      - slug: 01-cross-compile
+        title: Cross-compiling for aarch64
+        day: 1
+        minutes: 75
+        type: build
+      - slug: 02-rootfs
+        title: Packing a root filesystem
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-init
+        title: The init contract
+        day: 3
+        minutes: 75
+        type: build
+      - slug: 04-busybox
+        title: BusyBox as the userspace
+        day: 4
+        minutes: 75
+        type: build
+      - slug: 05-device-tree
+        title: The device tree QEMU hands you
+        day: 5
+        minutes: 75
+        type: build
+  - slug: week-2
+    title: Boot and prove
+    subtitle: kernel, bootloader, image
+    outcome: Trim the kernel, boot through U-Boot, keep data across reboots, and ship one image.
+    sessions:
+      - slug: 06-kernel-config
+        title: Trimming the kernel config
+        day: 6
+        minutes: 75
+        type: build
+      - slug: 07-boot
+        title: The boot handoff
+        day: 7
+        minutes: 75
+        type: build
+      - slug: 08-storage
+        title: Persistent storage
+        day: 8
+        minutes: 75
+        type: build
+      - slug: 09-image
+        title: One flashable image
+        day: 9
+        minutes: 75
+        type: build
+      - slug: 10-capstone
+        title: Boot it and explain it
+        day: 10
+        minutes: 120
+        type: project

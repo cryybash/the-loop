@@ -1,0 +1,511 @@
+{
+  "checks": [
+    {
+      "id": "iotq-01-check",
+      "session": "01-surface",
+      "after": "the-idea",
+      "title": "Check: reach and preconditions",
+      "questions": [
+        {
+          "id": "iotq-01-q1",
+          "type": "single",
+          "session": "01-surface",
+          "prompt": "Which entry describes a remotely reachable weakness rather than a physical one?",
+          "options": [
+            "Telnet accepts the documented default login from the LAN",
+            "UART pads inside the case print a root shell",
+            "The flash chip can be read with a SOIC-8 clip",
+            "The reset pinhole is recessed"
+          ],
+          "answer": 0,
+          "explanation": "Telnet over the LAN needs no case opening and no special tool, so it is remote. The UART shell, clip read, and recessed reset all require physical access or handling."
+        },
+        {
+          "id": "iotq-01-q2",
+          "type": "truefalse",
+          "session": "01-surface",
+          "prompt": "A closed TCP port proves that nothing is listening on the device.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "The service may be UDP, bound to IPv6, filtered from your subnet, or started only when the app is open. Record 'not observed from this network' instead."
+        }
+      ]
+    },
+    {
+      "id": "iotq-02-check",
+      "session": "02-uart",
+      "after": "the-idea",
+      "title": "Check: probing a UART header",
+      "questions": [
+        {
+          "id": "iotq-02-q1",
+          "type": "single",
+          "session": "02-uart",
+          "prompt": "You have found a four-pad header. Which connection comes first?",
+          "options": [
+            "Adapter VCC to the board's 3.3 V pad",
+            "Adapter GND to the board's ground",
+            "Adapter TX to the first data pad",
+            "Adapter RX to the pad with the highest voltage"
+          ],
+          "answer": 1,
+          "explanation": "Ground is the shared reference and the only safe first connection. VCC can back-feed a supply, and data lines need a known reference before they mean anything."
+        },
+        {
+          "id": "iotq-02-q2",
+          "type": "truefalse",
+          "session": "02-uart",
+          "prompt": "Unreadable characters on a UART console mean the pad cannot be UART.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "A wrong baud rate turns every byte into noise. Try 115200, 57600, and 38400 before deciding the pad is not a console."
+        }
+      ]
+    },
+    {
+      "id": "iotq-03-check",
+      "session": "03-jtag",
+      "after": "the-idea",
+      "title": "Check: debug access",
+      "questions": [
+        {
+          "id": "iotq-03-q1",
+          "type": "single",
+          "session": "03-jtag",
+          "prompt": "Which JTAG signal clocks the TAP state machine?",
+          "options": [
+            "TDI",
+            "TDO",
+            "TMS",
+            "TCK"
+          ],
+          "answer": 3,
+          "explanation": "TCK is the clock. TMS selects the next state, while TDI and TDO shift data in and out."
+        },
+        {
+          "id": "iotq-03-q2",
+          "type": "truefalse",
+          "session": "03-jtag",
+          "prompt": "SWD needs four data wires in addition to ground and a reference voltage.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "SWD uses two data wires, SWCLK and SWDIO, plus ground and VREF. JTAG uses four data signals: TCK, TMS, TDI, and TDO."
+        }
+      ]
+    },
+    {
+      "id": "iotq-04-check",
+      "session": "04-firmware",
+      "after": "the-idea",
+      "title": "Check: extraction evidence",
+      "questions": [
+        {
+          "id": "iotq-04-q1",
+          "type": "single",
+          "session": "04-firmware",
+          "prompt": "Two reads of the same flash chip produce different SHA-256 hashes. What should you do?",
+          "options": [
+            "Keep the larger file and continue",
+            "Fix the connection or power state and read again before analysing",
+            "Average the two images",
+            "Assume the chip is encrypted"
+          ],
+          "answer": 1,
+          "explanation": "A hash mismatch means the read is unreliable, usually a bad clip contact or a powered bus. Analysing either file would build findings on corrupt bytes."
+        },
+        {
+          "id": "iotq-04-q2",
+          "type": "truefalse",
+          "session": "04-firmware",
+          "prompt": "A region with high entropy is proof that the firmware is encrypted.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Compressed data is also high entropy. Entropy says extraction will likely fail there; it does not distinguish compression from encryption by itself."
+        }
+      ]
+    },
+    {
+      "id": "iotq-05-check",
+      "session": "05-filesystem",
+      "after": "the-idea",
+      "title": "Check: filesystem evidence",
+      "questions": [
+        {
+          "id": "iotq-05-q1",
+          "type": "single",
+          "session": "05-filesystem",
+          "prompt": "A shadow entry starts with `$6$`. What have you found?",
+          "options": [
+            "A plaintext password",
+            "An SHA-512-crypt hash",
+            "A private key",
+            "A default API token"
+          ],
+          "answer": 1,
+          "explanation": "`$6$` identifies SHA-512-crypt. It is a password hash, not plaintext, and it needs the salt and a candidate password to check."
+        },
+        {
+          "id": "iotq-05-q2",
+          "type": "truefalse",
+          "session": "05-filesystem",
+          "prompt": "Running `find -L` on an extracted rootfs is safe because the tree is read-only.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "An absolute symlink in the image can resolve to your host filesystem. `-L` follows it and reads outside the extraction; use `-xdev` and inspect targets."
+        }
+      ]
+    },
+    {
+      "id": "iotq-06-check",
+      "session": "06-credentials",
+      "after": "the-idea",
+      "title": "Check: credentials and trust",
+      "questions": [
+        {
+          "id": "iotq-06-q1",
+          "type": "single",
+          "session": "06-credentials",
+          "prompt": "What does secure boot actually prevent?",
+          "options": [
+            "Users choosing a weak password",
+            "A modified firmware image becoming persistently bootable",
+            "A debug header from being populated",
+            "Phishing of the device owner"
+          ],
+          "answer": 1,
+          "explanation": "Secure boot verifies the boot chain against keys in hardware, so altered firmware fails verification. It does not choose credentials, remove headers, or stop social engineering."
+        },
+        {
+          "id": "iotq-06-q2",
+          "type": "truefalse",
+          "session": "06-credentials",
+          "prompt": "Changing the web UI password also changes the telnet and SSH passwords.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Interfaces often keep separate account stores or tokens. Each must be tested and named in the finding."
+        }
+      ]
+    },
+    {
+      "id": "iotq-07-check",
+      "session": "07-teardown",
+      "after": "the-idea",
+      "title": "Check: safe teardown",
+      "questions": [
+        {
+          "id": "iotq-07-q1",
+          "type": "single",
+          "session": "07-teardown",
+          "prompt": "The device is unplugged. What must you still do before touching the board?",
+          "options": [
+            "Nothing, unplugging removes all power",
+            "Disconnect the battery and measure capacitors before contact",
+            "Connect the UART adapter to keep it grounded",
+            "Remove the shield with a metal driver"
+          ],
+          "answer": 1,
+          "explanation": "A battery and charged capacitors can keep parts live after the mains plug is out. Disconnect the battery and measure before touching or prying."
+        },
+        {
+          "id": "iotq-07-q2",
+          "type": "truefalse",
+          "session": "07-teardown",
+          "prompt": "A settings backup restores calibration data, device keys, and the bootloader environment.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "A settings backup usually covers user configuration only. Calibration, keys, and bootloader variables may live elsewhere and must be recorded separately."
+        }
+      ]
+    },
+    {
+      "id": "iotq-08-check",
+      "session": "08-capstone",
+      "after": "the-idea",
+      "title": "Check: disclosure quality",
+      "questions": [
+        {
+          "id": "iotq-08-q1",
+          "type": "single",
+          "session": "08-capstone",
+          "prompt": "A root shell obtained through UART after opening the case should be reported as what?",
+          "options": [
+            "An unauthenticated remote vulnerability",
+            "A finding that requires physical access",
+            "A denial-of-service issue",
+            "A secure boot bypass by itself"
+          ],
+          "answer": 1,
+          "explanation": "The case must be opened and pads probed, so the precondition is physical access. Calling it remote inflates severity and fails when the vendor reproduces it."
+        },
+        {
+          "id": "iotq-08-q2",
+          "type": "truefalse",
+          "session": "08-capstone",
+          "prompt": "Ninety days is a legal deadline that allows publication as soon as it passes.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Ninety days is a common coordination convention, not a law. Publication still depends on the agreement you made and the harm it could cause."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "iotq-final",
+    "kind": "exam",
+    "title": "IoT Security Quick — final",
+    "pass": 0.8,
+    "minutes": 30,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "iotq-e01",
+        "type": "single",
+        "session": "01-surface",
+        "prompt": "Which detail must accompany a finding so its impact is judged correctly?",
+        "options": [
+          "The colour of the enclosure",
+          "The access precondition: physical, LAN, or internet",
+          "The vendor's stock price",
+          "The number of screws"
+        ],
+        "answer": 1,
+        "explanation": "Reach decides whether a finding is remote or needs hands on the device. Without it, impact and severity are guesses."
+      },
+      {
+        "id": "iotq-e02",
+        "type": "single",
+        "session": "01-surface",
+        "prompt": "When is a TCP port confirmed as a service?",
+        "options": [
+          "When the port scan reports it open",
+          "When you have seen the protocol response, such as a banner or HTTP title",
+          "When the vendor manual lists the feature",
+          "When the port number is below 1024"
+        ],
+        "answer": 1,
+        "explanation": "An open port is only a listening socket. The protocol response identifies the service and gives you evidence to record."
+      },
+      {
+        "id": "iotq-e03",
+        "type": "single",
+        "session": "02-uart",
+        "prompt": "A console prints printable but nonsensical characters. What is the most likely cause?",
+        "options": [
+          "The pad is ground",
+          "The baud rate is wrong",
+          "The board has no UART",
+          "The adapter is not plugged into USB"
+        ],
+        "answer": 1,
+        "explanation": "Printable garbage means the line is carrying data but the receiver samples it at the wrong rate. Try the other common baud rates."
+      },
+      {
+        "id": "iotq-e04",
+        "type": "single",
+        "session": "02-uart",
+        "prompt": "Why should you leave the adapter's VCC disconnected from a powered board?",
+        "options": [
+          "It slows the console",
+          "It back-feeds a second supply and can damage the board",
+          "It changes the baud rate",
+          "It disables the bootloader"
+        ],
+        "answer": 1,
+        "explanation": "The board already has power. Tying two supplies together can damage the regulator or SoC, and the data lines only need ground and the signal."
+      },
+      {
+        "id": "iotq-e05",
+        "type": "single",
+        "session": "03-jtag",
+        "prompt": "Which result proves you have working debug access?",
+        "options": [
+          "The header has four pads",
+          "The core halts and you read a register and a memory word",
+          "The board powers on",
+          "OpenOCD prints its version"
+        ],
+        "answer": 1,
+        "explanation": "A halt plus a register and memory read is direct evidence that the debug unit controls the core. Pad count and tool startup prove nothing."
+      },
+      {
+        "id": "iotq-e06",
+        "type": "single",
+        "session": "03-jtag",
+        "prompt": "The target reports readout protection when you try to halt. What is the correct response?",
+        "options": [
+          "Erase the chip to remove the protection",
+          "Record the exact error and treat the protection as a working control",
+          "Assume the header is wrong and keep probing",
+          "Publish the device as unfixed"
+        ],
+        "answer": 1,
+        "explanation": "Protection blocking debug is a control doing its job. Record it; bypassing it is a different task with a different risk budget."
+      },
+      {
+        "id": "iotq-e07",
+        "type": "single",
+        "session": "04-firmware",
+        "prompt": "What connects a `binwalk` signature line to an extracted filesystem in the log?",
+        "options": [
+          "The filename binwalk chose",
+          "The offset where the signature starts and the output path derived from it",
+          "The total image size",
+          "The vendor's version string"
+        ],
+        "answer": 1,
+        "explanation": "The offset is the reproducible coordinate. Anyone with the same image can jump to it and check that the extracted tree came from there."
+      },
+      {
+        "id": "iotq-e08",
+        "type": "single",
+        "session": "04-firmware",
+        "prompt": "Where should you run `binwalk -e` on an untrusted vendor image?",
+        "options": [
+          "As root on your workstation",
+          "As an unprivileged user in a disposable VM",
+          "Inside the device's own filesystem",
+          "On the router's management interface"
+        ],
+        "answer": 1,
+        "explanation": "Extractors write paths taken from the image and have had traversal bugs. Unprivileged and disposable limits the damage."
+      },
+      {
+        "id": "iotq-e09",
+        "type": "single",
+        "session": "05-filesystem",
+        "prompt": "An extracted image contains a symlink to `/etc/shadow`. Why is `cat` on it dangerous?",
+        "options": [
+          "It may follow the absolute path on your host instead of the image",
+          "It always crashes the shell",
+          "It changes the file permissions",
+          "It decrypts the firmware"
+        ],
+        "answer": 0,
+        "explanation": "An absolute symlink resolves in your host namespace. You would read your own system's file, and your evidence would be wrong."
+      },
+      {
+        "id": "iotq-e10",
+        "type": "single",
+        "session": "05-filesystem",
+        "prompt": "Which value is a placeholder rather than a credential?",
+        "options": [
+          "`admin:admin`",
+          "`$6$abcd$...`",
+          "`CHANGEME`",
+          "`-----BEGIN PRIVATE KEY-----`"
+        ],
+        "answer": 2,
+        "explanation": "`CHANGEME` is a template value. `admin:admin` is a default credential, `$6$` is a hash, and the PEM header starts a key."
+      },
+      {
+        "id": "iotq-e11",
+        "type": "single",
+        "session": "06-credentials",
+        "prompt": "Why is a wordlist attack against your own device a bad idea in this course?",
+        "options": [
+          "It changes the firmware version",
+          "It can lock the account or degrade the device you need for later sessions",
+          "It always succeeds",
+          "It is illegal on owned hardware"
+        ],
+        "answer": 1,
+        "explanation": "Bounded testing answers the question. Brute force risks lockout and availability, and adds no evidence a documented default would not."
+      },
+      {
+        "id": "iotq-e12",
+        "type": "single",
+        "session": "06-credentials",
+        "prompt": "When does recomputing a hash prove that a documented default is in the firmware?",
+        "options": [
+          "Whenever the output is shorter than the hash",
+          "When the same salt and algorithm produce the same hash",
+          "Whenever the account is UID 0",
+          "When the hash starts with `$`"
+        ],
+        "answer": 1,
+        "explanation": "A hash comparison is only meaningful with the same salt and algorithm. Otherwise a mismatch says nothing about the password."
+      },
+      {
+        "id": "iotq-e13",
+        "type": "single",
+        "session": "07-teardown",
+        "prompt": "Which field makes a dumped artefact traceable to the exact bytes you analysed?",
+        "options": [
+          "The folder name",
+          "The SHA-256 of the artefact",
+          "The time of day",
+          "The tool's version"
+        ],
+        "answer": 1,
+        "explanation": "A cryptographic hash ties a claim to specific bytes. Time, folder, and tool version add context but do not identify the content."
+      },
+      {
+        "id": "iotq-e14",
+        "type": "single",
+        "session": "07-teardown",
+        "prompt": "What is the minimum evidence that reassembly succeeded?",
+        "options": [
+          "The case closes without a gap",
+          "The device boots its original firmware and the recorded services and settings work",
+          "All screws are in the tray",
+          "The serial number is unchanged"
+        ],
+        "answer": 1,
+        "explanation": "A closed case proves nothing electrical. Boot, services, and restored settings show the device is back in its baseline state."
+      },
+      {
+        "id": "iotq-e15",
+        "type": "single",
+        "session": "08-capstone",
+        "prompt": "Which set makes a disclosure report reproducible?",
+        "options": [
+          "A title, a severity score, and a screenshot",
+          "Affected version, access required, numbered reproduction, observed versus expected, impact, and fix",
+          "A vendor name and a CVE number",
+          "A timeline and a press contact"
+        ],
+        "answer": 1,
+        "explanation": "A vendor engineer needs the exact version, the precondition, steps from a fresh device, the difference from expected, the consequence, and a remedy."
+      },
+      {
+        "id": "iotq-e16",
+        "type": "single",
+        "session": "08-capstone",
+        "prompt": "A finding needs the case opened and a UART adapter. How should the CVSS vector treat it?",
+        "options": [
+          "As network reachable because the shell is interactive",
+          "With a physical attack vector that matches the demonstrated access",
+          "As adjacent because the adapter is nearby",
+          "With no vector, because physical bugs cannot be scored"
+        ],
+        "answer": 1,
+        "explanation": "The vector must describe the access you actually used. Scoring physical work as network reachable overstates the finding."
+      }
+    ]
+  }
+}

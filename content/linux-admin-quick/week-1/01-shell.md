@@ -13,8 +13,8 @@ sources:
   - title: Ubuntu Server documentation — the command line
     url: https://documentation.ubuntu.com/server/
     kind: primary
-  - title: GNU Bash manual — shell scripts
-    url: https://www.gnu.org/software/bash/manual/bash.html
+  - title: man7 — bash(1)
+    url: https://man7.org/linux/man-pages/man1/bash.1.html
     kind: primary
   - title: OverTheWire Bandit — shell practice
     url: https://overthewire.org/wargames/bandit/

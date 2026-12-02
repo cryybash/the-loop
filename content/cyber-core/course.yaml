@@ -24,6 +24,7 @@ outcome: Produce a threat model, control map, and tested detection for a small s
 weeks:
 - slug: week-1
   title: Operate safely and see the system
+  order: 1
   subtitle: authorization, isolation, and a host that talks back
   outcome: Stand up an isolated lab, write your own rules of engagement, and read a Linux host and a network
     as an operator.
@@ -129,6 +130,7 @@ weeks:
       kind: practice
 - slug: week-2
   title: Attack surface and primitives
+  order: 2
   subtitle: ports, pages, tokens, and scripts
   outcome: Map a lab target's surface — ports, services, web app, auth — and script the repeating parts.
   sessions:
@@ -235,6 +237,7 @@ weeks:
       kind: practice
 - slug: week-3
   title: Detection, evidence, capstone
+  order: 3
   subtitle: prove it happened, then prove you can explain it
   outcome: Detect what you did, map it to ATT&CK, and hand over a client-ready report.
   sessions:

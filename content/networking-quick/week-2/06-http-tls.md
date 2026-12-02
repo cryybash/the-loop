@@ -16,8 +16,8 @@ sources:
   - title: RFC 8446 — TLS 1.3
     url: https://www.rfc-editor.org/rfc/rfc8446.html
     kind: primary
-  - title: man7 — openssl-s_client(1)
-    url: https://man7.org/linux/man-pages/man1/openssl-s_client.1.html
+  - title: OpenSSL docs — s_client
+    url: https://docs.openssl.org/master/man1/openssl-s_client/
     kind: practice
 ---
 

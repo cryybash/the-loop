@@ -1,5 +1,763 @@
 {
-  "checks": [],
+  "checks": [
+    {
+      "id": "cc-01-check",
+      "session": "01-lab-legal",
+      "after": "the-idea",
+      "title": "Check: authorization and isolation",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which of these is authorization for a security test?",
+          "options": [
+            "a written scope naming assets, a window, and prohibited techniques",
+            "'the host answered, so it was fair game'",
+            "a verbal OK from a colleague",
+            "an admin account on the target"
+          ],
+          "answer": 0,
+          "explanation": "Authorization is a sentence with a shape: who permits, which assets, which window, which techniques are excluded. Access and enthusiasm are not permission."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A host-only adapter and a snapshot are the technical expression of the rules of engagement, so they can stand in for a written scope.",
+          "answer": false,
+          "explanation": "Isolation and rollback enforce the scope; they do not define it. The written RoE is what you produce when someone asks under whose authority you acted."
+        }
+      ]
+    },
+    {
+      "id": "cc-02-check",
+      "session": "02-linux",
+      "after": "build",
+      "title": "Check: reading a host for persistence",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A systemd timer and a cron entry both look suspicious on a lab host. Why inspect both?",
+          "options": [
+            "persistence can live in either scheduler, and each keeps its own list",
+            "cron entries run only at boot",
+            "systemd timers cannot run scripts",
+            "checking one disables the other"
+          ],
+          "answer": 0,
+          "explanation": "Schedulers are independent: user and root crontabs, /etc/cron.*, and systemd timers each need their own enumeration. Finding one mechanism does not clear the others."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "After restoring the snapshot, `crontab -l` as your user is empty. Does that prove the host is clean?",
+          "options": [
+            "no; root's crontab, /etc/cron.*, and systemd timers still need checking",
+            "yes; crontab -l lists every scheduled job",
+            "yes, provided the snapshot was taken today",
+            "no, but only because cron is deprecated"
+          ],
+          "answer": 0,
+          "explanation": "A user's crontab is one of several schedulers. Root's crontab, the system cron directories, and timers are separate locations, so a clean result in one place proves only that one place."
+        }
+      ]
+    },
+    {
+      "id": "cc-03-check",
+      "session": "03-networking-attackers",
+      "after": "build",
+      "title": "Check: mapping from a foothold",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "From a foothold you can reach a subnet that the RoE does not mention. What do you do?",
+          "options": [
+            "stop and get it added in writing before touching it",
+            "scan it, because reachability implies scope",
+            "scan only the gateway to be safe",
+            "log it and continue; discovery is passive"
+          ],
+          "answer": 0,
+          "explanation": "Reachability is not authorization. An unlisted subnet is out of scope until the document names it, and the written amendment is what protects both the tester and the client."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "The hypervisor gateway appears in the lab route table, so scanning it is acceptable because it is part of the lab.",
+          "answer": false,
+          "explanation": "The gateway is the boundary between the lab and everything else, which is why the build marks it out of scope. Touching it can reach the physical LAN or the hypervisor itself."
+        }
+      ]
+    },
+    {
+      "id": "cc-04-check",
+      "session": "04-recon-osint",
+      "after": "build",
+      "title": "Check: passive recon discipline",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which action breaks the 'passive only' rule for a target dossier?",
+          "options": [
+            "querying the target's own DNS server directly for records",
+            "reading certificate transparency logs",
+            "reading public job posts",
+            "looking up ASN registration data"
+          ],
+          "answer": 0,
+          "explanation": "Passive collection never sends a packet to the target. A direct query to its resolver is an interaction with its infrastructure, however small."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "Besides a confidence mark, what must every fact in the dossier carry?",
+          "answer": "source URL",
+          "aliases": [
+            "a source url",
+            "source url",
+            "a source",
+            "source",
+            "url",
+            "a url",
+            "source link"
+          ],
+          "explanation": "A fact without a source cannot be re-checked or aged. The URL is what lets the next reader verify the claim and see when it was collected."
+        }
+      ]
+    },
+    {
+      "id": "cc-05-check",
+      "session": "05-scanning",
+      "after": "build",
+      "title": "Check: scan results as hypotheses",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "`nmap -sS` reports a port as filtered. What have you learned about the service?",
+          "options": [
+            "a filter dropped the probes, so the service's presence is unknown",
+            "the port is closed and no service exists",
+            "the service is open but unauthenticated",
+            "the host is down"
+          ],
+          "answer": 0,
+          "explanation": "Filtered means no response or an ICMP unreachable from a middlebox. It says something blocked the probe, not whether a listener exists behind it."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "Nmap reports `22/tcp open ssh OpenSSH 8.2p1`. What have you established?",
+          "options": [
+            "a service and a version hint, not yet a vulnerability",
+            "the host is exploitable",
+            "the host is unpatched",
+            "port 22 is the only open port"
+          ],
+          "answer": 0,
+          "explanation": "Version detection narrows hypotheses. Whether that version is vulnerable depends on the build, configuration, and advisory, which the service map has yet to establish."
+        }
+      ]
+    },
+    {
+      "id": "cc-06-check",
+      "session": "06-web-fundamentals",
+      "after": "build",
+      "title": "Check: replay and server-side truth",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A replay with a modified parameter returns 200 and a byte-identical body. What does that suggest?",
+          "options": [
+            "the value may be ignored or normalised; it does not prove the input is safe",
+            "the parameter is definitely vulnerable",
+            "the server rejected the request",
+            "the proxy failed to forward the change"
+          ],
+          "answer": 0,
+          "explanation": "An identical response can mean the value never reached a decision point, or that the change was sanitised. The server-side difference has to be demonstrated, not inferred from a 200."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Browser telemetry passing through the lab proxy is acceptable as long as you do not read it.",
+          "answer": false,
+          "explanation": "The lab proxy should carry nothing outside the lab. Telemetry means requests left the scope; disable it, and treat any capture of real traffic as an incident, not a footnote."
+        }
+      ]
+    },
+    {
+      "id": "cc-07-check",
+      "session": "07-auth-crypto",
+      "after": "the-idea",
+      "title": "Check: primitives and token trust",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A JWT verifier reads `alg` from the token header and then checks the signature. What is the flaw?",
+          "options": [
+            "the attacker chooses the verification algorithm; the server must allowlist it",
+            "HS256 signatures are reversible",
+            "the signature covers only the header",
+            "base64url is not a valid encoding"
+          ],
+          "answer": 0,
+          "explanation": "Trusting the token to describe how it was signed enables `alg: none` and algorithm-confusion attacks. The verifier allowlists its algorithms and verifies before decoding claims."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "A token's payload decodes to `{\"role\":\"admin\"}` without any key. What does that prove about confidentiality?",
+          "options": [
+            "nothing is encrypted; the payload is only encoded",
+            "the token is encrypted with a shared secret",
+            "the signature failed verification",
+            "the payload was tampered with"
+          ],
+          "answer": 0,
+          "explanation": "JWT payloads are base64url, readable by anyone holding the token. A signature gives integrity and a claim about identity, never confidentiality."
+        }
+      ]
+    },
+    {
+      "id": "cc-08-check",
+      "session": "08-scripting",
+      "after": "build",
+      "title": "Check: safe automation",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A TCP connect check reports 'closed' for a host that is actually filtering. What is the likely cause?",
+          "options": [
+            "a short timeout conflates no-response with refusal; the two need separate outcomes",
+            "the target file listed the wrong port",
+            "JSONL cannot represent a timeout",
+            "the rate limit changed the result"
+          ],
+          "answer": 0,
+          "explanation": "A refusal is an active reset; filtering is silence. If the timeout is short or the code maps both to 'closed', the script reports a state it did not observe."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`--dry-run` should still open one socket so the target list is validated.",
+          "answer": false,
+          "explanation": "A dry run prints the plan and opens nothing; that is how the learner proves scope before traffic. Validation belongs to parsing the file, not to touching the target."
+        }
+      ]
+    },
+    {
+      "id": "cc-09-check",
+      "session": "09-logging-detection",
+      "after": "build",
+      "title": "Check: detections that discriminate",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A rule fires on every successful sudo command. What is the correct next step?",
+          "options": [
+            "add a filter for the benign pattern, then re-test baseline and action",
+            "delete the rule and start again",
+            "raise the severity so analysts notice",
+            "disable the log source"
+          ],
+          "answer": 0,
+          "explanation": "The false positive is part of the rule's design. Filter the known-benign case, then replay both the baseline and the action so the rule's discrimination is demonstrated."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "Your action fires the rule in the lab, but the baseline run also fires it. What does that mean?",
+          "options": [
+            "the rule is not specific; add the discriminating field or a filter",
+            "the baseline was malicious too",
+            "the log source is missing",
+            "the rule needs a longer retention window"
+          ],
+          "answer": 0,
+          "explanation": "A detection that fires without the action cannot attribute the event. The baseline run is the control, and its firing points at a missing discriminator."
+        }
+      ]
+    },
+    {
+      "id": "cc-10-check",
+      "session": "10-attck",
+      "after": "build",
+      "title": "Check: ATT&CK vocabulary",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Two techniques sit under the same tactic. What distinguishes them in a matrix row?",
+          "options": [
+            "the technique ID and the observable/data source that proves it",
+            "the tactic name alone",
+            "the order they appear in the intrusion",
+            "the tool vendor"
+          ],
+          "answer": 0,
+          "explanation": "Tactics describe why; techniques describe how. The ID names the specific behaviour, and the observable plus data source is what makes the row testable."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "What identifier from attack.mitre.org should every technique row carry, rather than a remembered name?",
+          "answer": "technique ID",
+          "aliases": [
+            "a technique id",
+            "technique id",
+            "the technique id",
+            "att&ck id",
+            "attack id",
+            "id"
+          ],
+          "explanation": "Names drift and collide; the ID is stable and resolvable. It is what lets a reader check the definition and map coverage consistently."
+        }
+      ]
+    },
+    {
+      "id": "cc-11-check",
+      "session": "11-evidence-reporting",
+      "after": "build",
+      "title": "Check: findings that stand up",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A finding's CVSS vector computes to 7.5, but the report claims 9.8. What is wrong?",
+          "options": [
+            "the vector and the claimed score disagree; the vector is the evidence",
+            "the score is right because it feels severe",
+            "CVSS cannot score this class of issue",
+            "the vector should be removed to avoid confusion"
+          ],
+          "answer": 0,
+          "explanation": "The vector string is the reproducible part; the score is derived from it. If they disagree, the document contradicts itself and the reader cannot verify the severity."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Remediation is complete when it says 'upgrade the library'.",
+          "answer": false,
+          "explanation": "Remediation needs a way for the client to prove the fix: the version, the check, and the observed result. 'Upgrade' is a direction, not a verification step."
+        }
+      ]
+    },
+    {
+      "id": "cc-12-check",
+      "session": "12-capstone",
+      "after": "build",
+      "title": "Check: capstone evidence",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "The report's timeline was written from memory after the lab. What is the fix?",
+          "options": [
+            "rebuild it from log timestamps and cite the source for each entry",
+            "add approximate times and a confidence note",
+            "sort the entries alphabetically",
+            "replace it with the command history"
+          ],
+          "answer": 0,
+          "explanation": "A timeline is reconstructed from evidence, not recalled. Each entry needs a timestamp and the log or artifact it came from."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "You restore the lab from a snapshot before writing the report. What should the report say?",
+          "options": [
+            "that the lab was restored, naming the snapshot used",
+            "nothing; restoration is routine",
+            "that the target was permanently destroyed",
+            "that no evidence was collected"
+          ],
+          "answer": 0,
+          "explanation": "Restoration is part of the method and it changes what evidence still exists. Naming the snapshot keeps the report honest and the lab reproducible."
+        }
+      ]
+    },
+    {
+      "id": "cc-13-check",
+      "session": "13-network-security",
+      "after": "build",
+      "title": "Check: flows and segmentation",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A flow map lists ports but not direction. Why does that block writing the ruleset?",
+          "options": [
+            "rules and return traffic depend on source, destination, and direction",
+            "ports are not needed in a flow map",
+            "direction only matters for UDP",
+            "the firewall infers direction from the port number"
+          ],
+          "answer": 0,
+          "explanation": "A flow is source, destination, port, and purpose. Without direction you cannot tell which side initiates, which decides where stateful allowance and default-deny belong."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Segmentation stops an attacker who already holds valid credentials from moving inside an allowed flow.",
+          "answer": false,
+          "explanation": "Segmentation constrains paths, not identity. Traffic that is allowed for the business is allowed for the attacker using a valid account, which is why the report names that residual threat."
+        }
+      ]
+    },
+    {
+      "id": "cc-14-check",
+      "session": "14-host-security",
+      "after": "build",
+      "title": "Check: reducing host exposure",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "`ss -tulpn` shows a service listening on `0.0.0.0` that should be localhost-only. What is the right fix?",
+          "options": [
+            "change the bind address, and restrict with the firewall as defence in depth",
+            "add a firewall rule and leave the bind as is",
+            "rename the service",
+            "disable logging for the port"
+          ],
+          "answer": 0,
+          "explanation": "Binding is the exposure; the firewall is a second control. The session records before/after evidence, so the bind change is the one that reduces the surface."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "A listening service has no owner and no documented purpose. What should happen to it?",
+          "options": [
+            "disable or remove it, or record an owner and reason to keep it",
+            "leave it running because it is patched",
+            "move it to another port",
+            "add it to the monitoring list"
+          ],
+          "answer": 0,
+          "explanation": "An exposure needs an owner or a reason. Patch level does not justify an unknown listener, and the residual list is where an accepted exception is recorded."
+        }
+      ]
+    },
+    {
+      "id": "cc-15-check",
+      "session": "15-risk",
+      "after": "build",
+      "title": "Check: consistent risk scoring",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Two analysts score the same risk 6 and 12. What is the most likely root cause?",
+          "options": [
+            "the scale anchors were not agreed before scoring",
+            "one analyst used the wrong spreadsheet",
+            "the risk has two owners",
+            "CVSS was used instead of a register"
+          ],
+          "answer": 0,
+          "explanation": "Consistent scoring needs written anchors for likelihood and impact. Without them the number reflects the analyst, not the risk."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "What must be written before anyone scores likelihood and impact in a risk register?",
+          "answer": "scale anchors",
+          "aliases": [
+            "anchors",
+            "the scale anchors",
+            "scale definitions",
+            "scoring anchors",
+            "likelihood and impact anchors"
+          ],
+          "explanation": "Anchors define what a 3 means for likelihood and for impact. Written first, they make two analysts produce comparable numbers."
+        }
+      ]
+    },
+    {
+      "id": "cc-16-check",
+      "session": "16-secure-design",
+      "after": "build",
+      "title": "Check: design controls with tests",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A design lists a control but no test for it. What does that leave you with?",
+          "options": [
+            "an intention, not a verified control",
+            "a control that is already proven",
+            "an accepted risk",
+            "a threat model without threats"
+          ],
+          "answer": 0,
+          "explanation": "The control is only real when something checks it. The design maps each control to a threat and to a test that would fail if the control were removed."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Adding every control you can think of is the goal of secure design.",
+          "answer": false,
+          "explanation": "More controls mean more complexity and more failure modes. The design prefers the simplest control that covers the threat, and explicitly rejects one it does not need."
+        }
+      ]
+    },
+    {
+      "id": "cc-17-check",
+      "session": "17-supply-chain",
+      "after": "build",
+      "title": "Check: dependency provenance",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A transitive dependency is vulnerable but no direct dependency declares it. What do you need first?",
+          "options": [
+            "the dependency inventory showing which direct package pulls it in",
+            "the CVE's publication date",
+            "a second scanner",
+            "the package's README"
+          ],
+          "answer": 0,
+          "explanation": "You cannot fix or approve what you cannot trace. The inventory maps transitive packages back to the direct dependency and version that introduced them."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "A lockfile pins versions but no hashes. What is missing for integrity?",
+          "options": [
+            "a hash or signature check of the artifact itself",
+            "a longer version string",
+            "a private registry",
+            "a second lockfile"
+          ],
+          "answer": 0,
+          "explanation": "Pinning says which version; a hash or signature says which bytes. A compromised registry can serve different content under the same version string."
+        }
+      ]
+    },
+    {
+      "id": "cc-18-check",
+      "session": "18-cloud",
+      "after": "build",
+      "title": "Check: cloud identity and exposure",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A role can read every bucket in the account. How do you prove it is over-privileged?",
+          "options": [
+            "compare its attached policies and last-used data against the job it performs",
+            "count the number of users in the account",
+            "check whether the buckets are encrypted",
+            "read the provider's status page"
+          ],
+          "answer": 0,
+          "explanation": "Over-privilege is a mismatch between granted permissions and observed need. Effective permissions plus usage evidence make the case; the policy list alone does not."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "If the provider's logging is enabled, the customer's audit trail is complete.",
+          "answer": false,
+          "explanation": "Shared responsibility splits the layers. Platform logs do not cover the customer's identities, data access, or application events, and retention must be checked rather than assumed."
+        }
+      ]
+    },
+    {
+      "id": "cc-19-check",
+      "session": "19-container",
+      "after": "build",
+      "title": "Check: container least privilege",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A container runs as a non-root user but keeps `CAP_NET_RAW`. What does that still allow?",
+          "options": [
+            "raw sockets, so packet capture and spoofing inside the namespace",
+            "writing to the host filesystem",
+            "loading kernel modules",
+            "changing the host's clock"
+          ],
+          "answer": 0,
+          "explanation": "Capabilities are per-privilege. Dropping root but keeping NET_RAW leaves a meaningful capability, which is why the build drops the set rather than only changing the user."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "A container has a read-only root filesystem but a writable volume mounted at `/data`. What can an attacker still do?",
+          "options": [
+            "write to the volume, but not to the image's root filesystem",
+            "write anywhere in the container",
+            "nothing; read-only root blocks all writes",
+            "modify the host's root filesystem"
+          ],
+          "answer": 0,
+          "explanation": "Read-only applies to the root mount only. A writable volume is deliberate, and its contents and permissions are a separate control."
+        }
+      ]
+    },
+    {
+      "id": "cc-20-check",
+      "session": "20-api",
+      "after": "build",
+      "title": "Check: object-level authorization",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "The API verifies that a user is logged in but not that the object belongs to them. What is the bug class?",
+          "options": [
+            "broken object-level authorization (IDOR)",
+            "missing rate limiting",
+            "cross-site scripting",
+            "insecure deserialization"
+          ],
+          "answer": 0,
+          "explanation": "Authentication answers who you are; object-level authorization answers whether this object is yours. Testing with two accounts is how the gap is shown."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A cross-account request that returns 404 is proof the object is protected.",
+          "answer": false,
+          "explanation": "404 can be deliberate anti-enumeration, or it can hide a bug elsewhere. The proof is that the object's data is never returned to the wrong account, verified by repeating the request and checking the owner's own access."
+        }
+      ]
+    },
+    {
+      "id": "cc-21-check",
+      "session": "21-detection-engineering",
+      "after": "build",
+      "title": "Check: detection quality",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A rule fires on 400 benign events a day and one malicious event. What must change?",
+          "options": [
+            "add discriminating context or a longer window, then measure the new rate",
+            "lower the severity so it stops paging",
+            "remove the data source",
+            "accept it because it caught the malicious event"
+          ],
+          "answer": 0,
+          "explanation": "A rule that fires constantly is noise and will be ignored. The change has to improve specificity, and the false-positive rate is re-measured afterwards."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "What measurement describes how often a detection fires on benign events?",
+          "answer": "false positive rate",
+          "aliases": [
+            "false-positive rate",
+            "false positive ratio",
+            "fpr",
+            "false positives",
+            "the false positive rate"
+          ],
+          "explanation": "The false-positive rate is the benign firings divided by the opportunities to fire. Without it a detection's cost to the team is unknown."
+        }
+      ]
+    },
+    {
+      "id": "cc-22-check",
+      "session": "22-threat-hunting",
+      "after": "build",
+      "title": "Check: honest hunting results",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A hunt query returns no rows. What makes that a finding instead of a shrug?",
+          "options": [
+            "the query and data window are known good, and the data gap is named",
+            "the hypothesis was broad enough to be safe",
+            "the absence itself proves no compromise",
+            "the query ran quickly"
+          ],
+          "answer": 0,
+          "explanation": "A negative result is defensible when you can show the data was present and the query would have found the behaviour. Naming the gap keeps the result honest."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A hunting hypothesis should be broad enough that almost any data confirms it.",
+          "answer": false,
+          "explanation": "A useful hypothesis is falsifiable and time-bounded. If no result could disprove it, the hunt cannot produce knowledge either way."
+        }
+      ]
+    },
+    {
+      "id": "cc-23-check",
+      "session": "23-incident-response",
+      "after": "build",
+      "title": "Check: incident timelines and containment",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Two log sources disagree about a login time. What belongs in the timeline?",
+          "options": [
+            "both entries with their sources, and a note on the discrepancy",
+            "the earlier time, to be conservative",
+            "the later time, because it is more complete",
+            "neither, until the sources agree"
+          ],
+          "answer": 0,
+          "explanation": "The timeline records evidence, including conflict. Naming both sources and the disagreement is what lets a reader judge it later."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "Containment is proposed as 'wipe the host so the attacker cannot return'. What is wrong with that?",
+          "options": [
+            "it destroys evidence needed to scope the incident; isolate first and preserve state",
+            "it is too slow to stop the attacker",
+            "it requires the attacker's consent",
+            "it only works on virtual hosts"
+          ],
+          "answer": 0,
+          "explanation": "Containment should stop the damage without destroying the record. Wiping may be the eventual rebuild step, but scope and evidence come before it."
+        }
+      ]
+    },
+    {
+      "id": "cc-24-check",
+      "session": "24-capstone",
+      "after": "the-idea",
+      "title": "Check: the control map chain",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which chain makes a control claim complete?",
+          "options": [
+            "asset → threat → control → owner → test → evidence → residual risk",
+            "asset → framework function → logo",
+            "threat → vendor product → invoice",
+            "test → screenshot → summary"
+          ],
+          "answer": 0,
+          "explanation": "Every link carries the claim. Break one — no owner, no test, no evidence, no residual risk — and the control map becomes a wish."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Mapping a control to a NIST CSF function is enough to prove the control works.",
+          "answer": false,
+          "explanation": "The framework is a vocabulary for communication. Proof is the test and the observed output; a mapping is not evidence."
+        }
+      ]
+    }
+  ],
   "tests": [
     {
       "id": "cc-t1",

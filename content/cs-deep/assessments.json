@@ -1,0 +1,775 @@
+{
+  "checks": [],
+  "tests": [
+    {
+      "id": "csd-t1",
+      "kind": "test",
+      "title": "Module 1 — Representation and C",
+      "weeks": ["week-1", "week-2"],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "csd-t1-q01",
+          "type": "single",
+          "session": "01-bits",
+          "prompt": "In 8-bit two's complement, which bit pattern represents -128?",
+          "options": ["10000000", "11111111", "01111111", "10000001"],
+          "answer": 0,
+          "explanation": "The sign bit carries weight -128, so 10000000 is -128. 11111111 is -1, 01111111 is 127, and 10000001 is -127."
+        },
+        {
+          "id": "csd-t1-q02",
+          "type": "truefalse",
+          "session": "02-floats",
+          "prompt": "In IEEE 754 double precision, the value 0.1 is stored exactly.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "0.1 has no finite binary expansion, so the stored value is the nearest double, about 0.10000000000000000555. The error is small but real and accumulates."
+        },
+        {
+          "id": "csd-t1-q03",
+          "type": "multi",
+          "session": "03-text",
+          "prompt": "Which statements about UTF-8 are true? Select all that apply.",
+          "options": [
+            "A code point is encoded in one to four bytes",
+            "Every arbitrary byte sequence is valid UTF-8",
+            "Plain ASCII text is valid UTF-8 without modification",
+            "The byte length of a string always equals its character count"
+          ],
+          "answer": [0, 2],
+          "explanation": "UTF-8 uses one to four bytes per code point and is ASCII-compatible, so ASCII bytes need no conversion. Not every byte sequence decodes, and multi-byte characters make byte length differ from character count."
+        },
+        {
+          "id": "csd-t1-q04",
+          "type": "single",
+          "session": "04-memory-model",
+          "prompt": "After `a = [1, 2]` and `b = a`, what does `b.append(3)` change?",
+          "options": [
+            "Only b, because assignment copies the list",
+            "Both a and b, because both names refer to the same object",
+            "Neither, because lists are immutable",
+            "Only a, because a was created first"
+          ],
+          "answer": 1,
+          "explanation": "Assignment binds a name to an object; it does not copy. Both names hold the same reference, so a mutation through either is visible through the other."
+        },
+        {
+          "id": "csd-t1-q05",
+          "type": "single",
+          "session": "05-c-basics",
+          "prompt": "In C, what is the value of `7 / 2` when both operands are `int`?",
+          "options": ["3", "3.5", "4", "It is undefined"],
+          "answer": 0,
+          "explanation": "Integer division truncates toward zero, so 7 / 2 is 3. The fractional part is discarded, not rounded. Use floating-point operands to get 3.5."
+        },
+        {
+          "id": "csd-t1-q06",
+          "type": "short",
+          "session": "06-arrays-strings",
+          "prompt": "A C string is terminated by a byte with what decimal value? Answer with the number.",
+          "answer": "0",
+          "aliases": ["zero", "nul", "null", "null byte", "0x00"],
+          "explanation": "C strings end at the first NUL byte, value 0. The terminator is not counted by strlen but must fit in the array, so \"hi\" needs three bytes."
+        },
+        {
+          "id": "csd-t1-q07",
+          "type": "truefalse",
+          "session": "07-pointers",
+          "prompt": "A C function that takes an `int` parameter by value can change the caller's variable.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Passing by value copies the argument, so the callee changes only its local copy. To modify the caller's variable, pass its address and dereference the pointer."
+        },
+        {
+          "id": "csd-t1-q08",
+          "type": "multi",
+          "session": "08-heap-stack",
+          "prompt": "Which statements about `malloc` and `free` are true? Select all that apply.",
+          "options": [
+            "Calling `free` on a pointer not returned by an allocation function is undefined",
+            "Memory returned by `malloc` is zeroed",
+            "Stack storage is reclaimed automatically when its function returns",
+            "`free` sets the caller's pointer variable to NULL"
+          ],
+          "answer": [0, 2],
+          "explanation": "Only pointers from allocation functions may be freed, and freeing an interior or stack pointer is undefined. `malloc` does not zero memory, and `free` cannot change the caller's pointer variable because it receives a copy."
+        }
+      ]
+    },
+    {
+      "id": "csd-t2",
+      "kind": "test",
+      "title": "Module 2 — Algorithms and data structures",
+      "weeks": ["week-3", "week-4"],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "csd-t2-q01",
+          "type": "single",
+          "session": "09-complexity",
+          "prompt": "A step count grows as O(n^2). If n doubles, the work grows by about what factor?",
+          "options": ["2", "4", "8", "It stays the same"],
+          "answer": 1,
+          "explanation": "Squaring the doubled input gives (2n)^2 = 4n^2, so the work is about four times larger. Constant factors do not change that growth."
+        },
+        {
+          "id": "csd-t2-q02",
+          "type": "truefalse",
+          "session": "10-sorting",
+          "prompt": "Insertion sort is stable when its inner loop moves an element only when it is strictly greater than the key.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "With a strict comparison, equal elements are never moved past each other, so their original relative order survives. Using >= would move equal elements and break stability."
+        },
+        {
+          "id": "csd-t2-q03",
+          "type": "single",
+          "session": "11-searching",
+          "prompt": "What precondition does binary search require of its input?",
+          "options": [
+            "All values are unique",
+            "The values are sorted",
+            "The values are positive integers",
+            "The list is stored as a linked list"
+          ],
+          "answer": 1,
+          "explanation": "Binary search discards half the range based on an ordering comparison, so the input must be sorted. Uniqueness is not required; duplicates only affect which matching index is returned."
+        },
+        {
+          "id": "csd-t2-q04",
+          "type": "short",
+          "session": "12-dynamic",
+          "prompt": "What technique caches the result of each subproblem so a recursive solution does not recompute it? Answer with one word.",
+          "answer": "memoization",
+          "aliases": ["memoisation", "memoization table", "memoisation table", "caching"],
+          "explanation": "Memoization stores each computed subproblem result and looks it up by argument on later calls. It works when subproblems overlap, turning exponential recursion into polynomial work."
+        },
+        {
+          "id": "csd-t2-q05",
+          "type": "single",
+          "session": "13-lists-trees",
+          "prompt": "A queue removes elements in which order?",
+          "options": ["Last in, first out", "First in, first out", "Smallest value first", "Random order"],
+          "answer": 1,
+          "explanation": "A queue is FIFO: the element that has waited longest leaves first. A stack is the LIFO structure, and a priority queue orders by key instead of arrival."
+        },
+        {
+          "id": "csd-t2-q06",
+          "type": "multi",
+          "session": "14-hash-tables",
+          "prompt": "Which statements about hash table collision handling are true? Select all that apply.",
+          "options": [
+            "Separate chaining stores colliding entries in a bucket's list",
+            "Open addressing probes other slots for a free position",
+            "A correct hash function must never produce collisions",
+            "Resizing a table requires rehashing existing keys"
+          ],
+          "answer": [0, 1, 3],
+          "explanation": "Chaining and open addressing are the two standard collision strategies, and resizing changes bucket indices, so keys must be rehashed. Collisions are unavoidable in general because the key space is larger than the bucket count."
+        },
+        {
+          "id": "csd-t2-q07",
+          "type": "single",
+          "session": "15-graphs",
+          "prompt": "On an unweighted graph, breadth-first search from a source finds which path to every reachable node?",
+          "options": [
+            "A path with the fewest edges",
+            "A path with the largest sum of node labels",
+            "The only path that exists",
+            "A path chosen by alphabetical order"
+          ],
+          "answer": 0,
+          "explanation": "BFS expands nodes in layers by distance, so the first time it reaches a node is along a path with the minimum number of edges. Weighted shortest paths need Dijkstra or Bellman-Ford instead."
+        },
+        {
+          "id": "csd-t2-q08",
+          "type": "truefalse",
+          "session": "16-indexing",
+          "prompt": "An index on a column with only two distinct values will usually let the database avoid scanning most rows.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A low-selectivity index still matches about half the table for either value, so a scan is often cheaper. Indexes pay off when the predicate selects a small fraction of rows."
+        }
+      ]
+    },
+    {
+      "id": "csd-t3",
+      "kind": "test",
+      "title": "Module 3 — Languages and the Python runtime",
+      "weeks": ["week-5", "week-6"],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "csd-t3-q01",
+          "type": "single",
+          "session": "17-grammars",
+          "prompt": "What does a formal grammar for a language define?",
+          "options": [
+            "Which strings are well formed and how they are structured",
+            "The running time of every program",
+            "The machine code each construct emits",
+            "The names of all variables a program may use"
+          ],
+          "answer": 0,
+          "explanation": "A grammar is a set of production rules that derives exactly the valid sentences and gives each one a syntactic structure. Meaning, cost, and code generation are separate concerns."
+        },
+        {
+          "id": "csd-t3-q02",
+          "type": "multi",
+          "session": "18-parsing",
+          "prompt": "Which statements about recursive-descent parsing of expressions are true? Select all that apply.",
+          "options": [
+            "One function per precedence level encodes precedence in the call order",
+            "A directly left-recursive rule can loop forever without rewriting",
+            "It requires building a full parse table before parsing",
+            "A precedence-climbing parser is a variant of the same idea"
+          ],
+          "answer": [0, 1, 3],
+          "explanation": "Recursive descent calls lower-precedence parsers from higher ones, so call order encodes binding strength. Direct left recursion repeats without consuming input, and precedence climbing is an iterative form of the same technique. Parse tables belong to table-driven parsers such as LR."
+        },
+        {
+          "id": "csd-t3-q03",
+          "type": "short",
+          "session": "19-environments",
+          "prompt": "What scoping rule makes a function see names from where it was defined rather than where it is called? Answer with two words.",
+          "answer": "lexical scope",
+          "aliases": ["lexical scoping", "static scope", "static scoping"],
+          "explanation": "Lexical scope resolves free names in the environment where the function literal was created. Dynamic scope would instead use the caller's environment, which makes behavior depend on the call site."
+        },
+        {
+          "id": "csd-t3-q04",
+          "type": "truefalse",
+          "session": "20-types",
+          "prompt": "A static type checker can reject a program that would have failed at runtime, before any expression is evaluated.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "That is the point of checking before evaluation: an ill-typed term such as `1 + true` is rejected from its types alone. A well-typed program can still fail at runtime for other reasons, such as division by zero."
+        },
+        {
+          "id": "csd-t3-q05",
+          "type": "single",
+          "session": "21-objects",
+          "prompt": "What does this print?\n\n```python\na = [1]\nb = a\nb.append(2)\nprint(len(a))\n```",
+          "options": ["1", "2", "3", "An error"],
+          "answer": 1,
+          "explanation": "b = a binds the same list object to a second name. The append mutates that one object, so a also has two elements."
+        },
+        {
+          "id": "csd-t3-q06",
+          "type": "truefalse",
+          "session": "22-iterators",
+          "prompt": "Calling a generator function executes its body immediately and returns the result.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Calling a generator function returns a generator object without running the body. The body starts on the first next() and pauses at each yield."
+        },
+        {
+          "id": "csd-t3-q07",
+          "type": "multi",
+          "session": "23-gc",
+          "prompt": "Which statements about CPython memory management are true? Select all that apply.",
+          "options": [
+            "Reference counting frees an object as soon as its count reaches zero",
+            "A cycle of objects that reference each other needs the cycle collector",
+            "A weak reference keeps its target alive",
+            "`gc.collect()` can run a collection on demand"
+          ],
+          "answer": [0, 1, 3],
+          "explanation": "CPython frees on the last decref, but reference counting alone cannot reclaim cycles, so the generational collector handles them. A weak reference deliberately does not increase the target's count."
+        },
+        {
+          "id": "csd-t3-q08",
+          "type": "single",
+          "session": "24-concurrency-model",
+          "prompt": "What does the GIL imply for a CPU-bound Python loop?",
+          "options": [
+            "Threads run the loop in parallel on multiple cores",
+            "Threads take turns, so they do not speed up the loop",
+            "The loop cannot use local variables",
+            "Processes are slower than threads for this workload"
+          ],
+          "answer": 1,
+          "explanation": "The GIL allows only one thread at a time to execute Python bytecode, so CPU-bound threads serialize. Processes have separate interpreters and can use multiple cores; threads still help I/O-bound work that releases the GIL."
+        }
+      ]
+    },
+    {
+      "id": "csd-t4",
+      "kind": "test",
+      "title": "Module 4 — Data, the web, and systems",
+      "weeks": ["week-7", "week-8"],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "csd-t4-q01",
+          "type": "single",
+          "session": "25-sql",
+          "prompt": "What does a LEFT JOIN preserve that an INNER JOIN does not?",
+          "options": [
+            "Rows from the left table with no matching right row, filled with NULL",
+            "Rows from the right table with no matching left row",
+            "Duplicate rows from both tables",
+            "Only rows where the join key is NULL"
+          ],
+          "answer": 0,
+          "explanation": "LEFT JOIN keeps every left row and supplies NULLs for right-side columns when no match exists. INNER JOIN drops unmatched rows from both sides."
+        },
+        {
+          "id": "csd-t4-q02",
+          "type": "truefalse",
+          "session": "26-transactions",
+          "prompt": "Atomicity means a transaction's writes are either all visible or none are.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "Atomicity is all-or-nothing: a failure between a debit and a credit must roll back the debit. Isolation and durability are separate properties."
+        },
+        {
+          "id": "csd-t4-q03",
+          "type": "single",
+          "session": "27-http",
+          "prompt": "A server returns 304 Not Modified to a conditional GET. What should the client do?",
+          "options": [
+            "Use its cached representation; the response has no body",
+            "Retry without the condition header",
+            "Treat the resource as deleted",
+            "Follow a redirect to the new location"
+          ],
+          "answer": 0,
+          "explanation": "304 tells the client that its cached copy is still valid. The response carries no body, and the client reuses the stored representation."
+        },
+        {
+          "id": "csd-t4-q04",
+          "type": "multi",
+          "session": "28-state",
+          "prompt": "Which measures reduce the risk of a session cookie being abused? Select all that apply.",
+          "options": [
+            "Marking the cookie HttpOnly",
+            "Setting SameSite to Lax or Strict",
+            "Signing the cookie value and rejecting a bad signature",
+            "Storing the user's full profile in an unsigned cookie to avoid a server lookup"
+          ],
+          "answer": [0, 1, 2],
+          "explanation": "HttpOnly blocks script access, SameSite limits cross-site sending, and a signature stops tampering before the value is trusted. An unsigned cookie holding identity data can be forged by the client."
+        },
+        {
+          "id": "csd-t4-q05",
+          "type": "short",
+          "session": "29-os",
+          "prompt": "Which Unix system call creates a child process by duplicating the caller? Answer with the call name.",
+          "answer": "fork",
+          "aliases": ["fork()", "fork syscall", "fork(2)"],
+          "explanation": "fork() returns 0 in the child and the child's pid in the parent. The child usually follows with exec to replace its image, and the parent waits to collect the exit status."
+        },
+        {
+          "id": "csd-t4-q06",
+          "type": "single",
+          "session": "30-network",
+          "prompt": "Why must a TCP application frame its own messages?",
+          "options": [
+            "TCP is a byte stream and does not preserve send boundaries",
+            "TCP drops bytes that arrive out of order",
+            "TCP only carries text, not binary data",
+            "TCP closes the connection after every write"
+          ],
+          "answer": 0,
+          "explanation": "TCP delivers an ordered, reliable stream of bytes, but one recv may return part of a message or several messages. A length prefix or delimiter is needed to recover message boundaries."
+        },
+        {
+          "id": "csd-t4-q07",
+          "type": "truefalse",
+          "session": "31-security",
+          "prompt": "A stack canary makes a program memory-safe against every kind of overflow.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A canary detects some overwrites of the saved return address, but it does not stop heap overflows, out-of-bounds reads, or overflows that leave the canary intact. Memory safety needs bounds checks and safe APIs, not one mitigation."
+        },
+        {
+          "id": "csd-t4-q08",
+          "type": "single",
+          "session": "32-capstone",
+          "prompt": "Which combination best supports a capstone report's claim that the language behaves as described?",
+          "options": [
+            "A grammar, stated evaluation and typing rules, a passing test suite, and one evidenced limitation",
+            "A screenshot of the terminal and a list of features",
+            "A benchmark table with no test cases",
+            "A description of the editor used to write the code"
+          ],
+          "answer": 0,
+          "explanation": "A defensible report ties syntax to a grammar, meaning to rules, and claims to executable tests, while naming a limitation honestly. Screenshots and feature lists cannot be checked or reproduced."
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "csd-final",
+    "kind": "exam",
+    "title": "CS Deep — final",
+    "pass": 0.8,
+    "minutes": 60,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "csd-e01",
+        "type": "single",
+        "session": "01-bits",
+        "prompt": "What is the unsigned value of the 8-bit pattern 11111111?",
+        "options": ["255", "127", "-1", "256"],
+        "answer": 0,
+        "explanation": "All eight bits set means 2^8 - 1 = 255 unsigned. The same pattern is -1 when read as signed two's complement, but the question specifies unsigned."
+      },
+      {
+        "id": "csd-e02",
+        "type": "short",
+        "session": "02-floats",
+        "prompt": "For IEEE 754 double precision, what is the smallest positive integer n such that `1.0 + 2**-n == 1.0`? Answer with n.",
+        "answer": "53",
+        "aliases": ["53.0"],
+        "explanation": "A double has 52 stored fraction bits, so the spacing at 1.0 is 2^-52. Adding 2^-53 is exactly half an ulp and rounds to even, leaving 1.0, while 2^-52 produces the next representable value."
+      },
+      {
+        "id": "csd-e03",
+        "type": "multi",
+        "session": "03-text",
+        "prompt": "Which statements about Python text and bytes are true? Select all that apply.",
+        "options": [
+          "`str` holds code points; `bytes` holds raw byte values",
+          "`.encode()` turns text into bytes and `.decode()` turns bytes into text",
+          "`len('é')` counts one character while `len('é'.encode())` counts two bytes",
+          "`b'abc' == 'abc'` is true because the characters match"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "Text and bytes are different types with different units, and encoding is the boundary between them. A bytes object never compares equal to a str, even when the ASCII characters look the same."
+      },
+      {
+        "id": "csd-e04",
+        "type": "single",
+        "session": "04-memory-model",
+        "prompt": "What does `id(x)` return in CPython while `x` is alive?",
+        "options": [
+          "An identity value tied to the object, stable for its lifetime",
+          "The number of references to x",
+          "The size of x in bytes",
+          "A hash of x's contents that changes when x mutates"
+        ],
+        "answer": 0,
+        "explanation": "id() identifies the object, not its value, and stays constant while the object exists. It is not a refcount, a size, or a content hash; in CPython it is the object's address."
+      },
+      {
+        "id": "csd-e05",
+        "type": "single",
+        "session": "05-c-basics",
+        "prompt": "In C, what is `sizeof(char)` guaranteed to be?",
+        "options": ["1", "2", "4", "It depends on the platform's word size"],
+        "answer": 0,
+        "explanation": "C defines sizeof(char) as 1 by definition, and other sizes are measured in units of char. A char is at least eight bits, but its size in C is always one."
+      },
+      {
+        "id": "csd-e06",
+        "type": "short",
+        "session": "06-arrays-strings",
+        "prompt": "In a char array holding the C string \"hi\", at what index is the terminating NUL? Answer with the number.",
+        "answer": "2",
+        "aliases": ["two"],
+        "explanation": "Indices 0 and 1 hold 'h' and 'i', so the NUL is at index 2. The array needs three bytes, which is why sizeof is 3 while strlen is 2."
+      },
+      {
+        "id": "csd-e07",
+        "type": "truefalse",
+        "session": "07-pointers",
+        "prompt": "If `p` is an `int *`, then `p + 1` advances by one byte.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Pointer arithmetic scales by the pointed-to type, so p + 1 advances by sizeof(int) bytes. Advancing one byte requires a char pointer or a byte-wise cast."
+      },
+      {
+        "id": "csd-e08",
+        "type": "multi",
+        "session": "08-heap-stack",
+        "prompt": "Which statements about C storage duration are true? Select all that apply.",
+        "options": [
+          "A stack frame's locals cease to exist when the function returns",
+          "`malloc` returns NULL when it cannot satisfy a request",
+          "Freeing the same non-NULL pointer twice is undefined behavior",
+          "Heap allocation is always faster than stack allocation"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "Automatic storage ends at function return, allocation failure is reported as NULL, and a double free corrupts allocator state. Heap allocation costs more than bumping a stack pointer, not less."
+      },
+      {
+        "id": "csd-e09",
+        "type": "single",
+        "session": "09-complexity",
+        "prompt": "For large n, which grows more slowly?",
+        "options": ["n log n", "n^2", "2^n", "n^3"],
+        "answer": 0,
+        "explanation": "n log n is smaller than every polynomial of degree two or more for sufficiently large n, and all polynomials are smaller than an exponential. Constants do not change the ordering."
+      },
+      {
+        "id": "csd-e10",
+        "type": "truefalse",
+        "session": "10-sorting",
+        "prompt": "Merge sort is stable if the merge takes from the left run whenever the two front elements are equal.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "Taking the left element on ties preserves the original relative order of equal items, which is stability. Taking the right one on ties would reverse their order."
+      },
+      {
+        "id": "csd-e11",
+        "type": "single",
+        "session": "11-searching",
+        "prompt": "For 1,024 sorted items, binary search needs comparisons on the order of which value?",
+        "options": ["10", "32", "512", "1,024"],
+        "answer": 0,
+        "explanation": "Each comparison halves the range, so the count is on the order of log2(1024) = 10; a particular loop may use one more at the boundary. A linear scan could need all 1,024."
+      },
+      {
+        "id": "csd-e12",
+        "type": "short",
+        "session": "12-dynamic",
+        "prompt": "What property of a problem makes memoization useful? Answer in two words.",
+        "answer": "overlapping subproblems",
+        "aliases": ["overlapping sub-problems", "overlapping sub problems", "overlapping subproblem"],
+        "explanation": "Memoization pays only when the same subproblems recur. Without overlap, caching adds memory and lookup cost without removing work."
+      },
+      {
+        "id": "csd-e13",
+        "type": "multi",
+        "session": "13-lists-trees",
+        "prompt": "Which statements are true? Select all that apply.",
+        "options": [
+          "A stack removes the most recently added item first",
+          "A queue removes the earliest added item first",
+          "An in-order traversal of a binary search tree yields sorted values",
+          "An in-order traversal of any binary tree yields sorted values"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "Stack and queue differ by removal order, and the BST ordering property is exactly what makes in-order traversal sorted. An arbitrary binary tree has no such ordering guarantee."
+      },
+      {
+        "id": "csd-e14",
+        "type": "single",
+        "session": "14-hash-tables",
+        "prompt": "As a hash table's load factor rises without resizing, what happens?",
+        "options": [
+          "Collisions and probe or chain lengths increase, so lookups slow down",
+          "Lookups get faster because keys are denser",
+          "The hash function stops producing collisions",
+          "Memory use falls to zero"
+        ],
+        "answer": 0,
+        "explanation": "More entries per bucket means longer chains or more probing, so average lookup cost grows. Resizing lowers the load factor by adding buckets and rehashing."
+      },
+      {
+        "id": "csd-e15",
+        "type": "truefalse",
+        "session": "15-graphs",
+        "prompt": "Breadth-first search uses a queue to control the order in which nodes are expanded.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "FIFO order expands all nodes at distance d before distance d+1, which is what produces shortest unweighted paths. Depth-first search uses a stack or recursion instead."
+      },
+      {
+        "id": "csd-e16",
+        "type": "short",
+        "session": "16-indexing",
+        "prompt": "What balanced tree structure does SQLite use for table and index storage? Answer with the general name.",
+        "answer": "B-tree",
+        "aliases": ["btree", "b tree", "b+ tree", "b+tree", "b plus tree"],
+        "explanation": "SQLite stores tables and indexes in B-trees, with rows in the leaves of table B-trees. The balanced shape keeps the number of page reads logarithmic in the row count."
+      },
+      {
+        "id": "csd-e17",
+        "type": "single",
+        "session": "17-grammars",
+        "prompt": "Why is the grammar rule `E -> E '+' E` a problem for a parser?",
+        "options": [
+          "It is ambiguous and gives no precedence or associativity",
+          "It cannot generate any strings",
+          "It only works for subtraction",
+          "It requires a type checker"
+        ],
+        "answer": 0,
+        "explanation": "The rule derives `1 + 2 + 3` with more than one parse tree and does not say whether multiplication binds tighter. Layered expression rules remove the ambiguity."
+      },
+      {
+        "id": "csd-e18",
+        "type": "single",
+        "session": "18-parsing",
+        "prompt": "Under standard arithmetic precedence, what does `2 + 3 * 4` evaluate to?",
+        "options": ["14", "20", "24", "9"],
+        "answer": 0,
+        "explanation": "Multiplication binds tighter than addition, so the parse is 2 + (3 * 4) = 14. Left-to-right evaluation without precedence would wrongly give 20."
+      },
+      {
+        "id": "csd-e19",
+        "type": "multi",
+        "session": "19-environments",
+        "prompt": "Which statements about environments and closures are true? Select all that apply.",
+        "options": [
+          "A closure captures the environment where its function was defined",
+          "A nested environment can shadow a name from its parent",
+          "Rebinding a name in an inner scope changes the parent's binding",
+          "An unbound name lookup should fail with a diagnosable error"
+        ],
+        "answer": [0, 1, 3],
+        "explanation": "Closures retain their defining environment, and child scopes may shadow parent names. A new binding in the child does not mutate the parent's environment, and an unresolved name must be reported rather than silently becoming a value."
+      },
+      {
+        "id": "csd-e20",
+        "type": "truefalse",
+        "session": "20-types",
+        "prompt": "A program that passes a static type checker can still fail at runtime.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "Static typing rules out a class of type errors, not all errors. Division by zero, out-of-range indexing, failed I/O, and resource exhaustion can still occur."
+      },
+      {
+        "id": "csd-e21",
+        "type": "single",
+        "session": "21-objects",
+        "prompt": "What does this print?\n\n```python\na = [1, 2]\nb = a\na = [3]\nprint(b)\n```",
+        "options": ["[1, 2]", "[3]", "[]", "An error"],
+        "answer": 0,
+        "explanation": "The second assignment rebinds the name a to a new list; it does not mutate the original. b still refers to the first list, so it prints [1, 2]."
+      },
+      {
+        "id": "csd-e22",
+        "type": "short",
+        "session": "22-iterators",
+        "prompt": "Which built-in function advances an iterator and returns its next item? Answer with the function name.",
+        "answer": "next",
+        "aliases": ["next()"],
+        "explanation": "next(it) asks the iterator for its next value and raises StopIteration when exhausted. The for statement calls it repeatedly behind the scenes."
+      },
+      {
+        "id": "csd-e23",
+        "type": "single",
+        "session": "23-gc",
+        "prompt": "In CPython, what happens when an object's reference count reaches zero?",
+        "options": [
+          "The object is deallocated immediately",
+          "It waits for the next full gc.collect()",
+          "It is moved to the heap root set",
+          "It becomes a weak reference"
+        ],
+        "answer": 0,
+        "explanation": "CPython frees the object as soon as the last reference goes away, which is why refcounting gives prompt cleanup. The cycle collector exists for objects that keep each other alive."
+      },
+      {
+        "id": "csd-e24",
+        "type": "multi",
+        "session": "24-concurrency-model",
+        "prompt": "Which statements about the GIL and concurrency are true? Select all that apply.",
+        "options": [
+          "Only one thread executes Python bytecode at a time",
+          "Threads can still speed up I/O-bound work that releases the GIL",
+          "Processes provide separate interpreters and can run on multiple cores",
+          "The GIL makes every multi-step operation atomic"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "The GIL serializes bytecode execution, but blocking I/O releases it, so threads help there. Processes bypass the GIL entirely. The GIL does not make compound operations atomic, so shared mutable state still needs locks."
+      },
+      {
+        "id": "csd-e25",
+        "type": "single",
+        "session": "25-sql",
+        "prompt": "Which SQL clause filters groups after aggregation?",
+        "options": ["HAVING", "WHERE", "GROUP BY", "ORDER BY"],
+        "answer": 0,
+        "explanation": "WHERE filters rows before grouping, while HAVING filters the aggregated groups. GROUP BY forms the groups and ORDER BY sorts the result."
+      },
+      {
+        "id": "csd-e26",
+        "type": "truefalse",
+        "session": "26-transactions",
+        "prompt": "In SQLite, a deferred transaction that starts by reading and later tries to write can fail with `SQLITE_BUSY` if another connection already holds the write lock.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "A deferred transaction takes no write lock at BEGIN. When it later upgrades, another writer may already hold the lock, and SQLite returns SQLITE_BUSY. BEGIN IMMEDIATE takes the write lock up front to avoid that upgrade failure."
+      },
+      {
+        "id": "csd-e27",
+        "type": "single",
+        "session": "27-http",
+        "prompt": "A resource exists but does not allow the request's method. Which status code fits?",
+        "options": ["405 Method Not Allowed", "404 Not Found", "500 Internal Server Error", "301 Moved Permanently"],
+        "answer": 0,
+        "explanation": "405 says the target resource exists but does not support that method, and the response should include an Allow header. 404 says no matching resource was found."
+      },
+      {
+        "id": "csd-e28",
+        "type": "multi",
+        "session": "28-state",
+        "prompt": "Which cookie attributes and practices improve session security? Select all that apply.",
+        "options": [
+          "`Secure`, so the cookie is only sent over HTTPS",
+          "`HttpOnly`, so scripts cannot read it",
+          "`SameSite=Lax`, to limit cross-site sending",
+          "A long-lived cookie whose value is the user's plaintext role"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "Secure, HttpOnly, and SameSite each remove a class of exposure. A client-readable value that encodes authority can be edited by the client and must never be trusted without a signature or server-side check."
+      },
+      {
+        "id": "csd-e29",
+        "type": "short",
+        "session": "29-os",
+        "prompt": "Which system call waits for a child process to change state and collects its exit status? Answer with the call name.",
+        "answer": "waitpid",
+        "aliases": ["wait", "waitpid()", "wait(2)", "wait4"],
+        "explanation": "waitpid(pid, &status, options) blocks until the selected child exits or stops and returns its status. Without a wait, an exited child remains a zombie until the parent collects it."
+      },
+      {
+        "id": "csd-e30",
+        "type": "single",
+        "session": "30-network",
+        "prompt": "A TCP `recv` returns fewer bytes than the application expected. What is the correct interpretation?",
+        "options": [
+          "A partial read; keep receiving until the frame is complete",
+          "The connection is corrupted and must be reset",
+          "The peer sent an empty message",
+          "The kernel dropped the rest of the packet"
+        ],
+        "answer": 0,
+        "explanation": "TCP may return any positive number of available bytes, not a whole application message. The application must buffer and loop until its length prefix or delimiter is satisfied."
+      },
+      {
+        "id": "csd-e31",
+        "type": "multi",
+        "session": "31-security",
+        "prompt": "Which statements about memory-safety defenses and undefined behavior are true? Select all that apply.",
+        "options": [
+          "AddressSanitizer can detect an out-of-bounds access at runtime",
+          "Explicit bounds checks can prevent an overflow before it happens",
+          "A stack canary detects some return-address overwrites",
+          "Undefined behavior guarantees a deterministic crash"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "ASan instruments accesses, bounds checks remove the invalid access, and a canary checks a sentinel before return. Undefined behavior gives no guarantee at all; the program may appear to work, crash, or do something else."
+      },
+      {
+        "id": "csd-e32",
+        "type": "single",
+        "session": "32-capstone",
+        "prompt": "Which artifact is the strongest evidence that a language's evaluation rule is implemented as documented?",
+        "options": [
+          "A test that feeds a program to the implementation and asserts the documented result",
+          "A paragraph in the report restating the rule",
+          "A screenshot of a successful run without input",
+          "A list of planned features"
+        ],
+        "answer": 0,
+        "explanation": "An executable test ties the written rule to observed behavior and can be rerun by a stranger. Prose alone, an input-free screenshot, and a feature list cannot distinguish a correct implementation from a plausible description."
+      }
+    ]
+  }
+}

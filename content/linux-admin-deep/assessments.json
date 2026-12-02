@@ -1,5 +1,944 @@
 {
-  "checks": [],
+  "checks": [
+    {
+      "id": "lad-01-check",
+      "session": "01-boot",
+      "after": "the-idea",
+      "title": "Check: boot stages and evidence",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A host powers on, the bootloader loads a kernel and initramfs, and the boot stops with 'Unable to find root device'. Which stage is failing?",
+          "options": [
+            "firmware selection of the boot entry",
+            "the bootloader handing the kernel its command line",
+            "the initramfs locating and mounting the real root",
+            "systemd reaching multi-user.target"
+          ],
+          "answer": 2,
+          "explanation": "The kernel runs from the initramfs; if the real root cannot be found or mounted, the failure sits in that handoff, before the real root's init runs. The root= value and the rest of the kernel command line are the evidence to read."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`systemctl enable` starts a unit immediately, so an enabled unit that crashes can explain a failed boot.",
+          "answer": false,
+          "explanation": "enable only creates the symlinks that pull a unit into a target; it does not start it. An enabled unit that cannot start can still leave a boot degraded, but the enabling is not what started it."
+        }
+      ]
+    },
+    {
+      "id": "lad-02-check",
+      "session": "02-users",
+      "after": "build",
+      "title": "Check: least-privilege accounts",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A daemon needs to read one application directory under its own account and never log in. Which setup is least privilege?",
+          "options": [
+            "a system account with /usr/sbin/nologin, no password hash, and a group or ACL grant on that directory",
+            "a normal account with /bin/bash, a long password, and membership in sudo",
+            "a root-owned cron job that runs the daemon as root",
+            "sharing the operator's account so the audit trail is in one place"
+          ],
+          "answer": 0,
+          "explanation": "Least privilege means the smallest identity and the smallest grant: no interactive login, no standing sudo, and access only to the directory the job reads."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Adding the service account to the sudo group is acceptable as long as its shell is /usr/sbin/nologin.",
+          "answer": false,
+          "explanation": "nologin blocks an interactive shell, but group membership is standing privilege that a process can still exercise through sudo. Grant one command in a sudoers drop-in instead, and prove the denial."
+        }
+      ]
+    },
+    {
+      "id": "lad-03-check",
+      "session": "03-permissions",
+      "after": "build",
+      "title": "Check: ACLs and capabilities",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A backup job must read files it does not own without running as root. Which grant is narrowest?",
+          "options": [
+            "setuid root on the backup binary",
+            "CAP_DAC_READ_SEARCH on the binary via setcap",
+            "chmod 777 on the directory",
+            "adding the job to the sudo group"
+          ],
+          "answer": 1,
+          "explanation": "A file capability gives one process one specific privilege. setuid root and sudo grant the whole identity; 777 removes the permission boundary for everyone."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "A directory has setgid and a default ACL granting `u:alice:r`. Bob creates a file inside it. What does the new file get?",
+          "options": [
+            "Bob's primary group, and alice has read through the inherited ACL",
+            "Bob's primary group only; default ACLs apply to directories",
+            "The directory's group, and alice has read through the inherited ACL",
+            "The directory's group, but alice needs a fresh setfacl"
+          ],
+          "answer": 2,
+          "explanation": "setgid makes new entries inherit the directory's group, and a default ACL is copied onto new files and directories. Both effects apply together."
+        }
+      ]
+    },
+    {
+      "id": "lad-04-check",
+      "session": "04-storage",
+      "after": "build",
+      "title": "Check: persistent mounts",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "An LVM logical volume is active after a reboot but not mounted, and `findmnt` shows nothing. Which evidence separates a missing fstab entry from a mount that failed?",
+          "options": [
+            "the UUID in `blkid` compared with the fstab entry, plus the boot journal for the generated mount unit",
+            "the output of `pvs` alone",
+            "the filesystem's inode count",
+            "the loop device's major and minor numbers"
+          ],
+          "answer": 0,
+          "explanation": "Persistence comes from fstab (or a mount unit). Compare the UUID fstab names with the device actually present, then read the journal for the unit that tried to mount it."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Formatting the logical volume is enough for the mount to come back by itself after a reboot.",
+          "answer": false,
+          "explanation": "Formatting creates a filesystem; it does not create a mount. fstab by UUID or a mount unit is the persistent contract, and `findmnt` after the reboot is the proof."
+        }
+      ]
+    },
+    {
+      "id": "lad-05-check",
+      "session": "05-filesystems",
+      "after": "build",
+      "title": "Check: block and inode exhaustion",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A non-root process gets ENOSPC on a filesystem with free blocks and free inodes. Which limit is the next suspect?",
+          "options": [
+            "the root-reserved block pool or a per-user quota",
+            "the inode table",
+            "the journal size",
+            "the mount's read-only flag"
+          ],
+          "answer": 0,
+          "explanation": "ext4 reserves a percentage of blocks for root, and quotas cap a user below the filesystem total. Both produce ENOSPC for an ordinary user while `df` still shows space."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "What filesystem structure is exhausted when `df -h` shows free space but creating a small file fails with 'No space left on device'?",
+          "answer": "inodes",
+          "aliases": [
+            "inode",
+            "the inode table",
+            "inode table",
+            "inodes are exhausted"
+          ],
+          "explanation": "Every file consumes one inode. A filesystem full of tiny files can exhaust the inode table while data blocks remain free, which is why `df -i` disagrees with `df -h`."
+        }
+      ]
+    },
+    {
+      "id": "lad-06-check",
+      "session": "06-processes",
+      "after": "build",
+      "title": "Check: scheduling and cgroup quotas",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A CPU-bound process is reniced from 0 to 19. What actually changed?",
+          "options": [
+            "its scheduling weight relative to other tasks",
+            "its hard CPU ceiling",
+            "the cgroup that contains it",
+            "its OOM score"
+          ],
+          "answer": 0,
+          "explanation": "nice changes relative scheduling weight, not a cap. A hard ceiling needs a cgroup CPU quota, which is why the session measures the scoped run separately."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "A process runs in a scope with `CPUQuota=50%` on a four-core host. How much CPU can it use?",
+          "options": [
+            "half of one core",
+            "half of all four cores",
+            "two cores",
+            "four cores"
+          ],
+          "answer": 0,
+          "explanation": "CPUQuota is expressed relative to one CPU: 50% is half a core, regardless of how many cores the host has. 200% would be two cores."
+        }
+      ]
+    },
+    {
+      "id": "lad-07-check",
+      "session": "07-systemd",
+      "after": "build",
+      "title": "Check: template instances and drop-ins",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "You need a drop-in that applies only to the instance `worker@blue.service`. Which path is correct?",
+          "options": [
+            "/etc/systemd/system/worker@.service.d/override.conf",
+            "/etc/systemd/system/worker@blue.service.d/override.conf",
+            "/etc/systemd/system/worker.service.d/override.conf",
+            "/etc/systemd/worker@blue.conf"
+          ],
+          "answer": 1,
+          "explanation": "The drop-in directory is named after the full unit name. `worker@blue.service.d` targets that instance; `worker@.service.d` targets every instance."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A drop-in in `worker@.service.d` applies to every instance, including one that also has its own instance-specific drop-in.",
+          "answer": true,
+          "explanation": "Drop-ins layer: the template-wide directory applies to all instances, and the instance directory adds or overrides settings on top. `systemctl cat` shows the merged result."
+        }
+      ]
+    },
+    {
+      "id": "lad-08-check",
+      "session": "08-timers",
+      "after": "build",
+      "title": "Check: timers that catch up",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Why pair a timer with a `Type=oneshot` service rather than a long-running `Type=simple` service?",
+          "options": [
+            "oneshot models a job that runs to completion, so the timer starts work and the unit ends",
+            "oneshot runs the job once per boot only",
+            "simple units cannot be started by a timer",
+            "oneshot ignores OnCalendar"
+          ],
+          "answer": 0,
+          "explanation": "A timer activates a unit. A job that should finish is a oneshot; a simple service that never exits would stay active and make the timer's work look permanently in progress."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "A daily timer has `Persistent=true`. The VM is off through the scheduled time and boots hours later. What happens?",
+          "options": [
+            "the job runs once shortly after boot to catch up",
+            "the job is skipped until the next calendar day",
+            "the job runs once for every missed day",
+            "the timer refuses to start until the window recurs"
+          ],
+          "answer": 0,
+          "explanation": "Persistent stores the last trigger time. If a run was missed while the host was down, systemd triggers it once when the timer starts again; it does not replay every missed occurrence."
+        }
+      ]
+    },
+    {
+      "id": "lad-09-check",
+      "session": "09-logs",
+      "after": "build",
+      "title": "Check: bounding the journal",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "The journal is configured with `SystemMaxUse=200M` and sits at 190M. A burst pushes it past the cap. What should you expect?",
+          "options": [
+            "journald rotates and removes old archived files to stay near the cap",
+            "the journal stops accepting entries until you vacuum manually",
+            "the cap applies only to volatile storage",
+            "the oldest entries are moved to syslog"
+          ],
+          "answer": 0,
+          "explanation": "SystemMaxUse is enforced by rotation and deletion of archived journal files. It is a budget, not a hard stop, and `journalctl --disk-usage` shows the result."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`journalctl -b -1` can only work when journal storage is persistent.",
+          "answer": true,
+          "explanation": "`-1` addresses the previous boot. Without persistent storage the journal lives in /run and is gone at shutdown, so there is no previous boot to read."
+        }
+      ]
+    },
+    {
+      "id": "lad-10-check",
+      "session": "10-journald",
+      "after": "build",
+      "title": "Check: correlating structured logs",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "The request ID appears only inside the MESSAGE text and is never a journal field. What can a field filter do with it?",
+          "options": [
+            "nothing exact; you must match text or change the logger to attach the field",
+            "match it exactly like a field",
+            "match it only in kernel messages",
+            "convert it to a field automatically"
+          ],
+          "answer": 0,
+          "explanation": "Field filters address structured metadata. If the value was never attached as a field, only text matching can find it — which is why the build adds a structured correlation value."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "`journalctl -u api -u worker --since '10 min ago' | wc -l` prints 0 while both units run. What does that establish?",
+          "options": [
+            "no matching entries in that window, not that the units are down",
+            "both units have stopped",
+            "the journal is corrupt",
+            "the units never logged anything, ever"
+          ],
+          "answer": 0,
+          "explanation": "The pipeline counts matching entries. Zero means the filter found nothing in the window; unit state is a separate question answered by `systemctl status`."
+        }
+      ]
+    },
+    {
+      "id": "lad-11-check",
+      "session": "11-ip",
+      "after": "build",
+      "title": "Check: forwarding and return paths",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Packets arrive at the router namespace but replies never come back. Which pair must be right for forwarding to work end to end?",
+          "options": [
+            "`net.ipv4.ip_forward=1` and a return path (route plus NAT or a route back)",
+            "an IP address on each veth and a DNS server",
+            "a default gateway only on the client",
+            "the router's hostname resolvable from both ends"
+          ],
+          "answer": 0,
+          "explanation": "Forwarding is two problems: the kernel must be allowed to forward, and the reply must have a path back. NAT or an explicit route on the far side supplies that path."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "You remove the client's route to 10.20.0.0/24, then ping 10.20.0.5. What error does the client report?",
+          "options": [
+            "Network is unreachable",
+            "Destination Host Unreachable",
+            "Connection refused",
+            "Request timeout"
+          ],
+          "answer": 0,
+          "explanation": "With no matching route the local kernel fails immediately with 'Network is unreachable'. 'Host unreachable' is an ARP failure on a connected subnet; a silent drop shows as a timeout."
+        }
+      ]
+    },
+    {
+      "id": "lad-12-check",
+      "session": "12-dns",
+      "after": "build",
+      "title": "Check: resolver answers and caching",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Two clients resolve the same name differently. What must you check before calling it split DNS?",
+          "options": [
+            "which resolver each client used, and whether the answers were cached",
+            "the clients' default gateways",
+            "the zone's SOA serial only",
+            "whether both clients use the same browser"
+          ],
+          "answer": 0,
+          "explanation": "Different answers can come from different resolvers or from cache age at one resolver. The server named in `dig` output and the TTL behaviour separate real split DNS from stale cache."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A TTL that decreases on repeated queries is evidence the answer came from a cache.",
+          "answer": true,
+          "explanation": "An authoritative answer starts at the zone's TTL each time. A caching resolver returns the remaining TTL, so it counts down until the entry expires."
+        }
+      ]
+    },
+    {
+      "id": "lad-13-check",
+      "session": "13-firewall",
+      "after": "build",
+      "title": "Check: default-deny rules",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A default-drop input chain allows outbound traffic but drops all inbound. Why is `ct state established,related accept` needed?",
+          "options": [
+            "replies to connections the host opened would otherwise be dropped by the default policy",
+            "it opens new inbound ports automatically",
+            "it replaces the need for a default policy",
+            "it logs dropped packets"
+          ],
+          "answer": 0,
+          "explanation": "The input chain still sees return packets. A stateful accept for established and related traffic lets replies in while new unsolicited connections stay denied."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "You load a ruleset with `nft -f rules.nft`, then reboot. What is the firewall state after boot?",
+          "options": [
+            "empty, unless a service or config reloads the ruleset",
+            "the same ruleset, because nft persists them",
+            "the ruleset with counters reset",
+            "default-drop, because nft sets a policy at boot"
+          ],
+          "answer": 0,
+          "explanation": "`nft -f` loads rules into the running kernel; it does not install persistence. A unit or distribution config must reload the file at boot, which is what the build's restore test proves."
+        }
+      ]
+    },
+    {
+      "id": "lad-14-check",
+      "session": "14-ssh",
+      "after": "build",
+      "title": "Check: effective sshd config",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "`PermitRootLogin no` is in a drop-in, but `sshd -T` still reports `permitrootlogin yes`. What is the most likely cause?",
+          "options": [
+            "an earlier directive wins, so check the Include order and earlier files",
+            "the daemon needs a restart before -T reflects the file",
+            "sshd -T ignores drop-in directories",
+            "root login cannot be disabled on modern sshd"
+          ],
+          "answer": 0,
+          "explanation": "sshd_config uses the first obtained value for most keywords. Drop-ins are pulled in by an Include near the top, so a later `no` can lose to an earlier `yes`; -T shows which value won."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`sshd -T` reports the configuration of the running daemon, including unsaved runtime changes.",
+          "answer": false,
+          "explanation": "`sshd -T` parses the on-disk configuration and prints the effective values. It is the right way to verify what a restart would use, not what the current process is doing."
+        }
+      ]
+    },
+    {
+      "id": "lad-15-check",
+      "session": "15-tls",
+      "after": "build",
+      "title": "Check: chains and hostname trust",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A certificate's CN matches the hostname but it has no SAN for that name. What happens with a modern client?",
+          "options": [
+            "hostname verification fails because clients match SAN, not CN",
+            "it is accepted because CN is authoritative",
+            "it is accepted only over HTTP/2",
+            "the CA signature is ignored"
+          ],
+          "answer": 0,
+          "explanation": "Modern verifiers use subjectAltName for identity. A CN-only certificate fails even when the CN is spelled correctly, which is why the build checks the SANs it requested."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "`curl https://api.lab` fails with 'unable to get local issuer certificate'. The same request with `--cacert ca.pem` succeeds. What did the flag change?",
+          "options": [
+            "it added that CA to the trust set for this one invocation",
+            "it disabled certificate verification",
+            "it pinned the server's leaf certificate",
+            "it downloaded the missing chain from the server"
+          ],
+          "answer": 0,
+          "explanation": "`--cacert` substitutes the CA bundle used to build and verify the chain. Verification still happens; the local CA is simply now trusted for that command."
+        }
+      ]
+    },
+    {
+      "id": "lad-16-check",
+      "session": "16-shell",
+      "after": "build",
+      "title": "Check: shell failure semantics",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "With `set -e`, a failing command inside `if cmd; then` does not abort the script. Why?",
+          "options": [
+            "commands used as conditions are exempt from errexit",
+            "errexit only covers the last line",
+            "the command must be backgrounded to count",
+            "pipefail must also be set"
+          ],
+          "answer": 0,
+          "explanation": "errexit does not trigger where the exit status is being tested. The failure is handled by the branch, so the script continues by design."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "With `set -o pipefail`, what status does `false | true` return?",
+          "options": [
+            "1, the rightmost non-zero status in the pipeline",
+            "0, the status of the last command",
+            "2, a usage error",
+            "the status of the first command only when it is 127"
+          ],
+          "answer": 0,
+          "explanation": "pipefail makes the pipeline return the last non-zero status instead of only the final command's. Without it, `false | true` would report success."
+        }
+      ]
+    },
+    {
+      "id": "lad-17-check",
+      "session": "17-python-ops",
+      "after": "build",
+      "title": "Check: honest operator checks",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A subprocess call raises `TimeoutExpired`. What should the check report?",
+          "options": [
+            "unknown, because the check could not determine the state",
+            "degraded, because slowness is always a fault",
+            "healthy, because the command was stopped safely",
+            "a crash, with a traceback to the operator"
+          ],
+          "answer": 0,
+          "explanation": "A timeout means the measurement failed. Reporting 'unknown' keeps a missing answer separate from a measured problem, which is the whole point of the exit-code contract."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "A check times out before it can measure the service. Which of the three outcomes (healthy, degraded, unknown) should it return?",
+          "answer": "unknown",
+          "aliases": [
+            "unknown state",
+            "it should return unknown",
+            "return unknown"
+          ],
+          "explanation": "Unknown is the honest answer when the check cannot observe. Folding it into degraded would report a fault that was never measured."
+        }
+      ]
+    },
+    {
+      "id": "lad-18-check",
+      "session": "18-config-mgmt",
+      "after": "build",
+      "title": "Check: convergence and drift",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A provisioner writes a config file on every run and prints 'changed' each time. What does that show?",
+          "options": [
+            "the step is not idempotent; it should compare before writing",
+            "the config is correct because it is rewritten",
+            "the step is converging faster than expected",
+            "the file has drifted from the desired state"
+          ],
+          "answer": 0,
+          "explanation": "A converging step reports changed only when the observed state differs from the desired one. Rewriting unconditionally destroys the signal and hides real drift."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "Run 1 creates a user and reports changed. Run 2 on the same host reports unchanged. What property did run 2 demonstrate?",
+          "options": [
+            "idempotence: the same desired state produced no further change",
+            "atomicity: the step cannot be interrupted",
+            "immutability: the user can no longer be modified",
+            "drift: the state moved away from the definition"
+          ],
+          "answer": 0,
+          "explanation": "Idempotence means repeating the step converges to the same state without new changes. The unchanged result on run 2 is the observation that proves it."
+        }
+      ]
+    },
+    {
+      "id": "lad-19-check",
+      "session": "19-containers",
+      "after": "build",
+      "title": "Check: container isolation",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A rootless container's process appears in the host's PID namespace. What is missing?",
+          "options": [
+            "a PID namespace of its own; the container is sharing the host's",
+            "a user namespace, because rootless already provides one",
+            "a volume mount",
+            "a memory limit"
+          ],
+          "answer": 0,
+          "explanation": "Rootless refers to user mapping. Process isolation is a separate namespace; if the container shares the host PID namespace it can see host processes."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Running a container rootless removes the need for a memory limit.",
+          "answer": false,
+          "explanation": "Rootless reduces privilege and the blast radius of an escape. Resource limits are a different control: without a cgroup limit the workload can still starve the host."
+        }
+      ]
+    },
+    {
+      "id": "lad-20-check",
+      "session": "20-backups",
+      "after": "build",
+      "title": "Check: restore evidence",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "The nightly backup reports success every day. What evidence is still missing?",
+          "options": [
+            "a restore into a clean path, compared with the manifest and checksums",
+            "a second copy on another disk",
+            "encryption at rest",
+            "a longer retention window"
+          ],
+          "answer": 0,
+          "explanation": "A successful backup proves the copy ran, not that the data is usable. The restore drill compares the restored tree with the recorded manifest and checksums."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "Retention keeps 7 daily and 4 weekly snapshots. A file deleted 30 days ago still exists in a weekly snapshot. Can you restore it?",
+          "options": [
+            "yes, from the weekly snapshot that still contains it",
+            "no, retention removes every copy after 7 days",
+            "only if the daily snapshots were encrypted",
+            "no, deletion propagates to all snapshots immediately"
+          ],
+          "answer": 0,
+          "explanation": "Retention is a policy over snapshot ages and tiers. A weekly snapshot inside the window still holds the file, so the restore path depends on which snapshot contains it."
+        }
+      ]
+    },
+    {
+      "id": "lad-21-check",
+      "session": "21-monitoring",
+      "after": "build",
+      "title": "Check: reading the five signals",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Load average is 8 on a four-core host while CPU is 30% idle. Which signal explains the gap?",
+          "options": [
+            "processes blocked in uninterruptible I/O also count toward load",
+            "load average counts only runnable CPU tasks",
+            "the host has eight cores, not four",
+            "load average includes free memory pages"
+          ],
+          "answer": 0,
+          "explanation": "Linux load counts runnable and uninterruptible tasks. A high load with idle CPU points at I/O-blocked processes, which is why the collector records disk and memory alongside it."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Storing every sample forever is fine for a host collector because disk is cheap.",
+          "answer": false,
+          "explanation": "An unbounded history eventually fills the disk and becomes slow to read. The build requires rotation so the collector's own storage stays bounded."
+        }
+      ]
+    },
+    {
+      "id": "lad-22-check",
+      "session": "22-alerting",
+      "after": "build",
+      "title": "Check: alerts that page",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Disk touches 92% for two minutes during a backup, then falls to 70%. A rule with a 10-minute sustained window and no other condition should do what?",
+          "options": [
+            "not fire, because the breach did not persist for the window",
+            "fire immediately, because the threshold was crossed",
+            "fire twice, once per sample",
+            "fire only after the disk returns to 70%"
+          ],
+          "answer": 0,
+          "explanation": "The window is the condition. A brief spike is exactly the benign case the duration is there to filter, and the no-fire test is part of proving the rule."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "What should every paging alert link to so the responder knows the first action?",
+          "answer": "runbook",
+          "aliases": [
+            "a runbook",
+            "the runbook",
+            "runbook link",
+            "a runbook link"
+          ],
+          "explanation": "An alert without a next step is a notification. The runbook link turns it into an action, and the link must resolve to a real section."
+        }
+      ]
+    },
+    {
+      "id": "lad-23-check",
+      "session": "23-incident",
+      "after": "build",
+      "title": "Check: defensible incident evidence",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A timeline entry reads 'attacker logged in around 22:00'. What is missing to make it defensible?",
+          "options": [
+            "a source log line and an exact timestamp",
+            "a confidence percentage and a colour code",
+            "an ATT&CK technique ID",
+            "the owner's approval"
+          ],
+          "answer": 0,
+          "explanation": "Defensible entries cite where the time came from and the exact value. Rounding to 'around' turns evidence into recollection."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Rebooting a compromised host is a safe way to evict an attacker because it clears memory-resident code.",
+          "answer": false,
+          "explanation": "A reboot destroys volatile evidence and may trigger destructive payloads or persistence. Preserve volatile state and isolate the network before changing the host's running state."
+        }
+      ]
+    },
+    {
+      "id": "lad-24-check",
+      "session": "24-hardening",
+      "after": "build",
+      "title": "Check: proven hardening",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A hardening checklist item is marked done but no command output is attached. What is the correct status?",
+          "options": [
+            "unproven; keep it open until before/after evidence is recorded",
+            "done, because the change was applied",
+            "done, provided the service restarted",
+            "accepted risk, because evidence is optional"
+          ],
+          "answer": 0,
+          "explanation": "The control is the observed result, not the intention. Each item needs a command and its output, plus the residual exposure that remains."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`systemctl disable` stops a running service and closes its listening socket immediately.",
+          "answer": false,
+          "explanation": "disable removes the symlinks used at boot; it does not stop the current process. Use stop or mask, and confirm with `ss` that the socket is gone."
+        }
+      ]
+    },
+    {
+      "id": "lad-25-check",
+      "session": "25-patching",
+      "after": "build",
+      "title": "Check: patch and reboot",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Security updates are applied and the package reports a new kernel, but `uname -r` is unchanged. Why?",
+          "options": [
+            "the running kernel stays until the host reboots",
+            "the package installed to the wrong architecture",
+            "the bootloader was not updated",
+            "uname reads a cached value"
+          ],
+          "answer": 0,
+          "explanation": "A kernel package installs new files; the running kernel is whatever booted. The reboot decision is part of the patch plan, and the rollback path has to cover a kernel that will not boot."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "`unattended-upgrade --dry-run` exits 0 and lists no packages. What can you conclude?",
+          "options": [
+            "no upgrades are pending under the current policy",
+            "the host is fully patched for all time",
+            "the upgrade service is broken",
+            "a reboot is required"
+          ],
+          "answer": 0,
+          "explanation": "The dry run reports what the configured policy would do now. An empty result means nothing is pending at this moment, not that future advisories are covered."
+        }
+      ]
+    },
+    {
+      "id": "lad-26-check",
+      "session": "26-namespaces",
+      "after": "build",
+      "title": "Check: namespace isolation",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Two namespaces are joined by a veth pair. You delete the veth. What is the result?",
+          "options": [
+            "the peers lose their only path and remain isolated from each other",
+            "the namespaces merge into the host's network",
+            "the addresses move to the host interface",
+            "the peers fall back to the default route"
+          ],
+          "answer": 0,
+          "explanation": "The veth pair is the only link between the namespaces. Removing it removes the path, which is exactly the isolation test the session asks you to demonstrate."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Creating a network namespace with `ip netns add` also gives processes their own PID namespace.",
+          "answer": false,
+          "explanation": "`ip netns` manages network namespaces only. PID isolation needs `unshare --pid` or a container runtime; the session builds both to show they are separate."
+        }
+      ]
+    },
+    {
+      "id": "lad-27-check",
+      "session": "27-cgroups",
+      "after": "build",
+      "title": "Check: cgroup limits",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A service reaches its `MemoryMax` and cannot reclaim. What does the kernel do by default?",
+          "options": [
+            "OOM-kills a process inside that cgroup",
+            "throttles the service's CPU",
+            "pauses every process in the cgroup until memory frees",
+            "raises the limit to fit the working set"
+          ],
+          "answer": 0,
+          "explanation": "Memory pressure inside a cgroup ends in an OOM kill scoped to that cgroup, recorded in its memory events and the journal. CPU quota is a separate controller."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "When a cgroup hits its memory limit and reclaim fails, what action does the kernel take against a process in it?",
+          "answer": "OOM-kill",
+          "aliases": [
+            "oom kill",
+            "oom-kill",
+            "oom kill it",
+            "kills it",
+            "the oom killer",
+            "out-of-memory kill",
+            "oom killer"
+          ],
+          "explanation": "The cgroup's memory controller invokes the OOM killer for that hierarchy. The evidence is the memory.events counter and the journal entry naming the killed process."
+        }
+      ]
+    },
+    {
+      "id": "lad-28-check",
+      "session": "28-performance",
+      "after": "build",
+      "title": "Check: measurement discipline",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "`iostat` shows a device at 100% utilization with low throughput. What does that suggest?",
+          "options": [
+            "small or random I/O keeping the device busy without moving much data",
+            "the disk is idle and the counter is wrong",
+            "the CPU is the bottleneck",
+            "the filesystem has run out of inodes"
+          ],
+          "answer": 0,
+          "explanation": "Utilization measures busy time, not bytes. Many small requests can saturate the queue at low throughput, which is why the evidence chain pairs iostat with latency and queue depth."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "One before-and-after measurement is enough to prove that your change caused the improvement.",
+          "answer": false,
+          "explanation": "A single pair of samples cannot exclude other variables such as cache warmth or background load. Repeat, change one variable, and state the limit of the evidence."
+        }
+      ]
+    },
+    {
+      "id": "lad-29-check",
+      "session": "29-documentation",
+      "after": "build",
+      "title": "Check: runbooks that hand over",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A runbook step says 'restart the service'. What is missing?",
+          "options": [
+            "the exact command and the expected output that confirms health",
+            "the service's source repository",
+            "the on-call rota",
+            "the vendor's support number"
+          ],
+          "answer": 0,
+          "explanation": "A step is usable when a stranger can run it and recognise success. Command plus expected result is the contract; the health check is how they know it worked."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "A reader follows the runbook and has to ask you one question. What does that mean for the document?",
+          "options": [
+            "it failed the handover test; fix the step and have it re-tested",
+            "the reader lacked the right experience",
+            "the runbook is complete but the service is broken",
+            "the question can be answered verbally next time"
+          ],
+          "answer": 0,
+          "explanation": "The handover test is a stranger completing the runbook with the notes closed. A question marks a gap in the document, not in the reader."
+        }
+      ]
+    },
+    {
+      "id": "lad-30-check",
+      "session": "30-capstone",
+      "after": "the-idea",
+      "title": "Check: proof over screenshots",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which item is evidence rather than an assertion?",
+          "options": [
+            "a command a stranger can rerun, with its output and timestamp",
+            "a screenshot of a dashboard",
+            "a feature list in the summary",
+            "a vendor certification badge"
+          ],
+          "answer": 0,
+          "explanation": "Evidence is reproducible: the same command produces the same observation for someone else. A screenshot can be staged or stale and cannot be rerun."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Allowing a port in the firewall is equivalent to making the service listen only on the intended address.",
+          "answer": false,
+          "explanation": "A firewall rule and a bind address are different controls. `ss -tulpn` shows where the process actually listens; the ruleset shows what is permitted to reach it."
+        }
+      ]
+    }
+  ],
   "tests": [
     {
       "id": "lad-t1",

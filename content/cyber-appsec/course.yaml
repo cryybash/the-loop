@@ -2,10 +2,12 @@ slug: cyber-appsec
 title: AppSec / Web
 tagline: Map it, break it, then write the fix
 description: >
-  Ten sessions on the surface, the bugs, and the patch. You map an application
-  before you attack it, exploit one bug from each family on PortSwigger labs,
-  and finish every finding with the server-side fix. Practice is confined to
-  labs and apps you are authorised to test.
+  Twenty-eight sessions from attack surface to assurance. You map and break a
+  lab application, then move upstream into threat modelling, ASVS verification,
+  secure SDLC, modern API surfaces, dependency and cloud risk, and remediation
+  with regression tests. Practice is confined to labs and apps you are
+  authorised to test; the capstone is a full review and remediation of one
+  service.
 accent: "#d2a8ff"
 language: security
 status: later
@@ -16,8 +18,9 @@ track: appsec
 variant: deep
 level: intermediate
 prerequisites: [appsec-quick]
-hours: 70
+hours: 96
 outcome: "Complete a secure code review with a tested remediation patch."
+capstone: 28-capstone
 weeks:
   - slug: week-1
     title: Map and break the surface
@@ -275,3 +278,488 @@ weeks:
           - title: FIRST CVSS — rank the findings
             url: https://www.first.org/cvss/
             kind: primary
+  - slug: week-4
+    title: Design and standards
+    subtitle: decide what must be true before code exists
+    outcome: Turn security requirements into threat models, verification evidence, and design decisions.
+    sessions:
+      - slug: 11-threat-model
+        title: Threat modelling with STRIDE
+        day: 11
+        minutes: 90
+        type: build
+        objective: Threat-model a lab application with STRIDE and attack trees, then rank the threats a control can actually reduce.
+        build: >-
+          A data-flow diagram of a local Juice Shop or DVWA instance with trust
+          boundaries marked, every element walked through STRIDE, and two attack
+          trees rooted at the outcomes you care about. It ends with five threats
+          ranked by likelihood and impact, each mapped to the control and the
+          test that would show the control works.
+        done_when:
+          - The diagram has at least three trust boundaries and labels each data store, process, and external entity
+          - Every STRIDE category is applied to at least one element, or marked not applicable with a one-line reason
+          - One candidate threat is rejected because an existing control already covers it, and the attack tree shows where that path is cut
+        sources:
+          - title: OWASP Cheat Sheet Series — threat modelling
+            url: https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html
+            kind: primary
+          - title: Microsoft — threat categories used in STRIDE
+            url: https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats
+            kind: primary
+          - title: OWASP Threat Dragon — draw and store the model
+            url: https://owasp.org/www-project-threat-dragon/
+            kind: practice
+      - slug: 12-asvs
+        title: OWASP ASVS levels and verification
+        day: 12
+        minutes: 90
+        type: build
+        objective: Verify a lab application against a chosen OWASP ASVS level and produce evidence a reviewer can re-run.
+        build: >-
+          A verification worksheet for one local service: level chosen with
+          justification, twenty requirements sampled across the ASVS chapters,
+          and a pass, fail, or not-applicable verdict for each with the request
+          or file that proves it. Three failures get reproduction steps and a
+          mapped fix.
+        done_when:
+          - The chosen ASVS level is justified by the app's data and exposure, not by convenience
+          - Every sampled requirement has evidence, including the not-applicable ones
+          - A requirement marked compliant is retested after a deliberate regression and now fails
+        sources:
+          - title: OWASP ASVS — requirements and levels
+            url: https://owasp.org/www-project-application-security-verification-standard/
+            kind: primary
+          - title: OWASP WSTG — tests that produce the evidence
+            url: https://owasp.org/www-project-web-security-testing-guide/
+            kind: primary
+          - title: OWASP Juice Shop — local app to verify
+            url: https://owasp.org/www-project-juice-shop/
+            kind: practice
+      - slug: 13-secure-sdlc
+        title: Secure SDLC and security requirements
+        day: 13
+        minutes: 75
+        type: build
+        objective: Turn security requirements into gates a small team can run in its delivery workflow.
+        build: >-
+          A one-page secure SDLC for a five-person team: ten security
+          requirements derived from ASVS and the NIST SSDF, each with an owner,
+          a gate, and the evidence the gate produces. Test the gates against a
+          local Juice Shop instance or a small app you write, and include two
+          abuse cases plus one exception path with an expiry.
+        done_when:
+          - Every requirement names the gate that verifies it and the artifact left behind
+          - At least one gate fails a seeded build with a specific, reproducible check
+          - An exception is time-boxed and requires a named approver, and an expired exception blocks release
+        sources:
+          - title: NIST SSDF — secure software development framework
+            url: https://csrc.nist.gov/projects/ssdf
+            kind: primary
+          - title: OWASP SAMM — governance and education practices
+            url: https://owasp.org/www-project-samm/
+            kind: primary
+          - title: Semgrep docs — make the gate executable
+            url: https://semgrep.dev/docs/
+            kind: practice
+      - slug: 14-architecture-review
+        title: Architecture and design review
+        day: 14
+        minutes: 90
+        type: build
+        objective: Review an application architecture and separate design flaws from implementation bugs.
+        build: >-
+          A review packet for a local deployment of Juice Shop or your own
+          service: component and data-flow diagram, authentication and
+          authorization paths, data classification, and five findings written as
+          design changes with the risk each removes. One finding must be
+          withdrawn after checking the actual configuration.
+        done_when:
+          - Each finding names the diagram element and the trust boundary it crosses
+          - At least one finding is rejected on evidence and the rejection is recorded
+          - Every recommended fix is a design or configuration change, not a line-level patch
+        sources:
+          - title: OWASP ASVS — the properties the design must support
+            url: https://owasp.org/www-project-application-security-verification-standard/
+            kind: primary
+          - title: OWASP Cheat Sheet Series — threat modelling
+            url: https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html
+            kind: primary
+          - title: OWASP Threat Dragon — model the proposed design
+            url: https://owasp.org/www-project-threat-dragon/
+            kind: practice
+  - slug: week-5
+    title: Modern application surface
+    subtitle: the bugs a checklist forgets
+    outcome: Test business logic, GraphQL, and the browser boundary with the same evidence standard as REST.
+    sessions:
+      - slug: 15-owasp-depth
+        title: OWASP Top 10 in depth
+        day: 15
+        minutes: 90
+        type: build
+        objective: Reproduce or rule out every OWASP Top 10 category against a lab application with evidence.
+        build: >-
+          A ten-row coverage matrix for a local Juice Shop or WebGoat instance,
+          with a test, a result, and a root cause for each category. At least six
+          categories are reproduced with a request and response; the rest carry
+          a documented reason and the check that would catch a regression.
+        done_when:
+          - All ten categories have a verdict, including the ones that do not apply
+          - Six reproductions include the exact request and the response that proves impact
+          - Each confirmed finding names the CWE and the layer where the fix belongs
+        sources:
+          - title: OWASP Top 10 — the current category list
+            url: https://owasp.org/www-project-top-ten/
+            kind: primary
+          - title: PortSwigger Web Security Academy — one lab per family
+            url: https://portswigger.net/web-security
+            kind: practice
+          - title: CWE — name the weakness precisely
+            url: https://cwe.mitre.org/
+            kind: primary
+      - slug: 16-business-logic
+        title: Business logic and race conditions
+        day: 16
+        minutes: 90
+        type: build
+        objective: Break a business invariant and a race condition in a lab, then restore the invariant server-side.
+        build: >-
+          A local lab or your own app with a checkout or coupon flow. Record one
+          logic flaw as a request sequence, demonstrate one race with concurrent
+          requests, then fix both with a server-side invariant, an atomic
+          database constraint, and an idempotency key; add tests that fail on the
+          old code.
+        done_when:
+          - The logic proof is an ordered request sequence, not a screenshot of a success page
+          - The race is shown by two overlapping requests producing a state the single-request flow forbids
+          - The fixed code rejects the second request and a regression test proves it under concurrency
+        sources:
+          - title: OWASP WSTG — business logic testing
+            url: https://owasp.org/www-project-web-security-testing-guide/
+            kind: primary
+          - title: PortSwigger Web Security Academy — business logic flaws
+            url: https://portswigger.net/web-security/logic-flaws
+            kind: practice
+          - title: PortSwigger Web Security Academy — race conditions
+            url: https://portswigger.net/web-security/race-conditions
+            kind: practice
+      - slug: 17-graphql
+        title: GraphQL and modern API surfaces
+        day: 17
+        minutes: 90
+        type: build
+        objective: Map a GraphQL schema and close the authorization and query-cost gaps a REST checklist misses.
+        build: >-
+          A local GraphQL service you write or a lab endpoint. Dump the schema
+          with introspection, test field-level authorization with two accounts,
+          and probe aliases, fragments, and deep nesting. Then add per-field
+          authorization, a query cost limit, and a production introspection
+          policy, with a test for each.
+        done_when:
+          - The schema inventory lists every query, mutation, and sensitive field with its intended audience
+          - A second account reads or mutates a field it should not reach, and the fix denies it server-side
+          - A nested or aliased query that exceeds the cost budget is rejected before execution, while an ordinary query still succeeds
+        sources:
+          - title: GraphQL Foundation — learn the execution model
+            url: https://graphql.org/learn/
+            kind: primary
+          - title: OWASP Cheat Sheet Series — GraphQL
+            url: https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html
+            kind: primary
+          - title: PortSwigger Web Security Academy — GraphQL labs
+            url: https://portswigger.net/web-security/graphql
+            kind: practice
+      - slug: 18-client-side
+        title: Client-side security and browser boundaries
+        day: 18
+        minutes: 90
+        type: build
+        objective: Exploit a browser-side injection in a lab, then enforce the boundary with encoding, CSP, and cookie flags.
+        build: >-
+          A local DVWA or Juice Shop page with a reflected or stored sink.
+          Capture the payload that executes, fix it with context-appropriate
+          output encoding, add a CSP without unsafe-inline, and set HttpOnly and
+          SameSite on the session cookie. Re-run the payload and one bypass
+          attempt.
+        done_when:
+          - The payload executes before the fix and is inert after it, shown in the browser console
+          - The CSP has no unsafe-inline or unsafe-eval and the page still works
+          - A JSON or attribute-context bypass attempt is blocked, not merely escaped for HTML
+        sources:
+          - title: MDN — web security
+            url: https://developer.mozilla.org/en-US/docs/Web/Security
+            kind: primary
+          - title: OWASP Cheat Sheet Series — XSS prevention
+            url: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+            kind: primary
+          - title: PortSwigger Web Security Academy — XSS labs
+            url: https://portswigger.net/web-security
+            kind: practice
+  - slug: week-6
+    title: Supply chain and cloud
+    subtitle: the code you did not write
+    outcome: Assess the build, the dependencies, the cloud boundary, and the secrets that tie them together.
+    sessions:
+      - slug: 19-supply-chain
+        title: Supply chain, SBOM, and provenance
+        day: 19
+        minutes: 90
+        type: build
+        objective: Produce a signed, verifiable supply-chain record for one build and show what tampering breaks.
+        build: >-
+          A small app built in CI or a local script: generate a CycloneDX SBOM,
+          sign the artifact with Sigstore or cosign, attach provenance that names
+          the commit and builder, and verify all three from a clean directory.
+          Tamper with the artifact and record the failed verification.
+        done_when:
+          - The SBOM includes direct and transitive dependencies and is machine-valid
+          - Verification succeeds for the genuine artifact and fails after a one-byte change
+          - Provenance ties the artifact digest to a specific commit and build invocation, and an unsigned artifact is rejected
+        sources:
+          - title: SLSA — supply-chain levels and provenance
+            url: https://slsa.dev/
+            kind: primary
+          - title: NIST SSDF — protect the software and build environment
+            url: https://csrc.nist.gov/projects/ssdf
+            kind: primary
+          - title: Sigstore docs — sign and verify an artifact
+            url: https://docs.sigstore.dev/
+            kind: practice
+      - slug: 20-dependency-risk
+        title: Dependency and package-manager risk
+        day: 20
+        minutes: 90
+        type: build
+        objective: Audit a dependency graph and distinguish a reachable vulnerability from a scary version string.
+        build: >-
+          A small app with a lockfile. Run an SCA tool, trace five advisories to
+          the code path that reaches them, and record reachable, not reachable,
+          or unknown with evidence. Pin or upgrade what matters, enforce hashes
+          in the lockfile, and add a CI check that fails on a known-vulnerable
+          pin.
+        done_when:
+          - Each advisory has a reachability verdict and the import or call path behind it
+          - At least one advisory is rejected with evidence rather than severity alone
+          - A deliberately vulnerable pin fails the gate, and the lockfile rejects a package whose hash does not match
+        sources:
+          - title: OWASP Dependency-Check — software composition analysis
+            url: https://owasp.org/www-project-dependency-check/
+            kind: primary
+          - title: Snyk Learn — dependency risk lessons
+            url: https://snyk.io/learn/
+            kind: practice
+          - title: npm docs — package-lock.json and integrity
+            url: https://docs.npmjs.com/cli/v10/configuring-npm/package-lock-json
+            kind: primary
+      - slug: 21-cloud-app
+        title: Cloud application security
+        day: 21
+        minutes: 90
+        type: build
+        objective: Apply least privilege and private-by-default storage to a locally emulated cloud application.
+        build: >-
+          A local S3-compatible store with MinIO or LocalStack and a small upload
+          service. Write a bucket policy that denies public access, a role policy
+          scoped to one prefix, and a metadata endpoint that requires a session
+          token. Test anonymous access, an expired presigned URL, cross-prefix
+          access, and a request without the token.
+        done_when:
+          - Anonymous read and list are denied, and the denial is shown in the response
+          - The role can read and write its own prefix but is denied another prefix
+          - A presigned URL fails after expiry and a metadata request without the token is rejected
+        sources:
+          - title: AWS — IAM security best practices
+            url: https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+            kind: primary
+          - title: AWS — S3 security best practices
+            url: https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html
+            kind: primary
+          - title: LocalStack docs — emulate the cloud boundary locally
+            url: https://docs.localstack.cloud/
+            kind: practice
+      - slug: 22-secrets
+        title: Secrets management and leak response
+        day: 22
+        minutes: 75
+        type: build
+        objective: Find a leaked secret, remove it from the delivery path, and run the response through rotation.
+        build: >-
+          A local repository with a planted credential and a pre-commit hook.
+          Scan with gitleaks, move the value to an environment-backed secret
+          store, purge it from history or invalidate it, and write a leak-response
+          runbook covering revoke, rotate, audit, and notification. Triage one
+          false positive.
+        done_when:
+          - The scanner finds the planted secret and the hook blocks a new one
+          - The runbook starts with revocation and rotation, not with deleting the commit
+          - One false positive is documented with the pattern and why it is not a credential
+        sources:
+          - title: OWASP Cheat Sheet Series — secrets management
+            url: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+            kind: primary
+          - title: gitleaks — scan a repository for credentials
+            url: https://github.com/gitleaks/gitleaks
+            kind: practice
+          - title: GitHub docs — secret scanning
+            url: https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning
+            kind: primary
+      - slug: 23-code-review-depth
+        title: Code review at scale
+        day: 23
+        minutes: 90
+        type: build
+        objective: Review a service-sized change set with a repeatable checklist and one custom static rule.
+        build: >-
+          A 300–500 line service or a seeded vulnerable branch. Review it against
+          a checklist covering authorization, input handling, secrets, logging,
+          and dependencies; write a Semgrep rule for one recurring bug; and
+          produce prioritised findings with file, line, exploit path, and patch.
+          Include one scanner false positive you reject.
+        done_when:
+          - At least three findings have a line, a concrete exploit path, and a tested patch
+          - The custom rule catches the seeded bug and does not fire on the fixed version
+          - One scanner finding is rejected with evidence, and the review states what was not covered
+        sources:
+          - title: OWASP Code Review Guide — review method and checklist
+            url: https://owasp.org/www-project-code-review-guide/
+            kind: primary
+          - title: Semgrep docs — write and test a custom rule
+            url: https://semgrep.dev/docs/
+            kind: practice
+          - title: OWASP ASVS — the properties the review must cover
+            url: https://owasp.org/www-project-application-security-verification-standard/
+            kind: primary
+  - slug: week-7
+    title: Assure and prove
+    subtitle: evidence, not assurances
+    outcome: Put the checks in a pipeline, fix what they find, and report the risk that remains.
+    sessions:
+      - slug: 24-sast-dast
+        title: SAST, DAST, and SCA in a pipeline
+        day: 24
+        minutes: 90
+        type: build
+        objective: Wire SAST, DAST, and SCA into a pipeline that fails on evidence, not on noise.
+        build: >-
+          A local CI script or GitHub Actions workflow that runs Semgrep, a ZAP
+          baseline scan against a local Juice Shop, and a dependency check,
+          emits SARIF or JSON, and gates on high-severity findings. Seed one
+          vulnerability to prove the gate fails and suppress one false positive
+          with a justification.
+        done_when:
+          - The pipeline runs from a clean checkout against a localhost target only
+          - The seeded vulnerability fails the build and the clean version passes
+          - Each suppression names the rule, the reason, and an owner, and the report states scan coverage
+        sources:
+          - title: OWASP ZAP — baseline and API scanning
+            url: https://www.zaproxy.org/docs/
+            kind: primary
+          - title: OWASP WSTG — what DAST still misses
+            url: https://owasp.org/www-project-web-security-testing-guide/
+            kind: primary
+          - title: Semgrep docs — run SAST in CI
+            url: https://semgrep.dev/docs/
+            kind: practice
+      - slug: 25-remediation
+        title: Remediation and regression testing
+        day: 25
+        minutes: 90
+        type: build
+        objective: Turn three findings into minimal patches with regression tests that fail before the fix.
+        build: >-
+          Three findings from earlier labs. For each, write the smallest
+          server-side patch and one regression test; run the test on the
+          vulnerable revision, then on the patched revision, and record both
+          results. Add the tests to CI and document the residual risk.
+        done_when:
+          - Each regression test fails on the vulnerable revision and passes on the patched one
+          - Each patch changes the enforcing layer, not a WAF or client-side check
+          - Reverting one patch makes its test fail again, and the CI run shows the regression
+        sources:
+          - title: OWASP ASVS — the requirement the patch restores
+            url: https://owasp.org/www-project-application-security-verification-standard/
+            kind: primary
+          - title: OWASP WSTG — retest the original path
+            url: https://owasp.org/www-project-web-security-testing-guide/
+            kind: primary
+          - title: OWASP Juice Shop — local target for the patches
+            url: https://owasp.org/www-project-juice-shop/
+            kind: practice
+      - slug: 26-security-champions
+        title: Programme and developer enablement
+        day: 26
+        minutes: 75
+        type: build
+        objective: Design a security champions programme with training, time, and a measurable first workshop.
+        build: >-
+          A 90-day programme plan: charter, six modules mapped to ASVS chapters,
+          a monthly cadence, named owners, and a metric per module. Deliver one
+          30-minute workshop using a local vulnerable kata, then record
+          attendance, feedback, and the one change you will make next.
+        done_when:
+          - Every module has an exercise, an owner, and a success measure
+          - The workshop runs against a local target and produces at least one participant finding
+          - Champion time is explicitly allocated, and a plan that relies on unpaid extra hours is rejected
+        sources:
+          - title: OWASP SAMM — governance and education
+            url: https://owasp.org/www-project-samm/
+            kind: primary
+          - title: OWASP DevSecOps Guideline — embed checks in delivery
+            url: https://owasp.org/www-project-devsecops-guideline/
+            kind: primary
+          - title: OWASP Juice Shop — kata target for the workshop
+            url: https://owasp.org/www-project-juice-shop/
+            kind: practice
+      - slug: 27-appsec-metrics
+        title: AppSec metrics and risk reporting
+        day: 27
+        minutes: 75
+        type: build
+        objective: Report AppSec risk with metrics that survive a release decision.
+        build: >-
+          A metrics worksheet from findings recorded against a local Juice Shop
+          or WebGoat instance: severity and age, mean time to remediate, escape
+          rate, verification coverage, and gate pass rate, each with a formula
+          and data source. Write a one-page release recommendation with
+          thresholds and one counter-metric for a number that can be gamed.
+        done_when:
+          - Each metric states its formula, source, and collection cadence
+          - The report separates leading from lagging indicators and does not average away critical findings
+          - One metric is paired with a counter-metric, and a release that misses a threshold is recommended against
+        sources:
+          - title: NIST SSDF — evidence across the lifecycle
+            url: https://csrc.nist.gov/projects/ssdf
+            kind: primary
+          - title: FIRST CVSS — severity, with its limits
+            url: https://www.first.org/cvss/
+            kind: primary
+          - title: OWASP Juice Shop — local source of findings
+            url: https://owasp.org/www-project-juice-shop/
+            kind: practice
+      - slug: 28-capstone
+        title: "Capstone: review and remediate a service"
+        day: 28
+        minutes: 180
+        type: project
+        objective: Review a local service end to end, remediate the highest-risk findings, and defend the residual risk.
+        build: >-
+          A complete assessment of a local Juice Shop, WebGoat, or your own
+          service: scope and authorization note, threat model, ASVS-based
+          verification sample, SAST/DAST/SCA results, five reproducible findings,
+          patches for three with regression tests, and a report with residual
+          risk and a release recommendation. One finding must be rejected or
+          downgraded with evidence.
+        done_when:
+          - Scope, authorization, and out-of-scope areas are stated before any testing
+          - Five findings are reproducible and three have patches whose tests fail before and pass after
+          - The report maps coverage to ASVS, records one rejected finding, and states residual risk and a release decision
+        sources:
+          - title: OWASP ASVS — verification coverage and levels
+            url: https://owasp.org/www-project-application-security-verification-standard/
+            kind: primary
+          - title: OWASP WSTG — evidence for each finding
+            url: https://owasp.org/www-project-web-security-testing-guide/
+            kind: primary
+          - title: OWASP Juice Shop — local capstone target
+            url: https://owasp.org/www-project-juice-shop/
+            kind: practice

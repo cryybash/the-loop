@@ -1,0 +1,483 @@
+{
+  "checks": [
+    {
+      "id": "cq-01-check",
+      "session": "01-compilation",
+      "after": "the-idea",
+      "title": "Check: the four stages",
+      "questions": [
+        {
+          "id": "cq-c01-q1",
+          "type": "single",
+          "session": "01-compilation",
+          "prompt": "Which stage translates preprocessed C into assembly?",
+          "options": ["The preprocessor", "The compiler", "The assembler", "The linker"],
+          "answer": 1,
+          "explanation": "The compiler turns the .i file into .s assembly. The assembler then turns .s into a .o object file, and the linker combines objects."
+        },
+        {
+          "id": "cq-c01-q2",
+          "type": "truefalse",
+          "session": "01-compilation",
+          "prompt": "`nm main.o` prints `U greet` when `greet` is defined in `main.o`.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "`U` means undefined: the object uses `greet` but does not define it. The definition lives in another object and the linker resolves it."
+        }
+      ]
+    },
+    {
+      "id": "cq-02-check",
+      "session": "02-types",
+      "after": "the-idea",
+      "title": "Check: sizes and specifiers",
+      "questions": [
+        {
+          "id": "cq-c02-q1",
+          "type": "single",
+          "session": "02-types",
+          "prompt": "Which `printf` specifier is correct for a `size_t` value?",
+          "options": ["%d", "%ld", "%zu", "%u"],
+          "answer": 2,
+          "explanation": "`%zu` is the conversion for `size_t`. `%d` reads an int and `%ld` reads a long, so either mismatch is undefined behaviour."
+        },
+        {
+          "id": "cq-c02-q2",
+          "type": "predict",
+          "session": "02-types",
+          "prompt": "On 64-bit Linux or macOS, what does this print?\n\n```c\nprintf(\"%zu\", sizeof(long));\n```",
+          "options": ["4", "8", "16", "It is undefined"],
+          "answer": 1,
+          "explanation": "Both LP64 platforms define `long` as 64 bits, so `sizeof(long)` is 8. On 64-bit Windows it would be 4, which is why the width is not portable."
+        }
+      ]
+    },
+    {
+      "id": "cq-03-check",
+      "session": "03-pointers",
+      "after": "the-idea",
+      "title": "Check: addresses and dereferences",
+      "questions": [
+        {
+          "id": "cq-c03-q1",
+          "type": "predict",
+          "session": "03-pointers",
+          "prompt": "What does this program print?\n\n```c\nint x = 5;\nint *p = &x;\n*p = 7;\nprintf(\"%d\", x);\n```",
+          "options": ["5", "7", "The address of x", "It is undefined"],
+          "answer": 1,
+          "explanation": "`p` holds the address of `x`, so `*p = 7` writes through that address and changes `x` to 7."
+        },
+        {
+          "id": "cq-c03-q2",
+          "type": "truefalse",
+          "session": "03-pointers",
+          "prompt": "`const int *p` prevents reassigning `p` to point at a different int.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "The `const` applies to the pointed-to int, not the pointer. `p` can point elsewhere, but `*p = 1` is rejected. `int * const p` is the one that fixes the pointer."
+        }
+      ]
+    },
+    {
+      "id": "cq-04-check",
+      "session": "04-arrays",
+      "after": "the-idea",
+      "title": "Check: arrays decay",
+      "questions": [
+        {
+          "id": "cq-c04-q1",
+          "type": "single",
+          "session": "04-arrays",
+          "prompt": "Inside `void f(char buf[10])`, what does `sizeof buf` evaluate to?",
+          "options": ["10", "1", "The size of a pointer", "A compile error"],
+          "answer": 2,
+          "explanation": "An array parameter is adjusted to a pointer, so `buf` is a `char *` inside the function. The capacity must be passed separately."
+        },
+        {
+          "id": "cq-c04-q2",
+          "type": "truefalse",
+          "session": "04-arrays",
+          "prompt": "A C string stores its length in a hidden field next to the characters.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "There is no hidden field. A C string ends at the first NUL byte, which is why every copy must reserve space for the terminator."
+        }
+      ]
+    },
+    {
+      "id": "cq-05-check",
+      "session": "05-structs",
+      "after": "the-idea",
+      "title": "Check: padding and offsets",
+      "questions": [
+        {
+          "id": "cq-c05-q1",
+          "type": "single",
+          "session": "05-structs",
+          "prompt": "What is `sizeof(struct record)` for `{ char level; int code; double when; }` on x86-64 Linux?",
+          "options": ["13", "16", "24", "32"],
+          "answer": 1,
+          "explanation": "The fields sit at offsets 0, 4, and 8. Three padding bytes follow the char, and the total is already a multiple of the double's alignment, so the size is 16."
+        },
+        {
+          "id": "cq-c05-q2",
+          "type": "predict",
+          "session": "05-structs",
+          "prompt": "What does this print?\n\n```c\nstruct r { char c; int n; };\nprintf(\"%zu\", offsetof(struct r, n));\n```",
+          "options": ["1", "2", "4", "8"],
+          "answer": 2,
+          "explanation": "`int` needs four-byte alignment, so the compiler inserts padding after the char and places `n` at offset 4."
+        }
+      ]
+    },
+    {
+      "id": "cq-06-check",
+      "session": "06-memory",
+      "after": "the-idea",
+      "title": "Check: heap ownership",
+      "questions": [
+        {
+          "id": "cq-c06-q1",
+          "type": "single",
+          "session": "06-memory",
+          "prompt": "Which `realloc` pattern keeps the old block reachable if allocation fails?",
+          "options": [
+            "`p = realloc(p, n);`",
+            "`int *q = realloc(p, n); if (q) p = q;`",
+            "`free(p); p = realloc(p, n);`",
+            "`p = realloc(p, 0);`"
+          ],
+          "answer": 1,
+          "explanation": "Assign to a temporary first. If `realloc` returns NULL, the original pointer is still valid; assigning directly would leak it."
+        },
+        {
+          "id": "cq-c06-q2",
+          "type": "truefalse",
+          "session": "06-memory",
+          "prompt": "`free(NULL)` is undefined behaviour.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "`free(NULL)` does nothing and is explicitly allowed. Freeing a pointer that was already freed, or one not returned by the allocator, is the problem."
+        }
+      ]
+    },
+    {
+      "id": "cq-07-check",
+      "session": "07-files",
+      "after": "the-idea",
+      "title": "Check: EOF versus error",
+      "questions": [
+        {
+          "id": "cq-c07-q1",
+          "type": "single",
+          "session": "07-files",
+          "prompt": "`fgets` returned NULL. Which pair tells you whether the file ended or the read failed?",
+          "options": ["`feof` and `ferror`", "`errno` and `perror`", "`fflush` and `fclose`", "`fread` and `fwrite`"],
+          "answer": 0,
+          "explanation": "`feof` is true only when the end was reached; `ferror` is true when a read error occurred. `errno` is not reset by a successful call and is unreliable alone."
+        },
+        {
+          "id": "cq-c07-q2",
+          "type": "truefalse",
+          "session": "07-files",
+          "prompt": "`while (!feof(f)) { fgets(buf, size, f); puts(buf); }` avoids printing the last line twice.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "`feof` becomes true only after a read has already failed, so the loop body runs once more and prints stale or repeated data. Test the read's return value."
+        }
+      ]
+    },
+    {
+      "id": "cq-08-check",
+      "session": "08-debugging",
+      "after": "the-idea",
+      "title": "Check: tools that name the line",
+      "questions": [
+        {
+          "id": "cq-c08-q1",
+          "type": "single",
+          "session": "08-debugging",
+          "prompt": "Which compiler flag keeps source line information for gdb and sanitizer reports?",
+          "options": ["`-g`", "`-O2`", "`-Wall`", "`-static`"],
+          "answer": 0,
+          "explanation": "`-g` emits debug information. Optimisation can reorder or remove variables, and warnings have nothing to do with debug symbols."
+        },
+        {
+          "id": "cq-c08-q2",
+          "type": "predict",
+          "session": "08-debugging",
+          "prompt": "An ASan build reads `a[4]` where `int a[4]` is a local array. What does the report call the fault?",
+          "options": ["heap-use-after-free", "stack-buffer-overflow", "memory leak", "double-free"],
+          "answer": 1,
+          "explanation": "The array is on the stack and the access is one past its last element, so ASan reports a stack-buffer-overflow. A heap bug would involve a `malloc` block."
+        }
+      ]
+    },
+    {
+      "id": "cq-09-check",
+      "session": "09-testing",
+      "after": "the-idea",
+      "title": "Check: harnesses that fail",
+      "questions": [
+        {
+          "id": "cq-c09-q1",
+          "type": "single",
+          "session": "09-testing",
+          "prompt": "Why is `assert` a poor foundation for a test suite?",
+          "options": [
+            "It cannot compare integers",
+            "`NDEBUG` removes it in release builds",
+            "It always aborts before printing",
+            "It requires an external framework"
+          ],
+          "answer": 1,
+          "explanation": "Defining `NDEBUG` compiles asserts out, so the suite can pass by doing nothing. Count failures yourself and return a status."
+        },
+        {
+          "id": "cq-c09-q2",
+          "type": "truefalse",
+          "session": "09-testing",
+          "prompt": "A test harness should return 0 even when a check fails, so the remaining tests still run.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "It should keep running the remaining checks, but the final exit status must be non-zero. A green shell status on a failed test is a false pass."
+        }
+      ]
+    },
+    {
+      "id": "cq-10-check",
+      "session": "10-capstone",
+      "after": "the-idea",
+      "title": "Check: shipping bounds",
+      "questions": [
+        {
+          "id": "cq-c10-q1",
+          "type": "single",
+          "session": "10-capstone",
+          "prompt": "`char level[16]; sscanf(line, \"%s\", level);` — which conversion is safe?",
+          "options": ["`%s`", "`%16s`", "`%15s`", "`%*s`"],
+          "answer": 2,
+          "explanation": "The width must leave room for the NUL terminator, so a 16-byte array takes `%15s`. `%16s` can write 17 bytes."
+        },
+        {
+          "id": "cq-c10-q2",
+          "type": "truefalse",
+          "session": "10-capstone",
+          "prompt": "`getline` returns `int`, so a very long line can overflow the return value.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "`getline` returns `ssize_t`, a signed size type. Storing it in an `int` is what truncates; the function itself does not."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "cq-final",
+    "kind": "exam",
+    "title": "C Quick — final",
+    "pass": 0.8,
+    "minutes": 35,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "cq-e01",
+        "type": "single",
+        "session": "01-compilation",
+        "prompt": "Which sequence matches the stages `cc` drives?",
+        "options": [
+          "preprocess, assemble, compile, link",
+          "preprocess, compile, assemble, link",
+          "compile, preprocess, assemble, link",
+          "preprocess, link, compile, assemble"
+        ],
+        "answer": 1,
+        "explanation": "The preprocessor expands includes and macros, the compiler emits assembly, the assembler emits an object file, and the linker combines objects."
+      },
+      {
+        "id": "cq-e02",
+        "type": "truefalse",
+        "session": "01-compilation",
+        "prompt": "The linker resolves an undefined symbol by searching other object files and libraries.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "An object file records a symbol as undefined when it only calls it. The linker finds a definition in another object or library and patches the reference."
+      },
+      {
+        "id": "cq-e03",
+        "type": "single",
+        "session": "02-types",
+        "prompt": "On a platform where `int` is 32 bits and two's complement, what is `INT_MAX`?",
+        "options": ["32767", "65535", "2147483647", "4294967295"],
+        "answer": 2,
+        "explanation": "A signed 32-bit int has one sign bit, so the maximum is 2^31 - 1. 4294967295 is `UINT_MAX`, not `INT_MAX`."
+      },
+      {
+        "id": "cq-e04",
+        "type": "short",
+        "session": "02-types",
+        "prompt": "Which `strtol` out-parameter do you inspect to prove the whole string was consumed?",
+        "answer": ["endptr", "end pointer", "end"],
+        "explanation": "`strtol` writes the address of the first unconverted character into the `char **endptr` argument. If it points at `'\\0'`, the whole string was consumed."
+      },
+      {
+        "id": "cq-e05",
+        "type": "predict",
+        "session": "03-pointers",
+        "prompt": "What does this print?\n\n```c\nint a[3] = {2, 4, 6};\nint *p = a;\nprintf(\"%d\", *(p + 2));\n```",
+        "options": ["2", "4", "6", "The address of a[2]"],
+        "answer": 2,
+        "explanation": "`p` points at `a[0]`; adding 2 moves by two ints to `a[2]`, and the dereference reads 6."
+      },
+      {
+        "id": "cq-e06",
+        "type": "single",
+        "session": "03-pointers",
+        "prompt": "Which declaration lets you change `p` itself but forbids writing through it?",
+        "options": ["`int * const p`", "`const int *p`", "`int const * const p`", "`const int * const p`"],
+        "answer": 1,
+        "explanation": "In `const int *p` the pointee is read-only but the pointer can be reassigned. Adding `const` after the star fixes the pointer instead."
+      },
+      {
+        "id": "cq-e07",
+        "type": "single",
+        "session": "04-arrays",
+        "prompt": "What is `sizeof` for `char s[] = \"abc\";`?",
+        "options": ["3", "4", "5", "It is unpredictable"],
+        "answer": 1,
+        "explanation": "The array is initialised with three characters plus the terminating NUL, so it has four elements of one byte each."
+      },
+      {
+        "id": "cq-e08",
+        "type": "predict",
+        "session": "04-arrays",
+        "prompt": "What does this print?\n\n```c\nchar s[8] = \"abc\";\nprintf(\"%zu %zu\", strlen(s), sizeof s);\n```",
+        "options": ["3 8", "4 8", "3 4", "8 8"],
+        "answer": 0,
+        "explanation": "`strlen` stops before the NUL and returns 3. `sizeof` is the array's full 8 bytes, including unused space."
+      },
+      {
+        "id": "cq-e09",
+        "type": "single",
+        "session": "05-structs",
+        "prompt": "Why can `sizeof(struct)` exceed the sum of its field sizes?",
+        "options": [
+          "The compiler inserts padding for alignment and rounds the total",
+          "The compiler always adds a hidden pointer",
+          "Struct fields are stored twice",
+          "`sizeof` counts bits instead of bytes"
+        ],
+        "answer": 0,
+        "explanation": "Each field must start at a suitably aligned offset, and the struct's size is rounded to its strictest alignment so arrays stay aligned."
+      },
+      {
+        "id": "cq-e10",
+        "type": "predict",
+        "session": "05-structs",
+        "prompt": "What is `sizeof(struct s)` for `{ char a; char b; int c; }` on x86-64?",
+        "options": ["4", "6", "8", "12"],
+        "answer": 2,
+        "explanation": "The two chars occupy offsets 0 and 1, two padding bytes follow, and the int sits at 4, making the total 8."
+      },
+      {
+        "id": "cq-e11",
+        "type": "single",
+        "session": "06-memory",
+        "prompt": "What does AddressSanitizer report for a write through a pointer after `free`?",
+        "options": ["heap-use-after-free", "stack-buffer-overflow", "double-free", "memory leak"],
+        "answer": 0,
+        "explanation": "The block is heap memory that has been released, so the access is a use-after-free. ASan poisons freed blocks to catch exactly this."
+      },
+      {
+        "id": "cq-e12",
+        "type": "truefalse",
+        "session": "06-memory",
+        "prompt": "`realloc` may return a different address, so the old pointer must not be used afterwards.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "Growing a block can move it. After a successful `realloc`, the old address is invalid; keep the returned pointer and discard the old one."
+      },
+      {
+        "id": "cq-e13",
+        "type": "single",
+        "session": "07-files",
+        "prompt": "When does `fclose` deserve a return-value check?",
+        "options": [
+          "Never; it returns void",
+          "When writing, because buffered bytes are flushed on close",
+          "Only when reading from stdin",
+          "Only after `feof` returns true"
+        ],
+        "answer": 1,
+        "explanation": "`fclose` flushes the stream's buffer and can fail, for example on a full disk. Ignoring it turns a failed write into a success exit."
+      },
+      {
+        "id": "cq-e14",
+        "type": "short",
+        "session": "07-files",
+        "prompt": "Which POSIX function reads a line of any length by growing a heap buffer you pass it?",
+        "answer": ["getline", "getline()"],
+        "explanation": "`getline(&line, &cap, f)` allocates or grows the buffer as needed and returns the number of bytes read, or -1."
+      },
+      {
+        "id": "cq-e15",
+        "type": "single",
+        "session": "08-debugging",
+        "prompt": "Which gdb command prints the current call stack?",
+        "options": ["`bt`", "`ls`", "`x/8gx`", "`run`"],
+        "answer": 0,
+        "explanation": "`bt` is backtrace. `frame` selects a frame from that stack, `x` inspects raw memory, and `run` starts the program."
+      },
+      {
+        "id": "cq-e16",
+        "type": "truefalse",
+        "session": "08-debugging",
+        "prompt": "Compiling with `-O2` gives gdb more accurate variable values than `-O0`.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Optimisation can keep variables in registers or remove them entirely, so gdb reports `<optimized out>`. Use `-O0` or `-Og` while debugging."
+      },
+      {
+        "id": "cq-e17",
+        "type": "single",
+        "session": "09-testing",
+        "prompt": "A test program returns 1 after three failed checks. What does the shell record?",
+        "options": ["Success", "Failure", "A segmentation fault", "Nothing"],
+        "answer": 1,
+        "explanation": "Exit status 1 is a normal failure. `make`, CI, and shell `&&` chains all treat any non-zero status as failure."
+      },
+      {
+        "id": "cq-e18",
+        "type": "predict",
+        "session": "09-testing",
+        "prompt": "What exit status does this fragment produce?\n\n```c\nint failures = 0;\nfailures++;\nreturn failures != 0;\n```",
+        "options": ["0", "1", "2", "255"],
+        "answer": 1,
+        "explanation": "`failures != 0` is true, which converts to 1. Returning a boolean is a compact way to make a test binary fail."
+      },
+      {
+        "id": "cq-e19",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "The summariser has 16 level slots and meets a 17th distinct level. What should it do?",
+        "options": [
+          "Overwrite the first slot",
+          "Exit 1 with an error on stderr",
+          "Silently ignore the extra level",
+          "Grow the array with `realloc` without a limit"
+        ],
+        "answer": 1,
+        "explanation": "The documented cap is a precondition. Rejecting with a non-zero exit and a message keeps the totals honest; silently dropping data produces a wrong report."
+      },
+      {
+        "id": "cq-e20",
+        "type": "truefalse",
+        "session": "10-capstone",
+        "prompt": "`sscanf(line, \"%s\", level)` is safe because `sscanf` stops at the first whitespace.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Stopping at whitespace says nothing about length. A 100-character token still overflows a 16-byte array; the conversion needs a width such as `%15s`."
+      }
+    ]
+  }
+}

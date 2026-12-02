@@ -1,0 +1,978 @@
+{
+  "checks": [],
+  "tests": [
+    {
+      "id": "nsd-t1",
+      "kind": "test",
+      "title": "Detection engineering and PCAP foundations",
+      "weeks": [
+        "week-1",
+        "week-2"
+      ],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "nsd-t1-q01",
+          "type": "single",
+          "session": "01-detection-model",
+          "prompt": "A detection spec says 'alert on unusual DNS traffic'. Which addition turns it into a testable claim?",
+          "options": [
+            "A dashboard panel that counts hits per hour",
+            "A severity label and an owner",
+            "A named field, a predicate over it, and a benign capture that must stay silent",
+            "A link to the vendor's rule library"
+          ],
+          "answer": 2,
+          "explanation": "A claim is testable only when the observable, the predicate, and the negative case are all named. Severity, ownership, and dashboards are operational wrappers around an untested statement."
+        },
+        {
+          "id": "nsd-t1-q02",
+          "type": "truefalse",
+          "session": "01-detection-model",
+          "prompt": "Firing on a benign capture with the same protocol is acceptable if the analyst can usually recognise the false positive.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Recognising a false positive after it fires is not detection quality, it is analyst load. The spec's negative case exists so the rule itself stays silent on traffic that shares the protocol but not the behaviour."
+        },
+        {
+          "id": "nsd-t1-q03",
+          "type": "single",
+          "session": "02-zeek",
+          "prompt": "Which pair of Zeek fields lets you join a connection record to its DNS transaction without guessing?",
+          "options": [
+            "conn.log uid and dns.log uid",
+            "conn.log id.orig_h and dns.log query",
+            "http.log host and conn.log proto",
+            "files.log fuid and ssl.log server_name"
+          ],
+          "answer": 0,
+          "explanation": "Zeek's uid is the per-connection handle shared across logs. Addresses and names repeat and collide; uid is what makes the join deterministic across conn, dns, http, ssl, and files."
+        },
+        {
+          "id": "nsd-t1-q04",
+          "type": "single",
+          "session": "03-suricata",
+          "prompt": "A rule matches the same user agent on both the positive and negative captures. What is the best next move?",
+          "options": [
+            "Remove the negative capture from the test set",
+            "Convert the rule to a threshold so it fires only once",
+            "Lower the priority so analysts ignore the negative hits",
+            "Add a second content match or a header constraint that only the positive flow satisfies"
+          ],
+          "answer": 3,
+          "explanation": "The rule lacks discrimination. Adding a constraint that the positive flow satisfies and the negative does not is detection work; priority changes and test removal only hide the evidence, and a threshold does not separate the two behaviours."
+        },
+        {
+          "id": "nsd-t1-q05",
+          "type": "truefalse",
+          "session": "03-suricata",
+          "prompt": "`suricata -T` proves that a rule matches the traffic in your positive capture.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "`-T` validates configuration and that the rule loads and compiles. Matching is proven only by running the engine over the capture and reading the resulting alert, which is why the session requires both the syntax check and the positive run."
+        },
+        {
+          "id": "nsd-t1-q06",
+          "type": "single",
+          "session": "04-tuning",
+          "prompt": "After suppressing an alert class, what evidence keeps the tuning honest?",
+          "options": [
+            "The total suppression count",
+            "A sampled suppressed event with a benign explanation and the predicate that excluded it",
+            "A note that the rule owner approved it",
+            "The rule's original sid"
+          ],
+          "answer": 1,
+          "explanation": "A count says how much noise disappeared but not whether anything important went with it. A sampled event plus the exclusion predicate lets a reviewer check that the suppressed traffic really is the benign class."
+        },
+        {
+          "id": "nsd-t1-q07",
+          "type": "single",
+          "session": "05-pcap-forensics",
+          "prompt": "Why hash the original capture again at the end of the analysis?",
+          "options": [
+            "To satisfy the sensor's licence check",
+            "To compress the file for storage",
+            "To show the evidence was not altered while working copies were made",
+            "To make it load faster in Wireshark"
+          ],
+          "answer": 2,
+          "explanation": "The second hash is compared with the first to prove integrity across the whole analysis. Every derived file is separately hashed and tied to its parent, so the original never has to be edited."
+        },
+        {
+          "id": "nsd-t1-q08",
+          "type": "multi",
+          "session": "06-dns",
+          "prompt": "Which signals support a DNS tunneling hypothesis? Select all that apply.",
+          "options": [
+            "Many unique, long subdomains under one parent domain",
+            "Labels that decode to readable protocol headers or file fragments",
+            "Any DNS query sent over TCP port 53",
+            "A sudden, sustained query rate to one domain from a host that rarely used it"
+          ],
+          "answer": [
+            0,
+            1,
+            3
+          ],
+          "explanation": "Tunneling needs a channel for data: encoded labels, many unique names under one parent, and a change in volume from a host that had no history with that domain. TCP port 53 is normal for large responses, zone transfers, and EDNS fallback, so its presence alone is not evidence."
+        },
+        {
+          "id": "nsd-t1-q09",
+          "type": "single",
+          "session": "07-http",
+          "prompt": "A chunked response body will not decode cleanly. What belongs in the note?",
+          "options": [
+            "The decoding failure, the raw length, and a hash of the bytes you do have",
+            "Only the HTTP status code",
+            "A statement that the body was empty",
+            "The guessed plaintext, marked as likely"
+          ],
+          "answer": 0,
+          "explanation": "An undecoded body is still evidence: its length and hash can be compared and rechecked. Guessing the plaintext contaminates the case, and calling it empty is a false observation rather than a documented gap."
+        },
+        {
+          "id": "nsd-t1-q10",
+          "type": "single",
+          "session": "08-tls",
+          "prompt": "Which field is normally visible in a TLS 1.3 ClientHello without interception?",
+          "options": [
+            "The HTTP request path",
+            "The POST body",
+            "The plaintext response body length",
+            "The requested SNI hostname"
+          ],
+          "answer": 3,
+          "explanation": "SNI travels in the ClientHello unless Encrypted Client Hello is in use. Paths, bodies, and plaintext lengths are inside the encrypted record stream, which is why TLS work stays at the metadata layer."
+        }
+      ]
+    },
+    {
+      "id": "nsd-t2",
+      "kind": "test",
+      "title": "Architecture and threat hunting",
+      "weeks": [
+        "week-3",
+        "week-4"
+      ],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "nsd-t2-q01",
+          "type": "single",
+          "session": "09-segmentation",
+          "prompt": "Before configuring any device, what should the segmentation build produce first?",
+          "options": [
+            "A list of every open port in the lab",
+            "A VLAN number plan",
+            "A zone and flow table with a reason for each allowed path",
+            "A firewall vendor shortlist"
+          ],
+          "answer": 2,
+          "explanation": "The zone and flow table is the policy. VLANs and devices are implementations of it; starting with them produces a topology that cannot explain why any flow exists."
+        },
+        {
+          "id": "nsd-t2-q02",
+          "type": "single",
+          "session": "10-firewall",
+          "prompt": "Which rule keeps return traffic working under a default-drop policy without opening inbound ports?",
+          "options": [
+            "Allow established and related traffic",
+            "Allow all ICMP from any source",
+            "Log and accept every packet on the inside interface",
+            "Allow any source to any destination on ephemeral ports"
+          ],
+          "answer": 0,
+          "explanation": "Stateful inspection tracks the outbound flow and admits its return packets as established or related. The other options are broad holes that defeat default drop in practice."
+        },
+        {
+          "id": "nsd-t2-q03",
+          "type": "truefalse",
+          "session": "10-firewall",
+          "prompt": "A documented default-allow ruleset with a few deny rules meets the session's policy bar.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Documentation does not change the failure mode: anything not explicitly denied is permitted. The build requires default drop and allows earned by a stated service need, which is what makes an unlisted port fail closed."
+        },
+        {
+          "id": "nsd-t2-q04",
+          "type": "single",
+          "session": "11-proxy",
+          "prompt": "An explicit forward proxy handles an HTTPS request through CONNECT. What can it log without interception?",
+          "options": [
+            "The TLS session keys",
+            "The user's keystrokes",
+            "The request path and response body",
+            "The destination host and port, client identity, and connection outcome"
+          ],
+          "answer": 3,
+          "explanation": "CONNECT reveals the tunnel target and the policy decision, plus who asked. The path and body stay inside TLS, and session keys are not available to a proxy that is not terminating the connection."
+        },
+        {
+          "id": "nsd-t2-q05",
+          "type": "single",
+          "session": "12-ids-placement",
+          "prompt": "A SPAN port on a busy core switch is best described as which kind of sensor feed?",
+          "options": [
+            "A lossless copy of every frame on the switch",
+            "A copy that can drop under load and sees only traffic crossing that switch",
+            "An inline enforcement point",
+            "A decrypting tap for TLS"
+          ],
+          "answer": 1,
+          "explanation": "SPAN is a mirror with a capacity limit, and it only carries traffic that traverses the monitored switch. That combination of oversubscription and scope is the blind spot the placement decision must state."
+        },
+        {
+          "id": "nsd-t2-q06",
+          "type": "multi",
+          "session": "12-ids-placement",
+          "prompt": "Which inputs belong in an IDS placement decision? Select all that apply.",
+          "options": [
+            "A traffic matrix with peak throughput per link",
+            "Encrypted paths that will not be inspected",
+            "The sensor vendor's logo",
+            "The capture method and its loss mode"
+          ],
+          "answer": [
+            0,
+            1,
+            3
+          ],
+          "explanation": "Placement is a capacity and visibility argument: who talks to whom, how much, what is encrypted, and how the copy is made. Vendor branding is not a placement input, and the loss mode determines whether the sensor can be trusted under load."
+        },
+        {
+          "id": "nsd-t2-q07",
+          "type": "single",
+          "session": "13-hunting",
+          "prompt": "A hunt query returns no rows. What is the defensible conclusion?",
+          "options": [
+            "The hypothesis was false",
+            "The technique is not in use anywhere",
+            "No evidence in this data, window, and coverage; absence is not proven",
+            "The query must be wrong"
+          ],
+          "answer": 2,
+          "explanation": "A negative hunt is bounded by its data sources, retention, and sensor placement. Saying 'not seen here, with these limits' is honest; claiming absence everywhere overstates the coverage."
+        },
+        {
+          "id": "nsd-t2-q08",
+          "type": "single",
+          "session": "14-c2-hunting",
+          "prompt": "Why is a stable interval alone not enough to call a flow a beacon?",
+          "options": [
+            "Benign services such as NTP and health checks are also periodic, so destination and context must corroborate",
+            "Only UDP can beacon",
+            "Jitter makes every interval unstable",
+            "Beacons never use stable intervals"
+          ],
+          "answer": 0,
+          "explanation": "Periodicity is common. The discrimination comes from combining the rhythm with destination reputation, payload shape, process context, or a known-good schedule. Without corroboration, a stable interval is just a regular connection."
+        },
+        {
+          "id": "nsd-t2-q09",
+          "type": "single",
+          "session": "15-exfil",
+          "prompt": "A host uploads more than any other, and the destination is a known backup service. What is the best next check?",
+          "options": [
+            "Block the destination and move on",
+            "Ignore it because backups are always benign",
+            "Escalate immediately because volume is proof",
+            "Compare schedule, destination pattern, and authentication context with the documented backup job"
+          ],
+          "answer": 3,
+          "explanation": "Volume alone is ambiguous, and a known destination is not a free pass. The documented job's schedule, host set, and credentials are the evidence that either explains the flow or shows it diverging from the baseline."
+        },
+        {
+          "id": "nsd-t2-q10",
+          "type": "truefalse",
+          "session": "16-insider",
+          "prompt": "Excluding sensitive data classes from a behaviour baseline weakens the result and should be avoided.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "The exclusion is a privacy requirement and a scope decision, not a weakness to hide. The analysis must say what it excluded and how that bounds the conclusions, rather than quietly collecting more personal data than the question needs."
+        }
+      ]
+    },
+    {
+      "id": "nsd-t3",
+      "kind": "test",
+      "title": "SOC operations and incident proof",
+      "weeks": [
+        "week-5",
+        "week-6"
+      ],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "nsd-t3-q01",
+          "type": "single",
+          "session": "17-triage",
+          "prompt": "Which disposition is defensible?",
+          "options": [
+            "Benign, because the user said it was fine",
+            "Benign, because the rule is usually noisy",
+            "Benign, because a second query showed the parent is the signed updater and no child network connection exists",
+            "Escalate, because the alert fired"
+          ],
+          "answer": 2,
+          "explanation": "A disposition needs evidence that separates the benign explanation from the malicious one. The signed parent plus the missing child connection is a discriminating check; rule reputation, the alert itself, and user assurance are not."
+        },
+        {
+          "id": "nsd-t3-q02",
+          "type": "truefalse",
+          "session": "17-triage",
+          "prompt": "An alert closed as benign without a discriminating check is still a triage result if it took under fifteen minutes.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Speed without evidence is a guess with a timestamp. The time budget is a constraint on the method, not a substitute for the check that makes the closure reviewable."
+        },
+        {
+          "id": "nsd-t3-q03",
+          "type": "single",
+          "session": "18-soar",
+          "prompt": "A playbook is idempotent when:",
+          "options": [
+            "running it twice on the same alert leaves one ticket and no duplicate side effects",
+            "it never fails",
+            "it writes its output to a database",
+            "it runs faster on the second execution"
+          ],
+          "answer": 0,
+          "explanation": "Idempotence means repeated execution converges on the same state. Retries and duplicate deliveries are normal in alert pipelines, so the playbook must key its writes to the alert rather than assume it runs once."
+        },
+        {
+          "id": "nsd-t3-q04",
+          "type": "multi",
+          "session": "18-soar",
+          "prompt": "Which properties make an automated triage step safe to run unattended? Select all that apply.",
+          "options": [
+            "Dry-run mode",
+            "A timeout with an escalate path",
+            "Recording the rule version and input for every decision",
+            "Deleting the alert after handling it"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "explanation": "Dry-run, bounded failure, and an audit trail are what let a human review the automation and recover from a bad rule. Deleting the alert removes the evidence and makes the decision unreviewable."
+        },
+        {
+          "id": "nsd-t3-q05",
+          "type": "single",
+          "session": "19-metrics",
+          "prompt": "What makes an MTTD value comparable between two weeks?",
+          "options": [
+            "Using the median instead of the mean",
+            "Reporting only the best day",
+            "Rounding every value to whole minutes",
+            "A written start event, stop event, data source, and window applied to both weeks"
+          ],
+          "answer": 3,
+          "explanation": "A metric is a definition plus a measurement. Without the same start, stop, source, and window, two numbers describe different things; rounding or choosing the median changes presentation, not comparability."
+        },
+        {
+          "id": "nsd-t3-q06",
+          "type": "predict",
+          "session": "19-metrics",
+          "prompt": "A rule fires 500 times in a day and 25 of those alerts are true positives. What is the false-positive rate?",
+          "options": [
+            "0.05",
+            "0.25",
+            "0.95",
+            "0.50"
+          ],
+          "answer": 2,
+          "explanation": "False-positive rate is benign alerts divided by all alerts: 475 / 500 = 0.95. The 25 / 500 = 0.05 figure is the true-positive rate, the easy inversion to make under time pressure."
+        },
+        {
+          "id": "nsd-t3-q07",
+          "type": "single",
+          "session": "20-threat-intel",
+          "prompt": "An indicator in the feed expired three months ago but still matches a log line. What should the pipeline do?",
+          "options": [
+            "Alert, because a match is a match",
+            "Reject it by expiry and record the rejection",
+            "Lower its confidence but keep alerting forever",
+            "Delete the matching log line"
+          ],
+          "answer": 1,
+          "explanation": "Indicators age out: infrastructure is reassigned and shared hosting changes hands. Expiry with an audit record keeps the feed honest and prevents stale matches from consuming analyst time."
+        },
+        {
+          "id": "nsd-t3-q08",
+          "type": "multi",
+          "session": "20-threat-intel",
+          "prompt": "Which normalisations prevent a missed indicator match? Select all that apply.",
+          "options": [
+            "Lowercasing domain names",
+            "Removing a trailing dot from a fully qualified name",
+            "Refanging hxxp and bracket-dot notation",
+            "Stripping the last octet from every IPv4 address"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "explanation": "Case, the root dot, and defanged notation are presentation differences that must not defeat a match. Truncating an address changes its meaning and creates collisions, so it is not normalisation."
+        },
+        {
+          "id": "nsd-t3-q09",
+          "type": "single",
+          "session": "21-ir",
+          "prompt": "What is the main evidence cost of isolating a host immediately?",
+          "options": [
+            "The capture buffer fills",
+            "The host's disk becomes unreadable",
+            "Volatile state and attacker behaviour that monitoring would have revealed are lost, and the attacker learns they were seen",
+            "The firewall stops logging"
+          ],
+          "answer": 2,
+          "explanation": "Isolation is fast and decisive, but memory, live connections, and the attacker's next move disappear with it. The runbook's isolate-versus-monitor decision exists to make that trade-off explicit before someone acts."
+        },
+        {
+          "id": "nsd-t3-q10",
+          "type": "single",
+          "session": "22-reporting",
+          "prompt": "A report says 'the attacker used the stolen credential to move laterally'. It cites a logon event but no host or service evidence. How should it be labelled?",
+          "options": [
+            "Inference, with the supporting logon event and the missing confirmation named",
+            "Recommendation",
+            "Impact",
+            "Observation, because a logon event exists"
+          ],
+          "answer": 0,
+          "explanation": "The logon event is the observation; the lateral-movement claim goes beyond it. Labelling the inference and naming the missing confirmation keeps the report auditable and stops a reader from treating a hypothesis as a fact."
+        },
+        {
+          "id": "nsd-t3-q11",
+          "type": "truefalse",
+          "session": "23-tabletop",
+          "prompt": "An after-action record should list the decisions the team intended to make, reconstructed after the exercise.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "The record's value is what was actually decided, by whom, and when. Intended decisions are a plan, and substituting them erases the gaps the exercise was meant to expose."
+        },
+        {
+          "id": "nsd-t3-q12",
+          "type": "single",
+          "session": "24-capstone",
+          "prompt": "Which capstone detection result is defensible?",
+          "options": [
+            "It fires only after manual review",
+            "It has no false positives by construction",
+            "It fires on the case capture and on most of the benign baseline, which shows sensitivity",
+            "It fires on the case capture, stays quiet on the benign baseline, and its threshold is stated"
+          ],
+          "answer": 3,
+          "explanation": "A detection is a discrimination claim. Firing on the case and staying quiet on a benign baseline, with the threshold written down, is the minimum evidence; broad firing is noise and 'no false positives' is an untested assertion."
+        }
+      ]
+    },
+    {
+      "id": "nsd-t4",
+      "kind": "test",
+      "title": "Incident proof",
+      "weeks": [
+        "week-6"
+      ],
+      "pass": 0.8,
+      "minutes": 20,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "nsd-t4-q01",
+          "type": "single",
+          "session": "21-ir",
+          "prompt": "What must the first three actions in an incident runbook each carry?",
+          "options": [
+            "A legal citation and a press statement",
+            "A tool name and a licence",
+            "An owner, a time bound, and the evidence the action would destroy",
+            "A severity colour and a dashboard link"
+          ],
+          "answer": 2,
+          "explanation": "The first actions are where evidence is most easily lost. Owner, clock, and evidence cost make the runbook usable under pressure and force the isolate-versus-monitor trade-off into the open."
+        },
+        {
+          "id": "nsd-t4-q02",
+          "type": "truefalse",
+          "session": "22-reporting",
+          "prompt": "An inference may go into the timeline without a label if the analyst is confident.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Confidence is not a label. The report distinguishes observation, inference, and recommendation so a reader can audit the reasoning; an unlabelled inference is indistinguishable from a fact."
+        },
+        {
+          "id": "nsd-t4-q03",
+          "type": "single",
+          "session": "23-tabletop",
+          "prompt": "Which inject makes a tabletop useful rather than a quiz?",
+          "options": [
+            "One that forces a trade-off between containment and preserving evidence",
+            "One that only asks for a password reset",
+            "One with no time pressure",
+            "One that confirms the plan already works"
+          ],
+          "answer": 0,
+          "explanation": "A trade-off inject exposes the decisions the team has not rehearsed. Confirmation injects produce agreement, and a trivial task produces a checklist recital, not a gap."
+        },
+        {
+          "id": "nsd-t4-q04",
+          "type": "multi",
+          "session": "24-capstone",
+          "prompt": "Which deliverables does the capstone require? Select all that apply.",
+          "options": [
+            "A timeline with frame or log citations",
+            "A new detection that fires on the case and stays quiet on a benign baseline",
+            "A report that separates observation from inference and states confidence",
+            "A list of every packet in the capture"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "explanation": "The capstone is an investigation, a detection, and a report a peer can audit. A raw packet list is data, not an analysis, and would not demonstrate scoping, reconstruction, or judgement."
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "nsd-final",
+    "kind": "exam",
+    "title": "Network Security Deep — final",
+    "pass": 0.8,
+    "minutes": 60,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "nsd-final-q01",
+        "type": "single",
+        "session": "01-detection-model",
+        "prompt": "Which is a useful false-positive hypothesis for a detection?",
+        "options": [
+          "The rule has a low severity",
+          "The attacker will not come back",
+          "The signed updater contacts the same CDN host on a fixed schedule",
+          "The alert will be reviewed by someone"
+        ],
+        "answer": 2,
+        "explanation": "A false-positive hypothesis names a concrete benign behaviour that would produce the same observable, so it can be tested. The other options are assumptions or operational facts, not competing explanations."
+      },
+      {
+        "id": "nsd-final-q02",
+        "type": "single",
+        "session": "02-zeek",
+        "prompt": "Which field joins a Zeek connection record to its DNS transaction without guessing?",
+        "options": [
+          "The shared uid",
+          "The source port",
+          "The query string",
+          "The capture timestamp"
+        ],
+        "answer": 0,
+        "explanation": "Zeek's uid is the per-connection key written across its logs. Ports and timestamps collide and queries repeat, so only the uid makes the join deterministic."
+      },
+      {
+        "id": "nsd-final-q03",
+        "type": "truefalse",
+        "session": "02-zeek",
+        "prompt": "Zeek's conn.log contains the payload bytes of each connection.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answer": false,
+        "explanation": "conn.log is connection metadata: addresses, ports, timing, byte counts, and state. Payload content lives in protocol logs, files, or the capture itself, which is why byte accounting and content questions need different sources."
+      },
+      {
+        "id": "nsd-final-q04",
+        "type": "single",
+        "session": "03-suricata",
+        "prompt": "What does a `distance` or `within` constraint add to a Suricata content match?",
+        "options": [
+          "It sets the rule's severity",
+          "It makes the rule stateful",
+          "It encrypts the payload",
+          "It bounds where the next pattern may appear relative to the previous match"
+        ],
+        "answer": 3,
+        "explanation": "Relative placement is what turns two independent strings into one pattern. Without it, the same strings in a different order or far apart still match, which is how a narrow-looking rule becomes noisy."
+      },
+      {
+        "id": "nsd-final-q05",
+        "type": "single",
+        "session": "04-tuning",
+        "prompt": "Which tuning result is honest?",
+        "options": [
+          "Alert volume fell by 90 percent and no one complained",
+          "Alert volume fell, every suppressed class has a sampled benign event, and a true positive still fires",
+          "The rule was disabled pending review",
+          "The threshold was raised until the dashboard looked clean"
+        ],
+        "answer": 1,
+        "explanation": "Tuning is a measured trade: noise down, true positives preserved, and the suppressed evidence retained for review. Volume alone, disabling, and dashboard cosmetics hide what was lost."
+      },
+      {
+        "id": "nsd-final-q06",
+        "type": "single",
+        "session": "05-pcap-forensics",
+        "prompt": "Why does each derived file in the case folder record its parent hash and the command that made it?",
+        "options": [
+          "To satisfy a file-naming convention",
+          "To reduce disk usage",
+          "To make the derivation reproducible and show it came from the hashed original",
+          "To speed up Wireshark"
+        ],
+        "answer": 2,
+        "explanation": "The chain of custody is a graph of hashes and transformations. A reviewer can rerun the command, compare the hash, and know the working copy is what the original implies, not an unexplained artifact."
+      },
+      {
+        "id": "nsd-final-q07",
+        "type": "single",
+        "session": "06-dns",
+        "prompt": "Many NXDOMAIN responses to random-looking second-level domains from one host most directly suggest:",
+        "options": [
+          "A domain generation algorithm or blocked resolution attempts",
+          "A misconfigured resolver",
+          "A zone transfer",
+          "DNS tunneling through one parent domain"
+        ],
+        "answer": 0,
+        "explanation": "DGA behaviour produces many failed lookups across unrelated random names. Tunneling usually concentrates unique encoded labels under one parent and often succeeds; a zone transfer is a TCP AXFR against an authoritative server."
+      },
+      {
+        "id": "nsd-final-q08",
+        "type": "multi",
+        "session": "06-dns",
+        "prompt": "Which DNS behaviours are normal and should not be flagged on their own? Select all that apply.",
+        "options": [
+          "TCP port 53 for large responses or zone transfers",
+          "EDNS0 additional records in a query",
+          "PTR lookups for addresses a host is already talking to",
+          "A thousand TXT queries with encoded labels under one domain"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "TCP 53, EDNS0, and PTR lookups are ordinary protocol behaviour. The last pattern is the one that carries the tunneling shape: volume, encoding, and concentration under a single parent."
+      },
+      {
+        "id": "nsd-final-q09",
+        "type": "single",
+        "session": "07-http",
+        "prompt": "What makes an exported HTTP object defensible as evidence?",
+        "options": [
+          "It has a suspicious filename",
+          "The status code was 200",
+          "It was opened in a browser",
+          "Its hash and length match the bytes observed in the reconstructed stream"
+        ],
+        "answer": 3,
+        "explanation": "The object is evidence only if it is tied back to the stream bytes. The hash and length establish that the file is what the capture carried, independent of how a viewer renders it."
+      },
+      {
+        "id": "nsd-final-q10",
+        "type": "single",
+        "session": "08-tls",
+        "prompt": "Which statement about TLS metadata is accurate?",
+        "options": [
+          "JA3 requires the server's private key",
+          "SNI is normally visible in the ClientHello; the certificate is encrypted in TLS 1.3",
+          "The certificate is always plaintext in TLS 1.3",
+          "The request path is visible after the handshake"
+        ],
+        "answer": 1,
+        "explanation": "TLS 1.3 encrypts the certificate and the session content, while SNI stays in the ClientHello unless ECH is used. Fingerprints such as JA3 are built from handshake fields and need no key."
+      },
+      {
+        "id": "nsd-final-q11",
+        "type": "single",
+        "session": "09-segmentation",
+        "prompt": "What is the policy artifact that a segmentation build starts from?",
+        "options": [
+          "A list of VLAN IDs",
+          "The switch configuration",
+          "A zone and flow table with a stated reason for every allowed path",
+          "The firewall's default vendor ruleset"
+        ],
+        "answer": 2,
+        "explanation": "Zones and allowed flows express intent; devices enforce it. Starting from switch or VLAN configuration produces a topology whose rules cannot be justified or reviewed."
+      },
+      {
+        "id": "nsd-final-q12",
+        "type": "single",
+        "session": "10-firewall",
+        "prompt": "Under a default-drop policy, which rule admits return traffic without creating an inbound hole?",
+        "options": [
+          "Allow established and related traffic",
+          "Allow all ephemeral ports inbound",
+          "Allow all traffic from the server zone",
+          "Disable the state table"
+        ],
+        "answer": 0,
+        "explanation": "Stateful tracking admits packets that belong to an outbound flow. The other options either open broad inbound ranges or remove the state that makes the policy enforceable."
+      },
+      {
+        "id": "nsd-final-q13",
+        "type": "single",
+        "session": "11-proxy",
+        "prompt": "An explicit proxy logs a CONNECT to a host and then the tunnel. What visibility does it add over a passive tap on the same link?",
+        "options": [
+          "The server's private key",
+          "The full response body",
+          "The decrypted request path",
+          "The client identity, the policy decision, and the destination, tied to one logged transaction"
+        ],
+        "answer": 3,
+        "explanation": "Without interception the proxy sees the tunnel target and its own decision, but not the encrypted content. Its advantage is an attributed, enforceable log line, not extra plaintext."
+      },
+      {
+        "id": "nsd-final-q14",
+        "type": "single",
+        "session": "12-ids-placement",
+        "prompt": "Why must a placement decision state a loss mode for a SPAN feed?",
+        "options": [
+          "Because SPAN always drops all packets",
+          "Because the mirror can be oversubscribed, so the sensor may see a sampled or truncated view under load",
+          "Because SPAN decrypts TLS",
+          "Because inline sensors cannot drop"
+        ],
+        "answer": 1,
+        "explanation": "A mirror has finite capacity. If the decision does not say what happens when the link exceeds it, the team will mistake a capacity gap for an absence of malicious traffic."
+      },
+      {
+        "id": "nsd-final-q15",
+        "type": "multi",
+        "session": "12-ids-placement",
+        "prompt": "Which facts belong in the traffic matrix behind sensor placement? Select all that apply.",
+        "options": [
+          "Who talks to whom across each link",
+          "Peak throughput per link",
+          "Which paths are encrypted",
+          "The colour scheme of the network diagram"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "The matrix is a visibility and capacity model: endpoints, volume, and encryption determine what a sensor can see and whether it keeps up. Diagram styling has no bearing on either."
+      },
+      {
+        "id": "nsd-final-q16",
+        "type": "truefalse",
+        "session": "13-hunting",
+        "prompt": "A hunt with no results proves the technique is absent from the environment.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answer": false,
+        "explanation": "An empty result is bounded by the data collected, the retention window, and the sensor placement. It supports 'not observed in this coverage', not a universal absence claim."
+      },
+      {
+        "id": "nsd-final-q17",
+        "type": "single",
+        "session": "14-c2-hunting",
+        "prompt": "Why is a regular interval insufficient to identify command and control?",
+        "options": [
+          "Because only TCP can carry C2",
+          "Because C2 never repeats",
+          "Because NTP, updates, and health checks are also regular, so the rhythm needs corroboration",
+          "Because jitter removes all regularity"
+        ],
+        "answer": 2,
+        "explanation": "Benign periodic traffic is everywhere. The finding comes from combining the interval with destination, payload, process context, or a baseline deviation; periodicity alone has too many innocent sources."
+      },
+      {
+        "id": "nsd-final-q18",
+        "type": "single",
+        "session": "14-c2-hunting",
+        "prompt": "Which metric best captures interval regularity independent of the interval's length?",
+        "options": [
+          "The coefficient of variation of the intervals",
+          "Bytes per second",
+          "The mean interval",
+          "The total number of connections"
+        ],
+        "answer": 0,
+        "explanation": "Coefficient of variation divides the spread by the mean, so a 60-second and a 600-second beacon can be compared. The mean alone says nothing about stability, and volume metrics say nothing about rhythm."
+      },
+      {
+        "id": "nsd-final-q19",
+        "type": "single",
+        "session": "15-exfil",
+        "prompt": "A byte-accounting table is only comparable when it states:",
+        "options": [
+          "The analyst's name",
+          "The number of display filters used",
+          "The colour of the graph",
+          "The capture point and the time window"
+        ],
+        "answer": 3,
+        "explanation": "Bytes depend on where they were counted and over what interval. Without the capture point and window, two hosts or two days cannot be compared and the top talker may be an artifact of the vantage point."
+      },
+      {
+        "id": "nsd-final-q20",
+        "type": "single",
+        "session": "16-insider",
+        "prompt": "Why does the behaviour baseline exclude sensitive data classes?",
+        "options": [
+          "Because they are never relevant to network behaviour",
+          "Because the question does not require them and collecting them would exceed the analysis's privacy scope",
+          "Because they are encrypted",
+          "Because they slow down the query"
+        ],
+        "answer": 1,
+        "explanation": "Data minimisation is a design constraint: use the least personal data that answers the question, state the exclusion, and bound the conclusion. Relevance and privacy are decided before the query, not after."
+      },
+      {
+        "id": "nsd-final-q21",
+        "type": "single",
+        "session": "17-triage",
+        "prompt": "What distinguishes a triage disposition from a guess?",
+        "options": [
+          "How quickly the ticket was closed",
+          "The analyst's seniority",
+          "A discriminating check that separates the benign explanation from the malicious one",
+          "The alert's severity"
+        ],
+        "answer": 2,
+        "explanation": "The check is the evidence. Seniority, severity, and speed do not tell a reviewer why the benign explanation won, so the disposition cannot be reviewed or overturned on evidence."
+      },
+      {
+        "id": "nsd-final-q22",
+        "type": "single",
+        "session": "18-soar",
+        "prompt": "What does an idempotent ticket write guarantee?",
+        "options": [
+          "Re-running on the same alert converges on one ticket without duplicate side effects",
+          "The alert is always malicious",
+          "The enrichment is always correct",
+          "The playbook never times out"
+        ],
+        "answer": 0,
+        "explanation": "Idempotence is about repeated execution and stable state. It says nothing about timeout handling, correctness, or the alert's verdict, which is why the playbook also needs a failure path and an audit trail."
+      },
+      {
+        "id": "nsd-final-q23",
+        "type": "predict",
+        "session": "19-metrics",
+        "prompt": "Of 200 alerts, 30 are true positives. What is the false-positive rate?",
+        "options": [
+          "0.15",
+          "0.30",
+          "0.85",
+          "0.70"
+        ],
+        "answer": 2,
+        "explanation": "False-positive rate is 170 benign alerts divided by 200 total, or 0.85. The 30/200 = 0.15 figure is the true-positive rate; mixing the two makes the queue look far cleaner than it is."
+      },
+      {
+        "id": "nsd-final-q24",
+        "type": "single",
+        "session": "20-threat-intel",
+        "prompt": "What should happen to an expired indicator that still matches?",
+        "options": [
+          "It should be kept forever at lower confidence",
+          "The matching log should be removed",
+          "It should alert because the match is current",
+          "It should be rejected by expiry with the rejection recorded"
+        ],
+        "answer": 3,
+        "explanation": "Expiry reflects the lifetime of the infrastructure, not the age of the log. Recording the rejection preserves the audit trail and stops stale matches from becoming permanent noise."
+      },
+      {
+        "id": "nsd-final-q25",
+        "type": "single",
+        "session": "21-ir",
+        "prompt": "What is the evidence cost of immediate isolation?",
+        "options": [
+          "The disk becomes unreadable",
+          "Volatile state and the attacker's observable next moves are lost, and the attacker learns the host was seen",
+          "The firewall stops logging",
+          "The case folder is deleted"
+        ],
+        "answer": 1,
+        "explanation": "Isolation is decisive but destroys memory, live sessions, and behavioural evidence. The runbook weighs that loss against the risk of leaving the host connected."
+      },
+      {
+        "id": "nsd-final-q26",
+        "type": "single",
+        "session": "22-reporting",
+        "prompt": "A timeline row says 'the host downloaded a second-stage payload'. It cites only a DNS query for a domain. What is wrong?",
+        "options": [
+          "The row needs a severity colour",
+          "Nothing, if the analyst is confident",
+          "The claim is an inference that goes beyond the cited observation and must be labelled and supported",
+          "The timestamp should be local time"
+        ],
+        "answer": 2,
+        "explanation": "A DNS query shows a lookup, not a download. Separating the observation from the inference, and naming the evidence that would confirm the download, is what keeps the report auditable."
+      },
+      {
+        "id": "nsd-final-q27",
+        "type": "truefalse",
+        "session": "23-tabletop",
+        "prompt": "An after-action record should capture the decisions actually made, with timestamps and the role that made them.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answer": true,
+        "explanation": "The gaps live in what was actually decided under time pressure. Recording intended decisions instead erases the difference between the plan and the performance, which is the point of the exercise."
+      },
+      {
+        "id": "nsd-final-q28",
+        "type": "multi",
+        "session": "24-capstone",
+        "prompt": "Which items belong in the capstone's technical appendix? Select all that apply.",
+        "options": [
+          "The commands and filters that reproduce the analysis",
+          "Frame or log citations for each timeline claim",
+          "The detection logic and its benign baseline result",
+          "A guess at the attacker's real name"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "The appendix must let a peer replay the investigation: the commands, the citations, and the detection evidence. Speculation about identity is not verifiable and has no place in a technical report."
+      }
+    ]
+  }
+}

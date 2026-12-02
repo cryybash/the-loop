@@ -2,11 +2,13 @@ slug: cyber-red
 title: Red Team Path
 tagline: Adversary simulation, from foothold to report
 description: >
-  Ten sessions of offensive tradecraft against your own lab: initial access, the
-  exploit chain, password attacks, Active Directory, lateral movement, persistence,
-  command and control, evasion, escalation, and the engagement report. Every technique
-  ships with the detection that catches it — because a red teamer who cannot explain
-  the blue side is just a person breaking things.
+  Twenty-eight sessions of offensive tradecraft against your own lab: initial access,
+  the exploit chain, password attacks, Active Directory and Kerberos depth, ACL and
+  trust paths, AD CS, hybrid identity, cloud control planes, token and credential
+  theft, C2 infrastructure, egress channels, EDR telemetry, anti-forensics, OPSEC, and
+  engagement reporting. Every technique ships with the detection that catches it, and
+  the course ends with a capstone pack a third party can replay — because a red teamer
+  who cannot explain the blue side is just a person breaking things.
 accent: "#ff7a7a"
 language: security
 status: later
@@ -17,8 +19,9 @@ track: red
 variant: deep
 level: intermediate
 prerequisites: [red-quick]
-hours: 70
+hours: 96
 outcome: "Run an authorised lab engagement and report it with redacted evidence."
+capstone: 28-capstone
 weeks:
   - slug: week-1
     title: Access and exploitation
@@ -284,4 +287,492 @@ weeks:
             kind: practice
           - title: The DFIR Report — how a real intrusion reads, for structure
             url: https://www.thedfirreport.com/
+            kind: practice
+
+  - slug: week-4
+    title: Active Directory depth
+    subtitle: kerberos, ACLs, trusts, certificates
+    outcome: Attack and defend the identity layer of a lab domain, and explain which control breaks each path.
+    sessions:
+      - slug: 11-kerberos
+        title: Kerberos attacks and defences
+        day: 11
+        minutes: 90
+        type: build
+        objective: Execute AS-REP roasting and Kerberoasting in the lab domain, then write the detection and the control that stops each.
+        build: >
+          In your own lab forest, enumerate accounts with pre-authentication disabled and
+          accounts with a service principal name, request the tickets, and crack them
+          offline. Map one delegation setting in the same domain, then write `kerberos.md`
+          pairing each request with the event it leaves and the hardening that removes it.
+        done_when:
+          - 'the AS-REP and TGS requests each name the account or SPN, the timestamp, and the crack time measured on your hardware'
+          - 'the detection covers pre-authentication-disabled requests and RC4 service tickets, and stays quiet on a baseline account that uses AES'
+          - 'one candidate account is rejected as out of scope or not crackable, with the reason recorded rather than quietly dropped'
+        sources:
+          - title: MITRE ATT&CK — T1558.003, Kerberoasting
+            url: https://attack.mitre.org/techniques/T1558/003/
+            kind: primary
+          - title: MITRE ATT&CK — T1558.004, AS-REP roasting
+            url: https://attack.mitre.org/techniques/T1558/004/
+            kind: primary
+          - title: GOAD — the lab forest to attack
+            url: https://github.com/Orange-Cyberdefense/GOAD
+            kind: practice
+
+      - slug: 12-ad-acl
+        title: AD ACL abuse
+        day: 12
+        minutes: 90
+        type: build
+        objective: Read a DACL, identify a writable path to a target object, and exploit one edge in the lab without breaking the domain.
+        build: >
+          Collect ACL data from the lab domain and find one effective edge such as
+          GenericAll, WriteDACL, or ForceChangePassword. Abuse it to reach a second
+          principal, capture the directory-service event, then revert the change and prove
+          the ACL is back to its original state.
+        done_when:
+          - 'the edge names the source principal, the target object, and the exact ACE and inheritance flag that grant it'
+          - 'the abuse runs, the before and after ACL output is compared, and the revert is shown to restore every original entry'
+          - 'the detection fires on the directory-service access or attribute write, and an inherited or non-effective ACE is documented as a rejected false path'
+        sources:
+          - title: MITRE ATT&CK — T1098, account manipulation
+            url: https://attack.mitre.org/techniques/T1098/
+            kind: primary
+          - title: WADComs — which tool performs which ACL operation
+            url: https://wadcoms.github.io/
+            kind: primary
+          - title: GOAD — practice domain with writable ACL paths
+            url: https://github.com/Orange-Cyberdefense/GOAD
+            kind: practice
+
+      - slug: 13-trusts
+        title: Domain and forest trusts
+        day: 13
+        minutes: 90
+        type: build
+        objective: Enumerate a trust in the lab forest, test which direction can be abused, and document the boundary control.
+        build: >
+          Attach a second lab domain or use the GOAD forest, then enumerate every trust
+          with its direction, transitivity, and authentication settings. Attempt one
+          cross-domain authentication that the trust permits and one that SID filtering or
+          selective authentication blocks, keeping the error text for both.
+        done_when:
+          - 'the trust map states direction and transitivity for each trust and which side can authenticate across it'
+          - 'one cross-domain attempt succeeds and one fails at the boundary, with the exact error and the setting responsible'
+          - 'detection covers cross-realm ticket requests and trust modifications, and the report names the boundary control plus where it is configured'
+        sources:
+          - title: MITRE ATT&CK — T1484.002, trust modification
+            url: https://attack.mitre.org/techniques/T1484/002/
+            kind: primary
+          - title: HackTricks — domain trust abuse notes
+            url: https://book.hacktricks.wiki/
+            kind: primary
+          - title: GOAD — multi-domain forest for trust practice
+            url: https://github.com/Orange-Cyberdefense/GOAD
+            kind: practice
+
+      - slug: 14-adcs
+        title: AD CS and certificate templates
+        day: 14
+        minutes: 120
+        type: build
+        objective: Find one vulnerable certificate template in the lab and turn it into a defensible finding, not a blanket ESC list.
+        build: >
+          With AD CS installed in your lab, enumerate certificate authorities and templates
+          and pick a single weakness such as an enrollee-supplied subject with a
+          client-authentication EKU. Request a certificate as another lab user, use it once
+          to authenticate, then revoke it and write the template, CA, and issuance evidence.
+        done_when:
+          - 'the finding names the template, the exact flag or ACL, the EKU, and the CA setting that together make it exploitable'
+          - 'the issued certificate authenticates once, and its request ID, serial, and revocation are in the evidence'
+          - 'after the template is fixed the same request fails with a specific error, and a detection for certificate issuance is written and tested'
+        sources:
+          - title: MITRE ATT&CK — T1649, steal or forge authentication certificates
+            url: https://attack.mitre.org/techniques/T1649/
+            kind: primary
+          - title: Microsoft Learn — Active Directory Certificate Services
+            url: https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/
+            kind: primary
+          - title: GOAD — lab forest with a certificate authority
+            url: https://github.com/Orange-Cyberdefense/GOAD
+            kind: practice
+
+      - slug: 15-identity-hybrid
+        title: Hybrid identity and cloud sync
+        day: 15
+        minutes: 90
+        type: build
+        objective: Trace one on-prem identity into your own cloud tenant and name the sync path an attacker would abuse.
+        build: >
+          Map the sync mode of a lab tenant you own, the server and service account that
+          hold the bridge, and which on-prem changes reach the cloud. Demonstrate one
+          permitted path in that tenant, attempt one that Conditional Access blocks, and
+          capture the sign-in and audit events for both.
+        done_when:
+          - 'the sync mode is identified from configuration, and the bridge account, server, and directory role are named'
+          - 'one permitted on-prem-to-cloud path is demonstrated and one is rejected by MFA or Conditional Access, with the sign-in log entry for each'
+          - 'the writeup names the cloud-side detection and the least-privilege fix, and states that only your own tenant was used'
+        sources:
+          - title: Microsoft Learn — hybrid identity documentation
+            url: https://learn.microsoft.com/en-us/entra/identity/hybrid/
+            kind: primary
+          - title: MITRE ATT&CK — T1078.004, cloud accounts
+            url: https://attack.mitre.org/techniques/T1078/004/
+            kind: primary
+          - title: TryHackMe — cloud and identity attack rooms
+            url: https://tryhackme.com/
+            kind: practice
+
+  - slug: week-5
+    title: Identity and infrastructure
+    subtitle: cloud, tokens, secrets, C2
+    outcome: Follow identity into cloud control planes, reuse credentials, and run infrastructure that survives scrutiny.
+    sessions:
+      - slug: 16-cloud-paths
+        title: Cloud control-plane paths
+        day: 16
+        minutes: 90
+        type: build
+        objective: Model the control-plane path from a compromised on-prem account to your own cloud tenant and test one hop.
+        build: >
+          In a tenant you own, enumerate role assignments, app registrations, service
+          principals, and managed identities, then draw the path from one on-prem
+          principal to one cloud resource. Execute a single hop such as adding a credential
+          to a lab app, and record the audit event before and after.
+        done_when:
+          - 'the path is drawn as principal to permission to resource, with the exact API or portal action at every hop'
+          - 'one hop succeeds and one is blocked by a control, each with the audit-log operation name and timestamp'
+          - 'the report names the detection source and the least-privilege change, and confirms no tenant other than your own was touched'
+        sources:
+          - title: MITRE ATT&CK — T1078.004, cloud accounts
+            url: https://attack.mitre.org/techniques/T1078/004/
+            kind: primary
+          - title: Microsoft Learn — Microsoft Entra identity platform
+            url: https://learn.microsoft.com/en-us/entra/identity/
+            kind: primary
+          - title: HackTricks — cloud and Entra attack notes
+            url: https://book.hacktricks.wiki/
+            kind: practice
+
+      - slug: 17-token-theft
+        title: Ticket and token theft
+        day: 17
+        minutes: 90
+        type: build
+        objective: Reuse a stolen lab ticket or token, then write the detection that separates theft from normal use.
+        build: >
+          Extract a Kerberos ticket from a lab host you own, reuse it on a second host
+          without the password, and repeat the exercise with an impersonated Windows token.
+          For each, capture the logon events on the target and write the query that
+          distinguishes the reuse from a normal interactive logon.
+        done_when:
+          - 'the ticket is exported and reused without a password, and the target host logs the logon with the ticket logon ID'
+          - 'the detection returns the theft and stays quiet on an interactive baseline, and an expired ticket is shown to fail closed'
+          - 'the report names the control that would block reuse, its configuration location, and the residual risk if it is not enforced'
+        sources:
+          - title: MITRE ATT&CK — T1550.003, pass the ticket
+            url: https://attack.mitre.org/techniques/T1550/003/
+            kind: primary
+          - title: Microsoft Learn — Credential Guard
+            url: https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/
+            kind: primary
+          - title: HackTricks — ticket and token abuse
+            url: https://book.hacktricks.wiki/
+            kind: practice
+
+      - slug: 18-credential-stores
+        title: Credential stores
+        day: 18
+        minutes: 90
+        type: build
+        objective: Extract a credential from three operating-system stores in the lab and rank the stores by what an attacker gains.
+        build: >
+          Work across a Windows lab VM, a macOS VM, and a Linux host you own: dump LSA
+          secrets and one DPAPI blob, read a keychain item, and inspect the Linux secret
+          service. Decrypt one blob in the owner context, then rank all three stores by
+          replay value and lifetime.
+        done_when:
+          - 'three stores are covered with the exact command and artifact, and one attempt fails with the protection that stopped it named'
+          - 'the ranking is justified by replay value and credential lifetime, not by extraction difficulty alone'
+          - 'each extraction has an audit event or detection, and every credential is redacted in the writeup'
+        sources:
+          - title: MITRE ATT&CK — T1555, credentials from password stores
+            url: https://attack.mitre.org/techniques/T1555/
+            kind: primary
+          - title: Microsoft Learn — Credential Guard and LSA protection
+            url: https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/
+            kind: primary
+          - title: HackTricks — credential dumping and stores
+            url: https://book.hacktricks.wiki/
+            kind: practice
+
+      - slug: 19-c2-infrastructure
+        title: C2 infrastructure and redirectors
+        day: 19
+        minutes: 90
+        type: build
+        objective: Build a lab C2 stack with a redirector and prove the origin stays out of a defender's direct view.
+        build: >
+          In an isolated lab network, run a team server behind one redirector, enrol a lab
+          host, and capture traffic at the host, the redirector, and the team server. Test a
+          direct connection to the team server from the lab segment and record how it
+          fails, then write the hygiene and teardown checklist.
+        done_when:
+          - 'the beacon reaches the team server through the redirector, while a direct connection from the lab host is refused'
+          - 'the writeup contrasts what host, proxy, and redirector logs each see and names one fingerprint that survives the redirector'
+          - 'all domains, certificates, and hosts are yours or lab-issued, and teardown is evidenced with no third-party infrastructure used'
+        sources:
+          - title: MITRE ATT&CK — T1090, proxy
+            url: https://attack.mitre.org/techniques/T1090/
+            kind: primary
+          - title: MITRE ATT&CK — T1105, ingress tool transfer
+            url: https://attack.mitre.org/techniques/T1105/
+            kind: primary
+          - title: HackTricks — C2 and redirector design notes
+            url: https://book.hacktricks.wiki/
+            kind: practice
+
+  - slug: week-6
+    title: Tradecraft depth
+    subtitle: egress, telemetry, OPSEC, writing
+    outcome: Choose channels and evasion by measured trade-off, keep the operation clean, and write for two audiences.
+    sessions:
+      - slug: 20-egress
+        title: Egress channels
+        day: 20
+        minutes: 90
+        type: build
+        objective: Carry the same small payload over DNS, HTTPS, and SMB in the lab and compare what each costs and reveals.
+        build: >
+          Implement three lab-only channels: DNS queries to your own resolver, an HTTPS
+          beacon to your own listener, and an SMB named pipe between two lab hosts. Send
+          the same marker through each, capture the traffic, and write a comparison of
+          throughput, reliability, and the sensor that sees it.
+        done_when:
+          - 'all three channels deliver the same marker, and the capture shows the exact query, request, or pipe name for each'
+          - 'one detection field or rule per channel is tested against the capture, including a benign high-volume DNS comparison'
+          - 'one channel is rejected as impractical using measured throughput or reliability, and every destination stays inside the lab'
+        sources:
+          - title: MITRE ATT&CK — T1071.004, DNS
+            url: https://attack.mitre.org/techniques/T1071/004/
+            kind: primary
+          - title: SigmaHQ — network and DNS detection rules
+            url: https://github.com/SigmaHQ/sigma
+            kind: primary
+          - title: HackTricks — tunnelling and egress techniques
+            url: https://book.hacktricks.wiki/
+            kind: practice
+
+      - slug: 21-edr-evasion
+        title: EDR telemetry and evasion
+        day: 21
+        minutes: 90
+        type: build
+        objective: Map what an EDR sees for one behaviour and choose the least costly change that still survives a test.
+        build: >
+          Run one Atomic Red Team test on a lab host with endpoint telemetry enabled, then
+          change a single variable such as the parent process or the allocation method and
+          run it again. Compare the two telemetry sets and score the change on reliability,
+          noise, and coverage.
+        done_when:
+          - 'both runs are captured with event IDs, and the exact field that changed between them is identified'
+          - 'the evasion is scored on reliability, noise, and coverage, and the product or signature version it defeated is named'
+          - 'one variant is rejected because it breaks functionality or needs privileges the scenario does not have'
+        sources:
+          - title: MITRE ATT&CK — T1562, impair defenses
+            url: https://attack.mitre.org/techniques/T1562/
+            kind: primary
+          - title: Microsoft Learn — Sysmon
+            url: https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon
+            kind: primary
+          - title: Atomic Red Team — reproducible behaviour tests
+            url: https://atomicredteam.io/
+            kind: practice
+
+      - slug: 22-anti-forensics
+        title: Logging gaps and anti-forensics
+        day: 22
+        minutes: 90
+        type: build
+        objective: Disable or delete one log source in the lab, then detect the gap from what remains.
+        build: >
+          Clear an event log, stop an audit policy, or delete a lab log file, then prove
+          the gap from an independent source such as a central collector, a heartbeat, or a
+          file hash. Write detections for log clearing and audit-policy change, restore the
+          source, and confirm normal collection resumes.
+        done_when:
+          - 'the gap is proven from a source the deletion did not touch, not from the deleted log itself'
+          - 'the log-clear and audit-policy detections fire in the lab, and a benign log rotation does not trigger them'
+          - 'restoration is verified, and the writeup states why anti-forensics is out of scope on any host you do not own'
+        sources:
+          - title: MITRE ATT&CK — T1070, indicator removal
+            url: https://attack.mitre.org/techniques/T1070/
+            kind: primary
+          - title: NIST SP 800-92 — guide to computer security log management
+            url: https://csrc.nist.gov/pubs/sp/800/92/final
+            kind: primary
+          - title: SigmaHQ — log-clearing and audit-policy rules
+            url: https://github.com/SigmaHQ/sigma
+            kind: practice
+
+      - slug: 23-ops-security
+        title: OPSEC and attribution limits
+        day: 23
+        minutes: 90
+        type: build
+        objective: Write an OPSEC plan for a lab engagement and name what it cannot protect.
+        build: >
+          Produce a plan covering identity separation, infrastructure, timing, data
+          handling, communications, and cleanup, with a check per item. Find one leak in
+          your own setup such as document metadata, a lab repository, or a DNS lookup, fix
+          it, and re-check it. Close with three attribution limits.
+        done_when:
+          - 'the plan covers at least six OPSEC areas and each item has a verifiable check rather than an intention'
+          - 'one leak is found with a concrete artifact, fixed, and shown clean on a second check'
+          - 'the writeup names three attribution limits and one action that would be unethical or illegal even in a lab'
+        sources:
+          - title: MITRE ATT&CK — adversary tactics and techniques
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: The DFIR Report — how real operators leak infrastructure
+            url: https://www.thedfirreport.com/
+            kind: practice
+          - title: HackTricks — OPSEC and infrastructure notes
+            url: https://book.hacktricks.wiki/
+            kind: practice
+
+      - slug: 24-reporting-depth
+        title: Engagement reporting
+        day: 24
+        minutes: 90
+        type: build
+        objective: Turn the lab engagement into a two-audience report with an executive page and a technical appendix.
+        build: >
+          Write a one-page executive summary covering risk, business impact, and ranked
+          priorities, plus a technical appendix with evidence, CVSS vectors, detections,
+          and fixes. Give only the executive page to a peer and have them restate the top
+          risk; revise wherever they guessed wrong.
+        done_when:
+          - 'the executive page is one page, free of tool names, with three risks and a ranked remediation list'
+          - 'every technical finding carries a CVSS vector string, an evidence reference, and a fix the client can verify'
+          - 'a reader who did not run the lab restates the top risk correctly, and a finding without evidence is removed rather than softened'
+        sources:
+          - title: FIRST — CVSS v3.1 specification
+            url: https://www.first.org/cvss/
+            kind: primary
+          - title: NIST SP 800-115 — technical security testing guide
+            url: https://csrc.nist.gov/pubs/sp/800/115/final
+            kind: primary
+          - title: The DFIR Report — structure for timelines and findings
+            url: https://www.thedfirreport.com/
+            kind: practice
+
+  - slug: week-7
+    title: Prove it
+    subtitle: map, chain, debrief, package
+    outcome: Prove the engagement with detection coverage, a replayable chain, and a report a third party can audit.
+    sessions:
+      - slug: 25-detection-mapping
+        title: Detection mapping
+        day: 25
+        minutes: 120
+        type: build
+        objective: Map every technique you used to a detection, a data source, and a test, and find the gaps.
+        build: >
+          Build a matrix covering every technique from the course so far: technique, data
+          source and field, rule or documented gap, and test result. Run the tests for the
+          gaps, compute coverage from the matrix, and close one gap with a rule you write
+          and see fire.
+        done_when:
+          - 'every technique from days 1 to 24 has a data source and a rule or an explicit gap with a test result'
+          - 'three gaps are reproduced with a command and a captured log, and one is closed by a new rule that fires on the replay'
+          - 'the coverage number is computed from the matrix and the method is stated, with missing telemetry marked unknown rather than covered'
+        sources:
+          - title: MITRE ATT&CK — the technique catalogue to map against
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: SigmaHQ — portable detection rules
+            url: https://github.com/SigmaHQ/sigma
+            kind: primary
+          - title: Atomic Red Team — tests that prove coverage
+            url: https://atomicredteam.io/
+            kind: practice
+
+      - slug: 26-lab-chain
+        title: Full multi-host lab chain
+        day: 26
+        minutes: 120
+        type: build
+        objective: Run the full chain across at least three lab hosts and keep evidence that survives a rerun.
+        build: >
+          From one low-privilege account, enumerate, obtain a ticket or credential, move
+          laterally, escalate, reach a tier-zero asset, and exfiltrate a marker, keeping a
+          timestamped command log and matching captures. Restore the snapshot, run it again
+          and compare the two timelines.
+        done_when:
+          - 'the chain spans three hosts and two identity boundaries, with a timestamped log that matches host and network evidence'
+          - 'the rerun reproduces the chain and the timeline difference is explained rather than glossed over'
+          - 'one hop is blocked by a control on the rerun, the failure is documented, and cleanup plus snapshot restore are evidenced'
+        sources:
+          - title: GOAD — the multi-host domain to run the chain against
+            url: https://github.com/Orange-Cyberdefense/GOAD
+            kind: practice
+          - title: MITRE ATT&CK — T1021, remote services
+            url: https://attack.mitre.org/techniques/T1021/
+            kind: primary
+          - title: The DFIR Report — how a multi-stage intrusion is reconstructed
+            url: https://www.thedfirreport.com/
+            kind: practice
+
+      - slug: 27-debrief
+        title: Client debrief
+        day: 27
+        minutes: 90
+        type: build
+        objective: Run a 20-minute debrief that lands the top three risks and agree a remediation test for each.
+        build: >
+          Prepare a run sheet and a one-page handout, rehearse with a peer playing a
+          non-technical client, and answer three hostile questions about evidence, scope,
+          and whether the attack was real. Then validate one client fix by re-running the
+          exploit in the lab and capturing the failure.
+        done_when:
+          - 'the debrief covers scope, three risks, evidence, and next steps inside 20 timed minutes'
+          - 'each of the top three findings has a retest command and a pass condition the client can run without you'
+          - 'one remediation is validated by a re-run that now fails, and any unvalidated fix is labelled not tested'
+        sources:
+          - title: NIST SP 800-115 — technical security testing guide
+            url: https://csrc.nist.gov/pubs/sp/800/115/final
+            kind: primary
+          - title: FIRST — CVSS v3.1 for consistent severity
+            url: https://www.first.org/cvss/
+            kind: primary
+          - title: The DFIR Report — how findings read in practice
+            url: https://www.thedfirreport.com/
+            kind: practice
+
+      - slug: 28-capstone
+        title: "Capstone: engagement pack"
+        day: 28
+        minutes: 180
+        type: project
+        objective: Deliver a complete engagement pack that a third party can replay from snapshots.
+        build: >
+          Package scope and authorisation, timeline, findings with CVSS, detections,
+          remediation with retest steps, an evidence index with hashes, cleanup proof, and a
+          replay script that rebuilds the lab and reproduces three key findings. Redact
+          every credential and label anything you could not verify.
+        done_when:
+          - 'the pack has all eight sections and every finding links to evidence with a hash and a timestamp'
+          - 'a replay from a clean snapshot reproduces at least three findings, and one command fails safely when the target is out of scope'
+          - 'credentials are redacted, cleanup and restore are evidenced, and every claim maps to a source, a capture, or a test result'
+        sources:
+          - title: FIRST — CVSS v3.1 for the findings
+            url: https://www.first.org/cvss/
+            kind: primary
+          - title: NIST SP 800-115 — the engagement and reporting frame
+            url: https://csrc.nist.gov/pubs/sp/800/115/final
+            kind: primary
+          - title: GOAD — rebuild the lab for the replay
+            url: https://github.com/Orange-Cyberdefense/GOAD
             kind: practice

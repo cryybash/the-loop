@@ -1,0 +1,73 @@
+slug: iotsec-quick
+title: IoT Security Quick
+tagline: Open the device, read the firmware, disclose what you find
+description: >
+  Eight sessions on hardware you own and are willing to brick, with a documented
+  QEMU substitute for the board-level labs. You inventory the attack surface, find the UART
+  and debug headers, pull the firmware, map its filesystem, test the credentials,
+  and put the device back together. The capstone is a responsible disclosure
+  report with reproduction steps, impact, and a fix.
+accent: "#8bd5ca"
+language: security
+status: active
+group: Embedded
+order: 40
+focus: [firmware, hardware, disclosure]
+track: iotsec
+variant: quick
+level: foundation
+prerequisites: [linux-admin-quick, networking-quick, security-quick]
+hours: 16
+outcome: "Tear down an owned device, extract its firmware, and write a responsible disclosure report."
+capstone: 08-capstone
+weeks:
+  - slug: week-1
+    title: Open the device
+    subtitle: ports, pads, flash
+    outcome: Get a console, a firmware image, and a filesystem map from a device you own.
+    sessions:
+      - slug: 01-surface
+        title: Map the attack surface
+        day: 1
+        minutes: 75
+        type: build
+      - slug: 02-uart
+        title: Find the UART console
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-jtag
+        title: Debug headers and halted CPUs
+        day: 3
+        minutes: 75
+        type: build
+      - slug: 04-firmware
+        title: Extract the firmware
+        day: 4
+        minutes: 75
+        type: build
+      - slug: 05-filesystem
+        title: Map the firmware filesystem
+        day: 5
+        minutes: 75
+        type: build
+  - slug: week-2
+    title: Prove and disclose
+    subtitle: credentials, teardown, report
+    outcome: Turn evidence into a findings table and a disclosure draft you do not send unasked.
+    sessions:
+      - slug: 06-credentials
+        title: Test credentials and trust
+        day: 6
+        minutes: 75
+        type: build
+      - slug: 07-teardown
+        title: Teardown and reassembly
+        day: 7
+        minutes: 75
+        type: build
+      - slug: 08-capstone
+        title: Write the disclosure report
+        day: 8
+        minutes: 150
+        type: project

@@ -1,0 +1,656 @@
+slug: netsec-deep
+title: Network Security Deep
+tagline: From packet to report, with evidence at every step
+description: >
+  Twenty-four sessions that build a working network detection stack and then use
+  it. You write and tune Zeek and Suricata detections, read captures frame by
+  frame, place controls and sensors, hunt beacons and exfiltration, run an alert
+  queue with automation and honest metrics, and finish by investigating an
+  incident from PCAP to a reviewed report. Every capture is public, synthetic, or
+  generated on a machine you own.
+accent: "#7dcfff"
+language: security
+status: next
+group: Security
+order: 31
+focus: [detection, pcap, incident-response]
+track: netsec
+variant: deep
+level: intermediate
+prerequisites: [netsec-quick, networking, linux-admin-quick]
+hours: 96
+outcome: "Operate a network detection stack and investigate an incident from packet to report."
+capstone: 24-capstone
+weeks:
+  - slug: week-1
+    title: Detection engineering
+    subtitle: signals, sensors, rules, tuning
+    outcome: Turn a behaviour into a tested detection with a measured false-positive cost.
+    sessions:
+      - slug: 01-detection-model
+        title: A detection is a claim about behaviour
+        day: 1
+        minutes: 90
+        type: build
+        objective: Write a detection specification that ties one behaviour to a data source, a predicate, and a testable false-positive hypothesis.
+        build: >-
+          A one-page detection spec for a behaviour you can generate in the lab,
+          with the data source, predicate, expected volume, false-positive
+          hypothesis, and an A/B test on captures. Include the negative case that
+          must stay quiet and the reason it is benign.
+        done_when:
+          - The spec names a field that would be absent if the behaviour did not happen, and quotes a real event containing it
+          - The rule fires on the crafted positive capture and stays silent on a same-protocol benign capture, with both counts recorded
+          - The false-positive hypothesis names a benign process or service that could produce the same fields, plus a check that separates them
+        sources:
+          - title: MITRE ATT&CK — behaviours worth detecting
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: SigmaHQ — vendor-neutral detection rules
+            url: https://github.com/SigmaHQ/sigma
+            kind: practice
+          - title: Suricata — rules documentation
+            url: https://docs.suricata.io/en/latest/rules/index.html
+            kind: primary
+      - slug: 02-zeek
+        title: Zeek logs as a network ledger
+        day: 2
+        minutes: 90
+        type: build
+        objective: Turn one capture into Zeek logs and answer five questions from the logs alone.
+        build: >-
+          Run Zeek (a package, a container, or try.zeek.org) over a lab-generated
+          or public capture and keep conn, dns, http, ssl, and files logs. Then
+          write a question-to-log index in which every answer cites a uid, a
+          timestamp, and the field that carries the claim.
+        done_when:
+          - conn.log, dns.log, http.log, ssl.log, and files.log exist, and zeek-cut returns one row per connection for a chosen host
+          - Five questions are answered with uid plus field, and one answer requires joining two logs
+          - A benign service that resembles beaconing (NTP, updates, telemetry) is identified in conn.log and excluded with a stated reason
+        sources:
+          - title: Zeek docs — log files
+            url: https://docs.zeek.org/en/current/script-reference/log-files.html
+            kind: primary
+          - title: Zeek docs — current reference
+            url: https://docs.zeek.org/en/current/
+            kind: primary
+          - title: Try Zeek — browser-based practice
+            url: https://try.zeek.org/
+            kind: practice
+      - slug: 03-suricata
+        title: Signature anatomy in one local rule
+        day: 3
+        minutes: 90
+        type: build
+        objective: Write a Suricata rule that detects one behaviour and prove it fires on a positive capture and not on a negative one.
+        build: >-
+          Run Suricata in IDS mode (a package or container) over two captures
+          with a local rule file that matches a synthetic beacon's HTTP user
+          agent or DNS label. Record the eve.json alert and the flow it belongs
+          to, then tighten the rule until the negative capture is silent.
+        done_when:
+          - The rule has an action, a header, and at least two content matches, one constrained by distance or within
+          - suricata -T passes and the positive capture produces exactly one alert with the expected sid
+          - The negative capture with the same protocol but different payload produces zero alerts, and the rule's narrowness is stated
+        sources:
+          - title: Suricata docs — rule format
+            url: https://docs.suricata.io/en/latest/rules/index.html
+            kind: primary
+          - title: Suricata docs — rule metadata
+            url: https://docs.suricata.io/en/latest/rules/meta.html
+            kind: primary
+          - title: Wireshark wiki — sample captures
+            url: https://wiki.wireshark.org/SampleCaptures
+            kind: practice
+      - slug: 04-tuning
+        title: Tuning is a measurement, not a silencer
+        day: 4
+        minutes: 90
+        type: build
+        objective: Cut a noisy rule's alert volume without losing its true positives, and show the evidence for both.
+        build: >-
+          Take one noisy rule, count alerts over a fixed capture set, then apply a
+          threshold, a suppression, or a tighter predicate. Produce a before and
+          after table with kept true positives and sampled suppressed alerts, each
+          with a benign explanation.
+        done_when:
+          - Before and after counts come from the same capture set and the same Suricata or Zeek version
+          - Every suppressed alert class has a sampled event and a benign explanation, not just a count
+          - At least one true positive survives tuning, and removing the suppression makes the alert fire again
+        sources:
+          - title: Suricata docs — global thresholds
+            url: https://docs.suricata.io/en/latest/configuration/global-thresholds.html
+            kind: primary
+          - title: Suricata docs — rule thresholding
+            url: https://docs.suricata.io/en/latest/rules/thresholding.html
+            kind: primary
+          - title: SigmaHQ — rule corpus for comparison
+            url: https://github.com/SigmaHQ/sigma
+            kind: practice
+  - slug: week-2
+    title: PCAP and protocols
+    subtitle: capture, name, request, handshake
+    outcome: Answer a question about a host from a capture you can defend frame by frame.
+    sessions:
+      - slug: 05-pcap-forensics
+        title: Capture handling you can defend
+        day: 5
+        minutes: 90
+        type: build
+        objective: Open a capture as evidence by hashing it, bounding it, describing it, and extracting one object with a chain of custody.
+        build: >-
+          Build a case folder for one PCAP with a sha256 record, a capinfos
+          summary, a protocol hierarchy, a filtered working copy, and one exported
+          object. Every derived file records the command that made it and the hash
+          of its parent.
+        done_when:
+          - The original hash is unchanged after analysis and matches the case note
+          - capinfos records packet count, duration, snaplen, and UTC start time, and one question the file cannot answer is stated
+          - A truncated or edited copy is rejected by hash mismatch, while a byte-identical working copy is accepted with its parent hash recorded
+        sources:
+          - title: NIST SP 800-86 — guide to forensic techniques
+            url: https://csrc.nist.gov/pubs/sp/800/86/final
+            kind: primary
+          - title: Wireshark docs — capinfos
+            url: https://www.wireshark.org/docs/man-pages/capinfos.html
+            kind: primary
+          - title: Netresec — public PCAP files
+            url: https://www.netresec.com/?page=PcapFiles
+            kind: practice
+      - slug: 06-dns
+        title: DNS names carry the story
+        day: 6
+        minutes: 90
+        type: build
+        objective: Reconstruct resolution behaviour from a capture and separate tunneling or DGA-like names from ordinary CDN traffic.
+        build: >-
+          Extract DNS queries and responses into a table, then compute name length,
+          label count, unique subdomain count, and NXDOMAIN ratio per client. Flag
+          one suspicious cluster and one benign high-volume resolver with the
+          fields that distinguish them.
+        done_when:
+          - The table has query name, qtype, rcode, answer count, and client for every DNS packet in the capture
+          - A synthetic tunneling pattern is identified by label length, entropy, or unique-subdomain count, with the threshold stated
+          - A benign CDN or telemetry domain with many lookups is explicitly cleared rather than hidden by the filter
+        sources:
+          - title: RFC 1035 — domain names and implementation
+            url: https://www.rfc-editor.org/rfc/rfc1035.html
+            kind: primary
+          - title: RFC 2181 — DNS clarifications
+            url: https://www.rfc-editor.org/rfc/rfc2181.html
+            kind: primary
+          - title: Malware Traffic Analysis — practice captures
+            url: https://malware-traffic-analysis.net/
+            kind: practice
+      - slug: 07-http
+        title: Rebuild the request, not just the alert
+        day: 7
+        minutes: 90
+        type: build
+        objective: Reconstruct one HTTP conversation from a capture and prove what was sent, returned, and uploaded.
+        build: >-
+          Follow one TCP stream, export its objects, and write a request and
+          response note with method, host, URI, status, content type, length, user
+          agent, and body hash. Include one POST whose body you can describe
+          without guessing.
+        done_when:
+          - The note cites frame numbers for the request line, headers, response status, and first body byte
+          - The exported object hash matches the body length and content type observed in the stream
+          - A compressed or chunked response is decoded correctly, an undecoded body is labelled unknown rather than guessed, and one benign large upload is cleared by destination and timing
+        sources:
+          - title: RFC 9110 — HTTP semantics
+            url: https://www.rfc-editor.org/rfc/rfc9110.html
+            kind: primary
+          - title: Wireshark docs — following streams
+            url: https://www.wireshark.org/docs/wsug_html_chunked/ChAdvFollowStreamSection.html
+            kind: primary
+          - title: Wireshark wiki — sample captures
+            url: https://wiki.wireshark.org/SampleCaptures
+            kind: practice
+      - slug: 08-tls
+        title: TLS metadata without decryption
+        day: 8
+        minutes: 90
+        type: build
+        objective: Describe a TLS client and server from handshake metadata alone, and state what the capture cannot tell you.
+        build: >-
+          Extract SNI, TLS versions, ALPN, and a JA3 or JA4 fingerprint from a
+          capture, plus certificate subject and issuer where the handshake
+          exposes them. Compare one client against a baseline of three, then
+          write the blind spots and the alternative evidence you would need for
+          each.
+        done_when:
+          - Handshake fields come from the ClientHello and ServerHello, with TLS 1.2 certificate fields cited separately by frame number
+          - One anomalous SNI or fingerprint is distinguished from a benign same-version client by at least two fields
+          - The note states two things the encrypted session hides, such as path or response size, and how you would obtain each another way
+        sources:
+          - title: RFC 8446 — TLS 1.3
+            url: https://www.rfc-editor.org/rfc/rfc8446.html
+            kind: primary
+          - title: Wireshark wiki — TLS
+            url: https://wiki.wireshark.org/TLS
+            kind: primary
+          - title: Wireshark wiki — sample captures
+            url: https://wiki.wireshark.org/SampleCaptures
+            kind: practice
+  - slug: week-3
+    title: Architecture
+    subtitle: zones, policy, proxy, sensors
+    outcome: Place controls and sensors so the traffic you care about is actually visible.
+    sessions:
+      - slug: 09-segmentation
+        title: Zones before boxes
+        day: 9
+        minutes: 90
+        type: build
+        objective: Draw a zone map for a lab and enforce one allowed path and one denied path between zones.
+        build: >-
+          A zone table covering assets, trust level, and allowed flows, plus a
+          lab network with two segments built from VMs, containers, or network
+          namespaces and a policy that permits one flow and drops another. Probe
+          both directions and record the deny with its log line.
+        done_when:
+          - The zone table lists every asset, its zone, the reason for each allowed flow, and one benign flow that must not be blocked
+          - The allowed probe succeeds and the denied probe fails with a logged drop on the enforcing host
+          - A flat-network shortcut that would have allowed the denied flow is identified and shown to be absent
+        sources:
+          - title: NIST SP 800-215 — guide to a secure enterprise network landscape
+            url: https://csrc.nist.gov/pubs/sp/800/215/final
+            kind: primary
+          - title: NIST SP 800-41 — firewalls and firewall policy
+            url: https://csrc.nist.gov/pubs/sp/800/41/r1/final
+            kind: primary
+          - title: SANS posters — network security
+            url: https://www.sans.org/posters/?focus-area=network-security
+            kind: practice
+      - slug: 10-firewall
+        title: Default deny, then earn every allow
+        day: 10
+        minutes: 90
+        type: build
+        objective: Build a stateful firewall policy with default drop, explicit allows, and logs that explain each decision.
+        build: >-
+          An nftables ruleset, or a documented equivalent, for a two-zone lab
+          built from VMs, containers, or namespaces, with default drop,
+          established and related traffic, two service allows, and a log prefix
+          per chain. A probe script tests allowed, denied, and stateful return
+          traffic.
+        done_when:
+          - The ruleset validates, the default policy drops an unlisted port while both allowed ports work, and a benign flow resembling the denied probe is allowed by a named rule
+          - Return traffic passes without a broad inbound allow, proven by the conntrack state
+          - Denied probes produce a log line with chain, hook, and prefix, and an allow that is never hit is removed and the test re-run
+        sources:
+          - title: NIST SP 800-41 — guidelines on firewalls
+            url: https://csrc.nist.gov/pubs/sp/800/41/r1/final
+            kind: primary
+          - title: CISA — Cyber Essentials
+            url: https://www.cisa.gov/cyber-essentials
+            kind: primary
+          - title: SANS posters — network security
+            url: https://www.sans.org/posters/?focus-area=network-security
+            kind: practice
+      - slug: 11-proxy
+        title: The proxy sees what the tap cannot
+        day: 11
+        minutes: 90
+        type: build
+        objective: Configure an explicit forward proxy with an allowlist and explain exactly what it can and cannot log.
+        build: >-
+          A proxy such as mitmproxy, Squid, or a small forwarder you write, in
+          front of one client, that allows one destination and blocks another,
+          logs both, and captures the request or CONNECT metadata. Then write the
+          visibility delta against a passive tap, including the cost of TLS
+          interception.
+        done_when:
+          - The allowed request succeeds, the blocked request returns a proxy denial that names the policy, and a benign request resembling the blocked one is allowed by a narrower rule
+          - The proxy log contains client, destination, method, status, and bytes for both cases
+          - The note names one class of traffic the proxy never sees without an agent or interception, and one breakage interception would cause
+        sources:
+          - title: RFC 9110 — HTTP semantics, proxy behaviour
+            url: https://www.rfc-editor.org/rfc/rfc9110.html
+            kind: primary
+          - title: Wireshark wiki — TLS
+            url: https://wiki.wireshark.org/TLS
+            kind: primary
+          - title: SANS posters — network security
+            url: https://www.sans.org/posters/?focus-area=network-security
+            kind: practice
+      - slug: 12-ids-placement
+        title: Placement decides what exists
+        day: 12
+        minutes: 90
+        type: build
+        objective: Choose sensor placement from a traffic matrix and defend the blind spots it creates.
+        build: >-
+          A one-page placement decision with a traffic matrix, tap, SPAN, and
+          inline options, throughput and encryption constraints, and the resulting
+          sensor diagram. Name the traffic that will never be inspected.
+        done_when:
+          - The matrix covers north-south, east-west, and one encrypted path, with estimated peak throughput per link
+          - The chosen placement names the link, capture method, and expected loss mode such as drop, overflow, or none
+          - One alternative placement is rejected with a concrete blind spot or cost, and one benign high-volume flow the chosen sensor will drop is named so the loss is not mistaken for absence
+        sources:
+          - title: NIST SP 800-94 — intrusion detection and prevention
+            url: https://csrc.nist.gov/pubs/sp/800/94/final
+            kind: primary
+          - title: Suricata docs — quickstart and capture setup
+            url: https://docs.suricata.io/en/latest/quickstart.html
+            kind: primary
+          - title: SANS posters — network security
+            url: https://www.sans.org/posters/?focus-area=network-security
+            kind: practice
+  - slug: week-4
+    title: Threat hunting
+    subtitle: hypothesis, beacon, exfil, insider
+    outcome: Run a hypothesis to a finding or a documented negative.
+    sessions:
+      - slug: 13-hunting
+        title: A hunt is a hypothesis with a deadline
+        day: 13
+        minutes: 90
+        type: build
+        objective: Run one hypothesis from data source to finding or documented negative, and leave a hunt log a peer can replay.
+        build: >-
+          A hunt log for one ATT&CK technique against your lab with hypothesis,
+          data sources, query text, time window, results, and the next data you
+          would need. Include both the query and the exact window so a peer can
+          reproduce the result.
+        done_when:
+          - The hypothesis predicts a specific observable, and the query returns that observable or an explained empty set
+          - The negative result is not treated as proof of absence, and the log states the coverage limit
+          - A benign explanation for the loudest hit is tested with a second query and recorded
+        sources:
+          - title: MITRE ATT&CK — techniques and data sources
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: SigmaHQ — rules to adapt into hunts
+            url: https://github.com/SigmaHQ/sigma
+            kind: practice
+          - title: The DFIR Report — real intrusion narratives
+            url: https://thedfirreport.com/
+            kind: practice
+      - slug: 14-c2-hunting
+        title: Beacons have a rhythm
+        day: 14
+        minutes: 90
+        type: build
+        objective: Find a periodic command-and-control channel among ordinary long-lived traffic and quantify its periodicity.
+        build: >-
+          Compute inter-arrival times per source, destination, and port flow, then
+          rank by interval stability and connection count. Identify one synthetic
+          beacon, state its interval and jitter, and explain why two benign
+          periodic flows are not beacons.
+        done_when:
+          - The analysis uses at least three metrics such as count, median interval, and coefficient of variation, and names the window
+          - The beacon interval is recovered within a stated tolerance and the flow is linked to a packet-level artifact
+          - Two benign periodic flows, such as NTP, updates, or health checks, are cleared with reasons rather than ignored
+        sources:
+          - title: ATT&CK — Command and Control tactic
+            url: https://attack.mitre.org/tactics/TA0011/
+            kind: primary
+          - title: ATT&CK — application layer protocol
+            url: https://attack.mitre.org/techniques/T1071/001/
+            kind: primary
+          - title: Malware Traffic Analysis — practice captures
+            url: https://malware-traffic-analysis.net/
+            kind: practice
+      - slug: 15-exfil
+        title: Follow the bytes that leave
+        day: 15
+        minutes: 90
+        type: build
+        objective: Rank hosts by outbound data volume, investigate the top talker, and separate exfiltration from backup or sync.
+        build: >-
+          A byte-accounting table per internal host with bytes out, bytes in,
+          ratio, destinations, and window, then a case note on the top outbound
+          host. Use conn.log or tshark, and state whether the volume is explained.
+        done_when:
+          - The table accounts for at least 95 percent of captured bytes and names the window and capture point
+          - The top host is investigated with at least two independent signals, such as volume, destination, timing, or content
+          - A backup or cloud-sync flow with similar volume is distinguished by destination pattern, schedule, or authentication context
+        sources:
+          - title: ATT&CK — Exfiltration tactic
+            url: https://attack.mitre.org/tactics/TA0010/
+            kind: primary
+          - title: ATT&CK — exfiltration over C2 channel
+            url: https://attack.mitre.org/techniques/T1041/
+            kind: primary
+          - title: Netresec — public PCAP files
+            url: https://www.netresec.com/?page=PcapFiles
+            kind: practice
+      - slug: 16-insider
+        title: Behaviour, not vibes
+        day: 16
+        minutes: 90
+        type: build
+        objective: Build a small baseline of user network behaviour and flag one deviation with a benign alternative.
+        build: >-
+          A per-user baseline from proxy, DNS, and authentication logs over one
+          week, generated in the lab or taken from a synthetic dataset, covering
+          working hours, destinations, volume, and device. Then one anomaly card
+          with the deviation, the baseline, an alternative explanation, and the
+          privacy limit of the data.
+        done_when:
+          - The baseline is computed over a stated window with a minimum sample, and the anomaly exceeds it by a stated factor
+          - The card names one benign explanation and the check that would confirm or kill it
+          - The analysis excludes at least one sensitive data class and says why that exclusion matters
+        sources:
+          - title: CISA — insider threat mitigation
+            url: https://www.cisa.gov/topics/physical-security/insider-threat-mitigation
+            kind: primary
+          - title: NIST SP 800-61 — incident response
+            url: https://csrc.nist.gov/pubs/sp/800/61/r3/final
+            kind: primary
+          - title: SANS posters — detection and response
+            url: https://www.sans.org/posters/?focus-area=detection
+            kind: practice
+  - slug: week-5
+    title: SOC operations
+    subtitle: triage, automation, metrics, intel
+    outcome: Run an alert queue with automation and numbers that survive review.
+    sessions:
+      - slug: 17-triage
+        title: Five alerts, one clock
+        day: 17
+        minutes: 90
+        type: build
+        objective: Take five alerts to written dispositions under a time budget, each backed by an artifact.
+        build: >-
+          A triage log with one row per alert covering restatement, entity,
+          evidence link, benign explanation, discriminating check, disposition,
+          confidence, and elapsed minutes. Use alerts from your own detections or
+          a synthetic set, and end with the one alert worth escalating and the
+          reason a peer could act on.
+        done_when:
+          - Every disposition links a query result, event, or packet frame that a peer can open
+          - Median elapsed time is under fifteen minutes and recorded per alert, including the one that ran long
+          - At least one alert is closed as benign with a check that would have caught the malicious version
+        sources:
+          - title: NIST SP 800-61 — incident response recommendations
+            url: https://csrc.nist.gov/pubs/sp/800/61/r3/final
+            kind: primary
+          - title: SANS posters — incident response
+            url: https://www.sans.org/posters/?focus-area=incident-response
+            kind: practice
+          - title: MITRE ATT&CK — shared vocabulary for what fired
+            url: https://attack.mitre.org/
+            kind: primary
+      - slug: 18-soar
+        title: Automate the boring half
+        day: 18
+        minutes: 90
+        type: build
+        objective: Automate one triage step with an idempotent playbook that fails safely and leaves an audit trail.
+        build: >-
+          A small Python playbook that reads alert JSON, enriches one indicator
+          from a local allow and deny list, applies a decision rule, and writes a
+          ticket record. Include dry-run mode, a timeout, and a failure path that
+          escalates instead of guessing.
+        done_when:
+          - Running twice on the same alert produces one ticket and no duplicate side effects
+          - An unknown or malformed indicator takes the escalate path with the reason logged, while an allowlisted indicator auto-closes and records the matching entry
+          - Every automated decision records the rule version and the input it saw, and a forced timeout leaves no partial write
+        sources:
+          - title: CISA — incident and vulnerability response playbooks
+            url: https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks
+            kind: primary
+          - title: NIST SP 800-61 — incident response recommendations
+            url: https://csrc.nist.gov/pubs/sp/800/61/r3/final
+            kind: primary
+          - title: SigmaHQ — detection logic to automate around
+            url: https://github.com/SigmaHQ/sigma
+            kind: practice
+      - slug: 19-metrics
+        title: Numbers that survive a challenge
+        day: 19
+        minutes: 90
+        type: build
+        objective: Define and compute four SOC metrics from real logs, including one that can be gamed.
+        build: >-
+          A metrics sheet with MTTD, MTTA, MTTR, and false-positive rate, each with
+          definition, data source, formula, window, and one gaming risk. Compute
+          from the triage log and keep the query that produced each number.
+        done_when:
+          - Each metric has a written definition with start and stop events, and its value can be recomputed from the log
+          - At least one metric changes when a single slow alert is removed, and the sensitivity is stated
+          - The false-positive rate states its denominator and names a case where a closure was actually a miss
+        sources:
+          - title: NIST SP 800-61 — incident response measurement
+            url: https://csrc.nist.gov/pubs/sp/800/61/r3/final
+            kind: primary
+          - title: SANS posters — security management
+            url: https://www.sans.org/posters/?focus-area=security-management
+            kind: practice
+          - title: The DFIR Report — timelines to compare against
+            url: https://thedfirreport.com/
+            kind: practice
+      - slug: 20-threat-intel
+        title: Intelligence ages, indicators rot
+        day: 20
+        minutes: 90
+        type: build
+        objective: Turn an indicator feed into scored, expiring matches against your own logs, with a rejection path.
+        build: >-
+          A small pipeline that ingests a public indicator list, normalises type
+          and value, assigns confidence and expiry, matches against Zeek or DNS
+          logs, and rejects malformed or stale entries. Output a match table with
+          the indicator source and age.
+        done_when:
+          - One stale indicator is rejected by expiry and one low-confidence indicator is quarantined but not alerted
+          - A match cites the indicator, the log event, and the match time, and a near match such as differing case or a trailing dot is normalised
+          - A benign shared-hosting address matching a feed is shown with its collision risk rather than auto-escalated
+        sources:
+          - title: CISA — cyber threats and advisories
+            url: https://www.cisa.gov/topics/cyber-threats-and-advisories
+            kind: primary
+          - title: MITRE ATT&CK — groups and software
+            url: https://attack.mitre.org/groups/
+            kind: primary
+          - title: The DFIR Report — indicator context from real cases
+            url: https://thedfirreport.com/
+            kind: practice
+  - slug: week-6
+    title: Proof
+    subtitle: respond, report, exercise, capstone
+    outcome: Take an incident from first alert to a reviewed report and a better detection.
+    sessions:
+      - slug: 21-ir
+        title: Contain without destroying the evidence
+        day: 21
+        minutes: 90
+        type: build
+        objective: Write an incident response runbook for a network intrusion and exercise its first three decisions.
+        build: >-
+          A runbook with detection, scoping, containment, eradication, recovery,
+          and lessons, mapped to NIST SP 800-61. Include a decision table for
+          isolate versus monitor with the evidence cost of each, and a contact and
+          escalation path.
+        done_when:
+          - The runbook names the first three actions with an owner, a time bound, and the evidence each action would destroy
+          - The containment choice is justified for one scenario where isolation loses volatile evidence, and one benign host with similar traffic is kept connected with a reason
+          - A communications trigger and a legal or privacy check are present, and one action is rejected as out of scope
+        sources:
+          - title: NIST SP 800-61 — incident response recommendations
+            url: https://csrc.nist.gov/pubs/sp/800/61/r3/final
+            kind: primary
+          - title: CISA — incident and vulnerability response playbooks
+            url: https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks
+            kind: primary
+          - title: CISA — tabletop exercise packages
+            url: https://www.cisa.gov/resources-tools/services/cisa-tabletop-exercise-packages
+            kind: practice
+      - slug: 22-reporting
+        title: Write the report a stranger can audit
+        day: 22
+        minutes: 90
+        type: build
+        objective: Write an incident report that separates observation, inference, and recommendation, with every claim traceable.
+        build: >-
+          A report from your lab evidence with summary, scope, timeline, what
+          happened, impact, evidence index, confidence, and recommendations. Each
+          timeline row points to an artifact, and each inference is labelled as
+          one.
+        done_when:
+          - Every timeline row has a UTC timestamp, a source artifact, and an observation, with no unlabelled inference
+          - The summary states what is known, what is not, and the confidence, and a reader can reach the supporting artifact in one hop
+          - At least one earlier hypothesis is recorded as rejected with the evidence that killed it
+        sources:
+          - title: NIST SP 800-61 — incident response
+            url: https://csrc.nist.gov/pubs/sp/800/61/r3/final
+            kind: primary
+          - title: NIST SP 800-86 — forensic report and evidence handling
+            url: https://csrc.nist.gov/pubs/sp/800/86/final
+            kind: primary
+          - title: SANS posters — incident response
+            url: https://www.sans.org/posters/?focus-area=incident-response
+            kind: practice
+      - slug: 23-tabletop
+        title: Run the exercise, not just the deck
+        day: 23
+        minutes: 90
+        type: build
+        objective: Facilitate a short tabletop with timed injects and produce an after-action record of decisions and gaps.
+        build: >-
+          A 45-minute tabletop for one network incident with roles, five timed
+          injects, expected decisions, and a scribe template. Run it with peers or
+          solo, then write the after-action with three gaps and one owner each.
+        done_when:
+          - Five injects advance the scenario, one forces a trade-off between containment and evidence, and one benign event ends in a recorded stand-down
+          - The after-action lists decisions actually made, not intended, with timestamps and the role that made them
+          - Three gaps are specific and testable, and one is closed by a change to a detection or runbook
+        sources:
+          - title: CISA — tabletop exercise packages
+            url: https://www.cisa.gov/resources-tools/services/cisa-tabletop-exercise-packages
+            kind: practice
+          - title: NIST SP 800-61 — incident response
+            url: https://csrc.nist.gov/pubs/sp/800/61/r3/final
+            kind: primary
+          - title: CISA — incident and vulnerability response playbooks
+            url: https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks
+            kind: primary
+      - slug: 24-capstone
+        title: Packet to report
+        day: 24
+        minutes: 180
+        type: project
+        objective: Investigate a network incident end to end and deliver a detection, a timeline, and a defensible report.
+        build: >-
+          A complete case on a public or synthetic capture. Scope the evidence,
+          reconstruct the intrusion, write one new detection that catches it,
+          produce a timeline, and deliver a report with an executive summary and a
+          technical appendix. Include the false positive your detection could
+          create and how you ruled it out.
+        done_when:
+          - The timeline reconstructs initial access, command and control, and one lateral or exfiltration step with frame or log citations
+          - The new detection fires on the case capture, stays quiet on a benign baseline, and is tuned with a stated threshold
+          - The report separates observation from inference, states confidence and gaps, and a peer can replay the investigation from the appendix
+        sources:
+          - title: NIST SP 800-61 — incident response
+            url: https://csrc.nist.gov/pubs/sp/800/61/r3/final
+            kind: primary
+          - title: NIST SP 800-86 — forensic techniques
+            url: https://csrc.nist.gov/pubs/sp/800/86/final
+            kind: primary
+          - title: Malware Traffic Analysis — public practice captures
+            url: https://malware-traffic-analysis.net/
+            kind: practice

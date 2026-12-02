@@ -1,0 +1,82 @@
+slug: appsec-quick
+title: AppSec Quick
+tagline: Read the request, reproduce the bug, prove the fix
+description: >
+  Ten sessions on the web contract and the controls that hold it together. You
+  build one small notes app, break it in the ways real applications break, and
+  finish with a reproduced finding, a server-side fix, and a regression test. All
+  practice stays on a local app or an authorised lab you run yourself.
+accent: "#ffc45c"
+language: security
+status: active
+group: Security
+order: 23
+focus: [web, review, remediation]
+track: appsec
+variant: quick
+level: foundation
+prerequisites: [python-quick, networking-quick]
+hours: 18
+outcome: "Review a small web app, reproduce one finding, fix it, and add a regression test."
+capstone: 10-capstone
+weeks:
+  - slug: week-1
+    title: The web contract
+    subtitle: requests, identity, boundaries
+    outcome: Read an exchange, name the missing control, and reproduce a finding in a local app.
+    sessions:
+      - slug: 01-http
+        title: HTTP requests, responses, and state
+        day: 1
+        minutes: 75
+        type: build
+      - slug: 02-auth
+        title: Authentication and sessions
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-injection
+        title: Injection in SQL, shell, and templates
+        day: 3
+        minutes: 75
+        type: build
+      - slug: 04-xss-csrf
+        title: XSS and CSRF
+        day: 4
+        minutes: 75
+        type: build
+      - slug: 05-access-control
+        title: Authorisation and object-level access
+        day: 5
+        minutes: 75
+        type: build
+  - slug: week-2
+    title: Defend and verify
+    subtitle: headers, review, proof
+    outcome: Harden the app, review it with a fixed method, and prove a patch with a test.
+    sessions:
+      - slug: 06-headers
+        title: Secure headers, cookies, and CORS
+        day: 6
+        minutes: 75
+        type: build
+      - slug: 07-supply-chain
+        title: Dependencies, lockfiles, and an SBOM
+        day: 7
+        minutes: 75
+        type: build
+      - slug: 08-code-review
+        title: A repeatable review method
+        day: 8
+        minutes: 75
+        type: build
+      - slug: 09-remediation
+        title: Fixing the sink and proving it
+        day: 9
+        minutes: 75
+        type: build
+      - slug: 10-capstone
+        title: Review and remediate the lab app
+        day: 10
+        minutes: 120
+        type: project

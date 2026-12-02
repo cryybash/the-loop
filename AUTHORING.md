@@ -72,6 +72,12 @@ that does not exist yet is listed under `missing` with a reason, so the gap is
 visible. Remove the reason when the course ships. Run `tools/qa_curriculum.py`
 after any course or roadmap change.
 
+The same file drives the **Tracks** page (`#/tracks`): it groups tracks by
+`school`, shows the quick and deep course side by side, and renders a missing
+course as a dashed gap rather than hiding it. The search palette (`⌘K`) indexes
+course titles as well as sessions, so a learner can jump to a course page
+directly.
+
 ## File layout
 
 Sessions are `NN-slug.md` where `NN` is the **global day number** within the
@@ -253,6 +259,13 @@ Question types: `single`, `multi`, `truefalse`, `short`, `predict`. Every
 question needs an `explanation`. Never add free-text LLM grading. Answer keys
 stay server-side; public GETs never include `answer`, `aliases`, or
 `explanation`. Validate with `tools/qa_learning.py`.
+
+A deep course that ships as a syllabus has no prose body yet, so the loader
+synthesises one with a single `## Build` heading. An inline check for such a
+session uses `after: build`. When prose is added, move the check to a real
+heading such as `the-idea`; `qa_learning.py` fails if `after` names a heading
+that does not exist. Checks are not duplicates of module-test or exam questions:
+the check tests the idea at the point it is taught.
 
 When the recorded attempt cap is used up, the UI offers an unrecorded practice
 run. It uses the same questions and timer but creates no attempt row and cannot

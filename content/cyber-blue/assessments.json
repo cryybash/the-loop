@@ -1,0 +1,970 @@
+{
+  "checks": [],
+  "tests": [
+    {
+      "id": "blx-t1",
+      "kind": "test",
+      "title": "Blue Path — triage and forensics",
+      "weeks": ["week-1", "week-2"],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "blx-t1-q01",
+          "type": "single",
+          "session": "01-soc-triage",
+          "prompt": "An alert fires on a rare parent-child process pair, but the host is a developer workstation with a signed IDE plugin. What is the next step in the triage method?",
+          "options": [
+            "Close the alert as benign because the plugin is signed",
+            "Escalate straight to incident response without further checks",
+            "Find a discriminating check that separates the plugin's normal behaviour from the malicious hypothesis",
+            "Disable the host's network interface"
+          ],
+          "answer": 2,
+          "explanation": "Triage is about separating competing explanations with evidence. A signature lowers prior probability but does not dispose of the alert; the discriminating check is what makes the disposition defensible."
+        },
+        {
+          "id": "blx-t1-q02",
+          "type": "truefalse",
+          "session": "01-soc-triage",
+          "prompt": "A triage record with a disposition but no linked event, query, or screenshot meets the session's evidence bar.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "The bar is that every disposition points at an artifact a peer can open. A bare opinion cannot be reviewed or overturned on evidence."
+        },
+        {
+          "id": "blx-t1-q03",
+          "type": "single",
+          "session": "02-siem-queries",
+          "prompt": "Why should the ten queries in the query pack run over the same 24-hour window?",
+          "options": [
+            "So the backend runs faster",
+            "So hit counts and empty sets are comparable across queries",
+            "Because Sigma requires a fixed window",
+            "To avoid exporting personal data"
+          ],
+          "answer": 1,
+          "explanation": "Different windows make counts incomparable and hide a pivot that moved between queries. A shared window is what lets a colleague compare results."
+        },
+        {
+          "id": "blx-t1-q04",
+          "type": "multi",
+          "session": "02-siem-queries",
+          "prompt": "Which items belong in a query pack entry? Select all that apply.",
+          "options": [
+            "A one-line statement of intent",
+            "What a miss rules out",
+            "The author's home directory path",
+            "An aggregation or threshold where relevant"
+          ],
+          "answer": [0, 1, 3],
+          "explanation": "Intent, the meaning of a miss, and any threshold are what make a query reusable. A local path is noise and a privacy leak."
+        },
+        {
+          "id": "blx-t1-q05",
+          "type": "single",
+          "session": "03-windows-logs",
+          "prompt": "Which Windows logon type represents a network logon such as an SMB session?",
+          "options": ["Type 2", "Type 3", "Type 5", "Type 10"],
+          "answer": 1,
+          "explanation": "Type 2 is interactive at the console, type 3 is network, type 5 is a service, and type 10 is RemoteInteractive over RDP. The type changes the story about who was sitting where."
+        },
+        {
+          "id": "blx-t1-q06",
+          "type": "short",
+          "session": "03-windows-logs",
+          "prompt": "Which Windows security event ID records a successful account logon? Answer with the number only.",
+          "answer": ["4624"],
+          "explanation": "4624 is a successful logon and 4625 is a failure. Reading them as a pair is how a failed-then-success pattern is established."
+        },
+        {
+          "id": "blx-t1-q07",
+          "type": "multi",
+          "session": "04-sysmon",
+          "prompt": "Which are required to validate a Sysmon detection for one technique? Select all that apply.",
+          "options": [
+            "A config that is valid XML and starts Sysmon",
+            "A run of the technique that produces the expected event",
+            "A rule that converts to a backend and fires on that event",
+            "Disabling the audit policy to reduce noise"
+          ],
+          "answer": [0, 1, 2],
+          "explanation": "The loop is config, behaviour, detection. Disabling audit policy removes the evidence the test depends on."
+        },
+        {
+          "id": "blx-t1-q08",
+          "type": "single",
+          "session": "05-network-forensics",
+          "prompt": "How should the beacon interval in a pcap be established?",
+          "options": [
+            "Eyeball the gaps in the packet list",
+            "Compute it from frame timestamps, including jitter",
+            "Count total packets and divide by the capture length",
+            "Use the malware family's published interval"
+          ],
+          "answer": 1,
+          "explanation": "Timestamps are the evidence. Counting packets or trusting a family profile describes a different capture, and eyeballing hides jitter that distinguishes a beacon from a busy client."
+        },
+        {
+          "id": "blx-t1-q09",
+          "type": "single",
+          "session": "06-memory-forensics",
+          "prompt": "A process appears in psscan but not in pslist. What does that most directly suggest?",
+          "options": [
+            "It is a kernel thread",
+            "It was hidden from the active process list, or had already terminated and been unlinked",
+            "It is definitely signed by Microsoft",
+            "The pagefile was disabled"
+          ],
+          "answer": 1,
+          "explanation": "pslist walks the active list; psscan carves pool memory. The difference is a lead, not a verdict, so it still needs corroboration from VADs, handles, or network ownership."
+        },
+        {
+          "id": "blx-t1-q10",
+          "type": "truefalse",
+          "session": "07-disk-forensics",
+          "prompt": "Merging creation and modification times into one column is acceptable because NTFS stores only one timestamp per file.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "NTFS stores modified, accessed, created, and entry-changed times, and each answers a different question. Collapsing them destroys the ordering that exposes a copy or a timestomp."
+        },
+        {
+          "id": "blx-t1-q11",
+          "type": "single",
+          "session": "08-malware-triage",
+          "prompt": "You have a suspicious sample and no sandbox available. What is the safe first step?",
+          "options": [
+            "Run it on your workstation to observe behaviour",
+            "Upload it to an arbitrary public scanner",
+            "Do static triage: confirm the file type from the header, hash it, and inspect strings and imports",
+            "Delete it and close the case"
+          ],
+          "answer": 2,
+          "explanation": "Static triage produces evidence without execution and without handing the sample to a third party. Running it or uploading it to an unknown service are both decisions that need a lab and a data-handling answer first."
+        }
+      ]
+    },
+    {
+      "id": "blx-t2",
+      "kind": "test",
+      "title": "Blue Path — hunting and detection engineering",
+      "weeks": ["week-3", "week-4"],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "blx-t2-q01",
+          "type": "single",
+          "session": "09-threat-hunting",
+          "prompt": "What must a hunting hypothesis contain before the query runs?",
+          "options": [
+            "A named observable and a threshold that would count as a hit",
+            "The name of a likely suspect",
+            "Only the Sigma rule ID",
+            "A thirty-day window"
+          ],
+          "answer": 0,
+          "explanation": "A hypothesis has to be falsifiable. Naming the observable and the threshold in advance stops the analyst from redefining success after seeing the data."
+        },
+        {
+          "id": "blx-t2-q02",
+          "type": "multi",
+          "session": "10-ir-report",
+          "prompt": "Which choices make an incident report usable by a tired on-call engineer? Select all that apply.",
+          "options": [
+            "Every timeline entry cites an artifact ID",
+            "Recommendations are specific, prioritised, and owned by a role",
+            "The executive summary fits in 150 words",
+            "Every raw log line is pasted into the body"
+          ],
+          "answer": [0, 1, 2],
+          "explanation": "Traceability, owned actions, and a short summary are what let a reader act. Pasting raw logs moves the analysis burden back onto the reader."
+        },
+        {
+          "id": "blx-t2-q03",
+          "type": "truefalse",
+          "session": "11-detection-engineering",
+          "prompt": "A detection with a passing malicious fixture but no benign twin can be considered tested.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A rule that matches everything passes the malicious fixture. The benign twin is the half of the test that proves the rule is discriminating."
+        },
+        {
+          "id": "blx-t2-q04",
+          "type": "single",
+          "session": "11-detection-engineering",
+          "prompt": "What makes a detection rule testable in continuous integration?",
+          "options": [
+            "It lives in a ticket with an owner",
+            "A rule file, malicious and benign fixtures, and a runner that asserts match and non-match",
+            "It has a severity label",
+            "It was reviewed in a chat thread"
+          ],
+          "answer": 1,
+          "explanation": "Testability is the presence of executable fixtures and assertions. Ownership and severity are useful metadata but they cannot fail a build when the rule regresses."
+        },
+        {
+          "id": "blx-t2-q05",
+          "type": "multi",
+          "session": "12-sigma",
+          "prompt": "Which are real semantic risks when converting a Sigma rule to a backend? Select all that apply.",
+          "options": [
+            "Field names differ between products",
+            "Case sensitivity differs between backends",
+            "Wildcard and regex behaviour differs",
+            "The ATT&CK technique ID changes with the backend"
+          ],
+          "answer": [0, 1, 2],
+          "explanation": "Backends rename fields and treat case and wildcards differently, so the same Sigma source can mean something narrower or broader. The ATT&CK ID is metadata and does not change."
+        },
+        {
+          "id": "blx-t2-q06",
+          "type": "single",
+          "session": "13-detection-tuning",
+          "prompt": "Tuning removes ninety percent of false positives but also stops matching a known malicious variant. What is the correct record?",
+          "options": [
+            "Ship it and say nothing",
+            "Document the missed variant and accept or reject the trade-off in writing",
+            "Delete the malicious fixture so the test passes",
+            "Lower the rule severity"
+          ],
+          "answer": 1,
+          "explanation": "Every tuning change buys quiet with blindness. Naming the missed variant and recording the decision is what makes the trade-off reviewable; hiding it turns a known gap into an unknown one."
+        },
+        {
+          "id": "blx-t2-q07",
+          "type": "single",
+          "session": "14-atomic-testing",
+          "prompt": "What makes an atomic validation verdict defensible?",
+          "options": [
+            "The analyst remembers seeing an alert",
+            "The query, its result count, and the execution window",
+            "The atomic test's name alone",
+            "A screenshot of a terminal with no timestamp"
+          ],
+          "answer": 1,
+          "explanation": "The verdict must be reproducible from the record. Query, count, and window let a reviewer rerun the same check against the same export."
+        },
+        {
+          "id": "blx-t2-q08",
+          "type": "truefalse",
+          "session": "14-atomic-testing",
+          "prompt": "An atomic that leaves a scheduled task behind can be ignored because the lab VM is disposable.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A leftover task can fire later and contaminate the next test, and it is exactly the persistence behaviour a detection should catch. The revert is part of the test, not optional cleanup."
+        }
+      ]
+    },
+    {
+      "id": "blx-t3",
+      "kind": "test",
+      "title": "Blue Path — DFIR depth, hunting, and response",
+      "weeks": ["week-5", "week-6"],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "blx-t3-q01",
+          "type": "single",
+          "session": "15-timeline",
+          "prompt": "Two events carry the same timestamp. What makes their order in the super-timeline defensible?",
+          "options": [
+            "The order the files were read in",
+            "A tie-break rule written down before the sort",
+            "Alphabetical order of the hostnames",
+            "The analyst's recollection of the incident"
+          ],
+          "answer": 1,
+          "explanation": "Identical timestamps are common at second or millisecond resolution. A stated tie-break, such as source precedence, makes the ordering a method rather than an accident of file order."
+        },
+        {
+          "id": "blx-t3-q02",
+          "type": "truefalse",
+          "session": "15-timeline",
+          "prompt": "Rows with unparseable timestamps should be dropped so the timeline stays clean.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Dropping them hides a data-quality problem and can remove the very event that explains a gap. They belong in a rejected list with a reason."
+        },
+        {
+          "id": "blx-t3-q03",
+          "type": "multi",
+          "session": "16-artifacts",
+          "prompt": "Which artefacts can support a claim that a program executed? Select all that apply.",
+          "options": [
+            "A Prefetch entry",
+            "A systemd unit start recorded in the journal",
+            "A registry UserAssist or Run-key entry",
+            "A file's creation timestamp on its own"
+          ],
+          "answer": [0, 1, 2],
+          "explanation": "Prefetch, service start records, and execution or persistence registry keys all encode execution or intent. A creation time alone records that a file appeared, which a copy also does."
+        },
+        {
+          "id": "blx-t3-q04",
+          "type": "single",
+          "session": "16-artifacts",
+          "prompt": "Prefetch is absent on a Windows host. What can you conclude?",
+          "options": [
+            "No program ever ran",
+            "Execution may have happened; Prefetch can be disabled, cleared, or unavailable on the volume, so absence is not proof",
+            "The host must be running Linux",
+            "The attacker deleted every file on disk"
+          ],
+          "answer": 1,
+          "explanation": "Absence of an artefact is absence of evidence, not evidence of absence. The correct next move is to name the artefact's prerequisites and find a second source."
+        },
+        {
+          "id": "blx-t3-q05",
+          "type": "single",
+          "session": "17-cloud-logs",
+          "prompt": "A ConsoleLogin succeeds from a new country four minutes after a login from another country, but both come through a shared NAT egress. What is the sound first conclusion?",
+          "options": [
+            "Certain account takeover",
+            "Geolocation is weak identity evidence; check user agent, MFA result, and the actions that followed",
+            "Ignore it because NAT explains everything",
+            "Disable every account in the tenant"
+          ],
+          "answer": 1,
+          "explanation": "IP geolocation follows the egress, not the person. The discriminating evidence is the user agent, MFA outcome, session name, and whether the actions match the principal's normal pattern."
+        },
+        {
+          "id": "blx-t3-q06",
+          "type": "multi",
+          "session": "17-cloud-logs",
+          "prompt": "Which fields help separate a CI automation from a human cloud session? Select all that apply.",
+          "options": [
+            "User agent",
+            "Assumed-role or session name",
+            "Source IP address alone",
+            "Action pattern and schedule"
+          ],
+          "answer": [0, 1, 3],
+          "explanation": "User agent, session identity, and timing pattern describe the actor. A source IP alone is shared by NAT, proxies, and whole CI fleets."
+        },
+        {
+          "id": "blx-t3-q07",
+          "type": "single",
+          "session": "18-container-forensics",
+          "prompt": "What must be captured before a container is restarted or deleted?",
+          "options": [
+            "Only the image name",
+            "Image digest, container ID, logs, config, and a filesystem diff or export",
+            "The pod YAML alone",
+            "A screenshot of the dashboard"
+          ],
+          "answer": 1,
+          "explanation": "A restart destroys the writable layer and the live process state. The digest and ID anchor provenance; logs, config, and the exported filesystem are the evidence that will not survive."
+        },
+        {
+          "id": "blx-t3-q08",
+          "type": "truefalse",
+          "session": "19-hypothesis-hunting",
+          "prompt": "A hunt that finds nothing is complete even if it never records which data sources were missing.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A null result is only meaningful relative to coverage. Without the data gaps, nobody can tell a clean environment from a blind one."
+        },
+        {
+          "id": "blx-t3-q09",
+          "type": "single",
+          "session": "20-lateral-hunting",
+          "prompt": "Which combination best supports a claim of SMB lateral movement?",
+          "options": [
+            "A single type 3 logon",
+            "A type 3 logon plus admin-share access or service creation on the target",
+            "A DNS query for the target host",
+            "A firewall allow entry"
+          ],
+          "answer": 1,
+          "explanation": "One network logon is normal in most estates. Pairing it with an administrative action on the target is what turns a connection into movement."
+        },
+        {
+          "id": "blx-t3-q10",
+          "type": "multi",
+          "session": "20-lateral-hunting",
+          "prompt": "Which conditions defeat fixed-interval beacon detection? Select all that apply.",
+          "options": [
+            "Jitter added to the sleep",
+            "Random subdomains over DNS",
+            "Long sleep intervals with few samples",
+            "The beacon using TCP rather than UDP"
+          ],
+          "answer": [0, 1, 2],
+          "explanation": "Jitter, domain randomisation, and sparse samples all break a mean-interval threshold. The transport protocol alone does not; the timing logic can read TCP timestamps just as well."
+        },
+        {
+          "id": "blx-t3-q11",
+          "type": "short",
+          "session": "20-lateral-hunting",
+          "prompt": "Which Zeek log records connection summaries with timestamps, addresses, ports, and byte counts? Answer with the file name.",
+          "answer": ["conn.log"],
+          "explanation": "conn.log is the connection summary that most network hunts start from. Protocol logs such as dns.log or http.log add the content that conn.log deliberately omits."
+        },
+        {
+          "id": "blx-t3-q12",
+          "type": "single",
+          "session": "21-ir-command",
+          "prompt": "What makes a shift handover usable by an incoming incident commander?",
+          "options": [
+            "It summarises the day's activity",
+            "A new commander can act from it without asking a question",
+            "It lists every raw log line",
+            "It is delivered verbally only"
+          ],
+          "answer": 1,
+          "explanation": "The handover is an operational document: current state, decisions, open questions, and next actions. If the new commander needs a conversation to act, the document failed."
+        },
+        {
+          "id": "blx-t3-q13",
+          "type": "single",
+          "session": "22-containment",
+          "prompt": "Before isolating a host, what must be recorded?",
+          "options": [
+            "The vendor ticket number",
+            "The evidence the action makes harder to collect and the business blast radius",
+            "The analyst's name only",
+            "Nothing; speed matters more"
+          ],
+          "answer": 1,
+          "explanation": "Isolation can destroy volatile state and cut off a revenue service. Writing the evidence cost and blast radius before acting is what makes the decision reviewable rather than reactive."
+        },
+        {
+          "id": "blx-t3-q14",
+          "type": "single",
+          "session": "23-metrics",
+          "prompt": "Mean time to respond improves after analysts close tickets faster, but repeat incidents rise. What does that indicate?",
+          "options": [
+            "The metric is healthy",
+            "The metric is being gamed and needs a paired outcome measure",
+            "Incidents are genuinely down",
+            "Nothing useful can be concluded"
+          ],
+          "answer": 1,
+          "explanation": "A speed metric with no outcome pair rewards closure, not resolution. Pairing it with recurrence or reopened-incident rate is what keeps the number honest."
+        }
+      ]
+    },
+    {
+      "id": "blx-t4",
+      "kind": "test",
+      "title": "Blue Path — prove it",
+      "weeks": ["week-7"],
+      "pass": 0.8,
+      "minutes": 20,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "blx-t4-q01",
+          "type": "single",
+          "session": "24-purple-team",
+          "prompt": "A rule fires only when the atomic's unique filename appears in the command line. How should that be classified?",
+          "options": [
+            "Covered",
+            "A brittle emulation artefact, not coverage of the behaviour",
+            "No data",
+            "Rule broken"
+          ],
+          "answer": 1,
+          "explanation": "The rule detects the test harness, not the technique. A real adversary can rename the file, so the iteration must continue with a behaviour-based selection."
+        },
+        {
+          "id": "blx-t4-q02",
+          "type": "multi",
+          "session": "24-purple-team",
+          "prompt": "Which are valid purple-team gap classes? Select all that apply.",
+          "options": [
+            "No data",
+            "Data not logged",
+            "Rule missing",
+            "Rule broken"
+          ],
+          "answer": [0, 1, 2, 3],
+          "explanation": "The four classes separate a collection problem from a logging problem from a detection problem, and each demands a different fix. Leaving the gap as detection failed hides which one applies."
+        },
+        {
+          "id": "blx-t4-q03",
+          "type": "single",
+          "session": "25-evidence",
+          "prompt": "A file's SHA-256 matches after transfer to the evidence store. What does that prove?",
+          "options": [
+            "Who created the file",
+            "That the copy is byte-identical to what was acquired",
+            "That the file is benign",
+            "That the chain of custody is complete"
+          ],
+          "answer": 1,
+          "explanation": "A hash proves integrity of the bytes, not authorship, intent, or completeness of the paperwork. Those need separate evidence."
+        },
+        {
+          "id": "blx-t4-q04",
+          "type": "truefalse",
+          "session": "25-evidence",
+          "prompt": "Re-hashing a file after modifying it and updating the manifest preserves chain of custody.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "That overwrites the record that proves the change happened. The correct response is to detect the mismatch, quarantine the file, and document the deviation."
+        },
+        {
+          "id": "blx-t4-q05",
+          "type": "short",
+          "session": "25-evidence",
+          "prompt": "Which command verifies a manifest of SHA-256 digests and file paths? Answer with the command and flag.",
+          "answer": ["sha256sum -c"],
+          "explanation": "sha256sum -c reads the manifest and reports OK or FAILED per file. It depends on relative paths that still resolve, which is why the manifest is written for a stranger."
+        },
+        {
+          "id": "blx-t4-q06",
+          "type": "single",
+          "session": "26-tabletop",
+          "prompt": "A tabletop ends with no disagreement and no failed decision. What should the facilitator do?",
+          "options": [
+            "Declare the plan validated",
+            "Add a harder inject that breaks the plan and rerun the decision point",
+            "Cancel the exercise programme",
+            "Remove the discussion log"
+          ],
+          "answer": 1,
+          "explanation": "A smooth exercise tested the briefing, not the plan. Injecting a failure is how the exercise finds the missing contact, authority, or dependency."
+        },
+        {
+          "id": "blx-t4-q07",
+          "type": "multi",
+          "session": "26-tabletop",
+          "prompt": "Which tabletop findings are verifiable? Select all that apply.",
+          "options": [
+            "The finance share restore test fails",
+            "The on-call contact list is six months stale",
+            "Communication could be improved",
+            "No one can name who declares a severity-one incident"
+          ],
+          "answer": [0, 1, 3],
+          "explanation": "A verifiable finding names an observable state that can be rechecked. Communication could be improved is an opinion without an owner, test, or pass condition."
+        },
+        {
+          "id": "blx-t4-q08",
+          "type": "single",
+          "session": "27-report-review",
+          "prompt": "A report is well written, but one timeline timestamp contradicts the underlying artefact. What is the verdict?",
+          "options": [
+            "Pass with a note",
+            "Fail the quality bar until the contradiction is resolved",
+            "Delete the timeline section",
+            "Publish it and correct later"
+          ],
+          "answer": 1,
+          "explanation": "A report's value is that its claims survive checking. One contradicted timestamp undermines every other untested claim, so it is a must-fix, not a style note."
+        },
+        {
+          "id": "blx-t4-q09",
+          "type": "truefalse",
+          "session": "27-report-review",
+          "prompt": "A review that returns no findings is acceptable without evidence that the checklist was run.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "No findings is a claim about the review as much as the report. Without the completed checklist there is no way to distinguish a clean report from an unperformed review."
+        },
+        {
+          "id": "blx-t4-q10",
+          "type": "single",
+          "session": "28-capstone",
+          "prompt": "What makes a claim in the capstone report reproducible by a reviewer?",
+          "options": [
+            "A confident narrative voice",
+            "An evidence ID that resolves to an artifact and a command or record locator",
+            "An ATT&CK technique name",
+            "A long appendix"
+          ],
+          "answer": 1,
+          "explanation": "Reproducibility is a path from claim to bytes and back. The evidence ID plus a locator lets a reviewer rerun the check; confidence and technique labels do not."
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "blx-final",
+    "kind": "exam",
+    "title": "Blue Team / DFIR Path — final",
+    "pass": 0.8,
+    "minutes": 70,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "blx-final-q01",
+        "type": "single",
+        "session": "01-soc-triage",
+        "prompt": "What is the primary output of triage?",
+        "options": [
+          "A closed ticket for every alert",
+          "A disposition backed by an artifact, with escalation where the evidence demands it",
+          "A new detection rule for every alert",
+          "A full forensic image of every host"
+        ],
+        "answer": 1,
+        "explanation": "Triage decides benign or escalate and shows its work. Closing everything and imaging everything are both ways to avoid the decision."
+      },
+      {
+        "id": "blx-final-q02",
+        "type": "single",
+        "session": "02-siem-queries",
+        "prompt": "A query in the pack returns zero rows. What should the pack say about it?",
+        "options": [
+          "Nothing, because there is no result",
+          "What the empty set rules out, given the data source and window",
+          "That the query is broken",
+          "That the environment is clean"
+        ],
+        "answer": 1,
+        "explanation": "An empty result is only meaningful with its scope. Stating what a miss rules out prevents both false reassurance and silent data gaps."
+      },
+      {
+        "id": "blx-final-q03",
+        "type": "single",
+        "session": "03-windows-logs",
+        "prompt": "Which logon type corresponds to RemoteInteractive, typically RDP?",
+        "options": ["Type 2", "Type 3", "Type 5", "Type 10"],
+        "answer": 3,
+        "explanation": "Type 10 is RemoteInteractive. Confusing it with type 3 changes the story from a network service logon to a person at a remote desktop."
+      },
+      {
+        "id": "blx-final-q04",
+        "type": "multi",
+        "session": "04-sysmon",
+        "prompt": "Which Sysmon events would a process-creation detection for a living-off-the-land technique need? Select all that apply.",
+        "options": [
+          "Process creation with the command line",
+          "Network connection, if the technique calls out",
+          "Every file write on the volume",
+          "Every registry key set"
+        ],
+        "answer": [0, 1],
+        "explanation": "Match collection to the behaviour the rule reasons about. Collecting every file and registry event adds cost and noise without adding a field the rule uses."
+      },
+      {
+        "id": "blx-final-q05",
+        "type": "single",
+        "session": "05-network-forensics",
+        "prompt": "What pins a downloaded payload to a specific moment in a pcap?",
+        "options": [
+          "The file name in the URL",
+          "The exported object's hash plus the frame number and UTC timestamp",
+          "The destination port",
+          "The total capture size"
+        ],
+        "answer": 1,
+        "explanation": "The hash identifies the bytes and the frame plus timestamp locate them in the capture. A URL name can lie and a port says nothing about the object."
+      },
+      {
+        "id": "blx-final-q06",
+        "type": "single",
+        "session": "06-memory-forensics",
+        "prompt": "Why is a memory image hashed before analysis?",
+        "options": [
+          "To compress it",
+          "To record integrity and provenance so another examiner can verify the same image",
+          "To make Volatility run faster",
+          "To decrypt it"
+        ],
+        "answer": 1,
+        "explanation": "The hash ties the findings to the exact bytes analysed. Without it, a finding cannot be distinguished from a result on a different or modified image."
+      },
+      {
+        "id": "blx-final-q07",
+        "type": "truefalse",
+        "session": "07-disk-forensics",
+        "prompt": "If all four MACB timestamps match, the file was certainly created at that time and never copied.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Copies, archives, and timestomping tools can produce matching timestamps. The pattern is a hypothesis, and it needs corroboration from the file system or other artefacts."
+      },
+      {
+        "id": "blx-final-q08",
+        "type": "single",
+        "session": "08-malware-triage",
+        "prompt": "How is a file's true type confirmed during static triage?",
+        "options": [
+          "From the extension",
+          "From the magic bytes or header structure",
+          "From the file size",
+          "From the directory it was found in"
+        ],
+        "answer": 1,
+        "explanation": "Extensions are attacker-controlled and often absent. The header is what the loader will actually interpret."
+      },
+      {
+        "id": "blx-final-q09",
+        "type": "single",
+        "session": "09-threat-hunting",
+        "prompt": "What distinguishes a hunt from an alert investigation?",
+        "options": [
+          "A hunt starts from a hypothesis rather than a fired alert",
+          "A hunt always runs for thirty days",
+          "A hunt never produces a detection rule",
+          "A hunt only uses network data"
+        ],
+        "answer": 0,
+        "explanation": "Hunting is proactive and hypothesis-driven; alert investigation is reactive and alert-driven. Either can end in a rule, and either can use any data source."
+      },
+      {
+        "id": "blx-final-q10",
+        "type": "single",
+        "session": "10-ir-report",
+        "prompt": "What must every timeline entry in an incident report cite?",
+        "options": [
+          "The analyst's confidence",
+          "An artifact ID that resolves to evidence",
+          "The ATT&CK technique only",
+          "The ticket number only"
+        ],
+        "answer": 1,
+        "explanation": "The artifact ID is the chain from claim to evidence. Confidence and technique labels add context but cannot be checked against the case folder."
+      },
+      {
+        "id": "blx-final-q11",
+        "type": "single",
+        "session": "11-detection-engineering",
+        "prompt": "Why does a detection rule need a retirement condition?",
+        "options": [
+          "To satisfy the rule format",
+          "So a rule that no longer earns its maintenance cost is removed deliberately rather than lingering",
+          "To make it convert to more backends",
+          "To avoid writing tests"
+        ],
+        "answer": 1,
+        "explanation": "Rules accumulate and rot as data sources and techniques change. A stated retirement condition turns deletion into a planned decision instead of an accident or a permanent cost."
+      },
+      {
+        "id": "blx-final-q12",
+        "type": "multi",
+        "session": "12-sigma",
+        "prompt": "Which statements about Sigma are true? Select all that apply.",
+        "options": [
+          "It is a vendor-neutral rule format",
+          "Backends convert it to product-specific queries",
+          "It executes directly on endpoints without a backend",
+          "Rules can carry ATT&CK technique tags"
+        ],
+        "answer": [0, 1, 3],
+        "explanation": "Sigma is a source format, not an agent. It is converted into a backend query language and can carry ATT&CK metadata for coverage mapping."
+      },
+      {
+        "id": "blx-final-q13",
+        "type": "single",
+        "session": "13-detection-tuning",
+        "prompt": "What is a baseline for in detection tuning?",
+        "options": [
+          "Proving the rule is perfect",
+          "Establishing normal volume and pattern so a change can be measured",
+          "Replacing the need for a benign twin",
+          "Making every alert critical"
+        ],
+        "answer": 1,
+        "explanation": "Without a baseline there is no denominator: a hundred hits a day means nothing unless normal is known. The baseline is the comparison that makes tuning an argument from data."
+      },
+      {
+        "id": "blx-final-q14",
+        "type": "single",
+        "session": "14-atomic-testing",
+        "prompt": "Why snapshot the lab VM before running an Atomic Red Team test?",
+        "options": [
+          "To make the test faster",
+          "To restore a known-good state and remove persistence or other leftovers before the next test",
+          "To hide the test from the detection",
+          "Because the atomic requires it"
+        ],
+        "answer": 1,
+        "explanation": "Atomics change the host: scheduled tasks, services, files, registry keys. A snapshot guarantees the next result is not contaminated by the previous run."
+      },
+      {
+        "id": "blx-final-q15",
+        "type": "single",
+        "session": "15-timeline",
+        "prompt": "Why normalize every source to UTC in a super-timeline?",
+        "options": [
+          "UTC is more precise than local time",
+          "It removes offset ambiguity so events from different sources can be ordered",
+          "It hides the host's timezone",
+          "It is required by plaso"
+        ],
+        "answer": 1,
+        "explanation": "Local timestamps without an offset cannot be compared across hosts and zones. UTC with the conversion recorded is what makes ordering defensible."
+      },
+      {
+        "id": "blx-final-q16",
+        "type": "multi",
+        "session": "16-artifacts",
+        "prompt": "Which artefacts can indicate persistence? Select all that apply.",
+        "options": [
+          "A registry Run key",
+          "A systemd timer",
+          "A user crontab entry",
+          "A Prefetch entry for a signed installer"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "Run keys, systemd timers, and crontab entries are persistence mechanisms. Prefetch records execution and says nothing about surviving a reboot."
+      },
+      {
+        "id": "blx-final-q17",
+        "type": "single",
+        "session": "17-cloud-logs",
+        "prompt": "Which of these is an authorization event rather than an authentication event?",
+        "options": [
+          "A successful console sign-in",
+          "A failed sign-in with a bad password",
+          "A policy attachment that grants a role new permissions",
+          "An MFA challenge"
+        ],
+        "answer": 2,
+        "explanation": "Authentication establishes who is calling; authorization decides what they may do. A policy attachment is a change to permissions and belongs on the authorization side of the timeline."
+      },
+      {
+        "id": "blx-final-q18",
+        "type": "single",
+        "session": "18-container-forensics",
+        "prompt": "Why record an image digest rather than only its tag?",
+        "options": [
+          "Tags are shorter",
+          "Tags are mutable and can be repointed to different bytes",
+          "Digests are easier to type",
+          "Digests hide the registry name"
+        ],
+        "answer": 1,
+        "explanation": "A tag is a moving label; the digest identifies exact content. Evidence that names only a tag cannot prove which image ran."
+      },
+      {
+        "id": "blx-final-q19",
+        "type": "truefalse",
+        "session": "19-hypothesis-hunting",
+        "prompt": "The decision rule for a hunt can be written after seeing the query results.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Writing the threshold afterwards lets the analyst fit the rule to whatever appeared. The decision rule must exist before execution so the result can genuinely falsify the hypothesis."
+      },
+      {
+        "id": "blx-final-q20",
+        "type": "single",
+        "session": "20-lateral-hunting",
+        "prompt": "Which single signal is weakest on its own as evidence of lateral movement?",
+        "options": [
+          "A type 3 network logon from an internal host",
+          "Service creation on the target immediately after that logon",
+          "Access to an administrative share by the same account",
+          "A new scheduled task created remotely"
+        ],
+        "answer": 0,
+        "explanation": "Internal network logons happen constantly through file shares, backups, and management tools. The administrative action paired with the logon is what carries the weight."
+      },
+      {
+        "id": "blx-final-q21",
+        "type": "single",
+        "session": "21-ir-command",
+        "prompt": "What belongs in an incident decision-log entry?",
+        "options": [
+          "Only the decision",
+          "Time, decision, owner, the evidence that triggered it, and the condition that would reverse it",
+          "The names of everyone in the channel",
+          "A copy of every alert"
+        ],
+        "answer": 1,
+        "explanation": "The log exists so a later reader can audit why the response moved. Time, owner, evidence, and reversal condition make the decision reproducible and correctable."
+      },
+      {
+        "id": "blx-final-q22",
+        "type": "single",
+        "session": "22-containment",
+        "prompt": "What is the first question when choosing between host isolation and account disable?",
+        "options": [
+          "Which is faster to type",
+          "What evidence and business dependency each option affects",
+          "Which one the attacker expects",
+          "Which one needs no rollback"
+        ],
+        "answer": 1,
+        "explanation": "Both actions can work; they differ in what they destroy and who they cut off. Naming those effects before acting is the decision, and the speed follows from it."
+      },
+      {
+        "id": "blx-final-q23",
+        "type": "multi",
+        "session": "23-metrics",
+        "prompt": "Which are detection or response metrics rather than activity counts? Select all that apply.",
+        "options": [
+          "Mean time to detect",
+          "False-positive rate or precision",
+          "Technique coverage with evidence",
+          "Number of rules in the repository"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "Time to detect, precision, and evidenced coverage describe capability. Rule count describes inventory and grows even when detection gets worse."
+      },
+      {
+        "id": "blx-final-q24",
+        "type": "single",
+        "session": "24-purple-team",
+        "prompt": "A rule is syntactically valid but matches a field the backend does not populate. Which gap class is that?",
+        "options": [
+          "No data",
+          "Data not logged",
+          "Rule missing",
+          "Rule broken"
+        ],
+        "answer": 3,
+        "explanation": "The rule exists but cannot fire as written, which is a rule defect rather than a collection or logging gap. Classifying it correctly points the fix at the rule and its field mapping."
+      },
+      {
+        "id": "blx-final-q25",
+        "type": "single",
+        "session": "25-evidence",
+        "prompt": "What must an acquisition note record?",
+        "options": [
+          "Only the file name",
+          "Who acquired it, when, from where, with which tool and version, and the hash at acquisition",
+          "The analyst's opinion of the case",
+          "The final report conclusion"
+        ],
+        "answer": 1,
+        "explanation": "Provenance is the point of the note. Without tool, version, time, and source, a later examiner cannot judge whether the acquisition was sound or repeat it."
+      },
+      {
+        "id": "blx-final-q26",
+        "type": "truefalse",
+        "session": "26-tabletop",
+        "prompt": "Attendance is sufficient evidence that a tabletop exercised the plan.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "An exercise is measured by decisions taken, disagreements surfaced, and gaps found. A room full of people who agreed with everything tested nothing."
+      },
+      {
+        "id": "blx-final-q27",
+        "type": "single",
+        "session": "27-report-review",
+        "prompt": "Which review finding is must-fix before release?",
+        "options": [
+          "A stylistic preference about heading order",
+          "A factual claim with no supporting artifact",
+          "A recommendation that could be worded more strongly",
+          "A missing appendix glossary"
+        ],
+        "answer": 1,
+        "explanation": "An unsupported claim is the failure mode the report exists to prevent. Style and emphasis can wait; an untraceable assertion cannot ship."
+      },
+      {
+        "id": "blx-final-q28",
+        "type": "single",
+        "session": "28-capstone",
+        "prompt": "What must happen to the benign event injected at the same time as the intrusion?",
+        "options": [
+          "It is deleted from the timeline",
+          "It is explicitly excluded with evidence and a stated reason",
+          "It is reported as part of the intrusion",
+          "It is ignored because it is benign"
+        ],
+        "answer": 1,
+        "explanation": "A coincident benign event is a test of discrimination. Excluding it silently is indistinguishable from missing it; the package has to show the check and the reason."
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+slug: c-quick
+title: C Quick
+tagline: Ten sessions from a blank file to a working tool
+description: >
+  Learn the C that small tools are actually made of: the compiler pipeline,
+  types and sizes, pointers, arrays and strings, structs, heap memory, files,
+  debuggers, and tests. Every session produces a program that compiles clean
+  under `-Wall -Wextra -Werror`, and the last one ships a log summariser you
+  can point at a real file.
+accent: "#f0a868"
+language: c
+status: active
+group: Systems
+order: 3
+focus: [compilation, memory, debugging]
+track: c-systems
+variant: quick
+level: foundation
+prerequisites: []
+hours: 18
+outcome: "Write, compile, debug, and test a small C tool from a blank file."
+capstone: 10-capstone
+weeks:
+  - slug: week-1
+    title: The language under the hood
+    subtitle: compiler, types, memory
+    outcome: Explain how source becomes a running program and where its data lives.
+    sessions:
+      - slug: 01-compilation
+        title: From source to executable
+        day: 1
+        minutes: 75
+        type: build
+      - slug: 02-types
+        title: Types, sizes, and ranges
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-pointers
+        title: Pointers and indirection
+        day: 3
+        minutes: 75
+        type: build
+      - slug: 04-arrays
+        title: Arrays, strings, and bounds
+        day: 4
+        minutes: 75
+        type: build
+      - slug: 05-structs
+        title: Structs and data layout
+        day: 5
+        minutes: 75
+        type: build
+  - slug: week-2
+    title: Make it a tool
+    subtitle: files, debug, test
+    outcome: Build, debug, and test a small tool that reads real input.
+    sessions:
+      - slug: 06-memory
+        title: Stack, heap, and malloc
+        day: 6
+        minutes: 75
+        type: build
+      - slug: 07-files
+        title: Files and streams
+        day: 7
+        minutes: 75
+        type: build
+      - slug: 08-debugging
+        title: gdb and sanitizers
+        day: 8
+        minutes: 75
+        type: build
+      - slug: 09-testing
+        title: A small test harness
+        day: 9
+        minutes: 75
+        type: build
+      - slug: 10-capstone
+        title: "Ship the tool: a log summariser"
+        day: 10
+        minutes: 120
+        type: project

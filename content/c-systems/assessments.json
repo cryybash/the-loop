@@ -1,0 +1,581 @@
+{
+  "checks": [],
+  "tests": [
+    {
+      "id": "csy-t1",
+      "kind": "test",
+      "title": "Module 1 — The machine and memory",
+      "weeks": ["week-1", "week-2"],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "csy-t1-q01",
+          "type": "single",
+          "session": "01-compilation",
+          "prompt": "Which file does the compiler hand to the assembler?",
+          "options": [".i", ".s", ".o", ".so"],
+          "answer": 1,
+          "explanation": "Preprocessing produces `.i`, compilation produces assembly in `.s`, and the assembler turns that into the `.o` object file. A `.so` is a linked shared object."
+        },
+        {
+          "id": "csy-t1-q02",
+          "type": "truefalse",
+          "session": "02-types",
+          "prompt": "`sizeof(long)` is 8 bytes on every 64-bit platform.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "LP64 systems such as Linux x86-64 use 8-byte longs, but LLP64 systems such as 64-bit Windows keep `long` at 4 bytes. The C standard only guarantees at least 32 bits."
+        },
+        {
+          "id": "csy-t1-q03",
+          "type": "single",
+          "session": "03-control-flow",
+          "prompt": "C passes arguments by value. Which change lets a function modify the caller's `int`?",
+          "options": [
+            "Pass a pointer to the `int`",
+            "Declare the parameter as `int&`",
+            "Return the new value and ignore it",
+            "Declare the parameter `register int`"
+          ],
+          "answer": 0,
+          "explanation": "The function needs the address of the caller's object, so the parameter is an `int *` and the body writes through it. C has no reference parameters, and returning a value does not touch the caller's variable."
+        },
+        {
+          "id": "csy-t1-q04",
+          "type": "single",
+          "session": "04-arrays-strings",
+          "prompt": "Inside a function, what does `sizeof` report for a parameter declared `int a[10]`?",
+          "options": [
+            "40 bytes on a 32-bit-int machine",
+            "The size of a pointer",
+            "10, the declared element count",
+            "0, because the array decayed"
+          ],
+          "answer": 1,
+          "explanation": "An array parameter is adjusted to a pointer, so `sizeof a` is the pointer size. The length is lost unless it is passed separately or carried by a sentinel."
+        },
+        {
+          "id": "csy-t1-q05",
+          "type": "multi",
+          "session": "05-pointers",
+          "prompt": "For the declaration `const int *p`, which statements are true?",
+          "options": [
+            "`p` can be reassigned to point elsewhere",
+            "`*p` cannot be modified through `p`",
+            "`p` itself is const",
+            "the pointed-to int can be modified through another non-const pointer"
+          ],
+          "answer": [0, 1, 3],
+          "explanation": "`const int *p` is a pointer to const int: the pointee is read-only through this pointer, but the pointer variable can move. The const qualifier is on the pointee, not on `p`, so another non-const path can still modify the object."
+        },
+        {
+          "id": "csy-t1-q06",
+          "type": "short",
+          "session": "06-pointer-arithmetic",
+          "prompt": "For `int a[10]`, what integer does `&a[7] - &a[2]` evaluate to?",
+          "answer": ["5"],
+          "explanation": "Pointer subtraction counts elements, not bytes. The two addresses are five ints apart, so the result is 5."
+        },
+        {
+          "id": "csy-t1-q07",
+          "type": "single",
+          "session": "07-structs",
+          "prompt": "Why can the same struct declaration have different sizes on two ABIs?",
+          "options": [
+            "Padding and alignment rules differ between ABIs",
+            "C forbids structs in headers",
+            "Unions are always 8 bytes",
+            "Bitfields are always big-endian"
+          ],
+          "answer": 0,
+          "explanation": "Each ABI specifies alignment and padding for members, and bitfield allocation is implementation-defined. The declaration is the same; the layout is not."
+        },
+        {
+          "id": "csy-t1-q08",
+          "type": "single",
+          "session": "08-malloc",
+          "prompt": "Which call sequence handles a failed `realloc` without leaking the original block?",
+          "options": [
+            "`p = realloc(p, n);`",
+            "`tmp = realloc(p, n); if (tmp != NULL) p = tmp;`",
+            "`free(p); p = realloc(p, n);`",
+            "`realloc(p, n);`"
+          ],
+          "answer": 1,
+          "explanation": "If `realloc` fails it returns NULL and leaves the original block allocated. Assigning straight to `p` loses the only pointer to it, so the result goes into a temporary first."
+        },
+        {
+          "id": "csy-t1-q09",
+          "type": "truefalse",
+          "session": "09-debugging",
+          "prompt": "A gdb watchpoint stops execution when the watched expression changes.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "`watch` breaks when the value changes, which is how a stray heap write gets caught at the instruction that performed it. A breakpoint stops at a location regardless of the data."
+        },
+        {
+          "id": "csy-t1-q10",
+          "type": "single",
+          "session": "10-file-io",
+          "prompt": "A `read(2)` returns 3 bytes after you asked for 100. What is the correct conclusion?",
+          "options": [
+            "The file has exactly 3 bytes left",
+            "It may be end of file, or a short read on a pipe, socket, or terminal",
+            "The file descriptor is invalid",
+            "The buffer must be realigned"
+          ],
+          "answer": 1,
+          "explanation": "A short read is normal on pipes, sockets, and terminals, and only a return of 0 means end of file. The loop must consume the 3 bytes and try again rather than assume the input ended."
+        }
+      ]
+    },
+    {
+      "id": "csy-t2",
+      "kind": "test",
+      "title": "Module 2 — Processes and adversarial C",
+      "weeks": ["week-3", "week-4"],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "csy-t2-q01",
+          "type": "single",
+          "session": "11-fork-exec",
+          "prompt": "After a successful `fork`, what does the parent receive as the return value?",
+          "options": [
+            "The child's PID",
+            "0",
+            "-1",
+            "The parent's own PID"
+          ],
+          "answer": 0,
+          "explanation": "The parent gets the child's PID so it can wait on it, while the child gets 0. A return of -1 means the fork failed and no child exists."
+        },
+        {
+          "id": "csy-t2-q02",
+          "type": "multi",
+          "session": "12-signals",
+          "prompt": "Which calls are async-signal-safe inside a signal handler?",
+          "options": ["`write`", "`printf`", "`_exit`", "`malloc`"],
+          "answer": [0, 2],
+          "explanation": "`write` and `_exit` are on the async-signal-safe list. `printf` and `malloc` use internal locks and buffers that the interrupted code may already hold, so calling them from a handler can deadlock."
+        },
+        {
+          "id": "csy-t2-q03",
+          "type": "single",
+          "session": "13-libraries-make",
+          "prompt": "`ldd ./app` prints `libstrutil.so => not found`. What is the immediate cause?",
+          "options": [
+            "The dynamic loader cannot resolve the shared object at run time",
+            "The static archive was not built",
+            "The Makefile has no `clean` target",
+            "The exported symbol was declared `static`"
+          ],
+          "answer": 0,
+          "explanation": "The executable recorded a dependency the loader cannot locate, usually because the library is outside the search path. A static archive would not appear in `ldd` at all."
+        },
+        {
+          "id": "csy-t2-q04",
+          "type": "truefalse",
+          "session": "14-sockets",
+          "prompt": "One TCP `recv` call always returns exactly one application-level message.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "TCP is a byte stream with no message boundaries. A single message can arrive in pieces or several messages can arrive in one read, so the application must frame its own records."
+        },
+        {
+          "id": "csy-t2-q05",
+          "type": "single",
+          "session": "15-endianness",
+          "prompt": "On a little-endian host, what byte order does `htons(0x1234)` place in memory?",
+          "options": ["12 34", "34 12", "12 00", "00 34"],
+          "answer": 0,
+          "explanation": "`htons` converts host order to network order, which is big-endian. The most significant byte 0x12 is stored first, followed by 0x34."
+        },
+        {
+          "id": "csy-t2-q06",
+          "type": "single",
+          "session": "16-buffer-overflows",
+          "prompt": "Which GCC flag removes the stack canary from a lab build?",
+          "options": [
+            "-fno-stack-protector",
+            "-no-pie",
+            "-z execstack",
+            "-O2"
+          ],
+          "answer": 0,
+          "explanation": "`-fno-stack-protector` disables the canary instrumentation. `-no-pie` and `-z execstack` change address layout or stack permissions, and `-O2` does not remove the canary."
+        },
+        {
+          "id": "csy-t2-q07",
+          "type": "single",
+          "session": "17-format-strings",
+          "prompt": "In `printf(buf)` with attacker-controlled text, which conversion can write to memory?",
+          "options": ["`%p`", "`%s`", "`%n`", "`%x`"],
+          "answer": 2,
+          "explanation": "`%n` stores the number of characters written so far into the pointer taken from the argument list, which gives a write primitive. `%p`, `%s`, and `%x` only read."
+        },
+        {
+          "id": "csy-t2-q08",
+          "type": "multi",
+          "session": "18-mitigations",
+          "prompt": "Which pieces of evidence support a verdict of full RELRO?",
+          "options": [
+            "A `GNU_RELRO` program header",
+            "`BIND_NOW` in the dynamic section",
+            "An executable stack",
+            "A `PT_INTERP` segment"
+          ],
+          "answer": [0, 1],
+          "explanation": "Full RELRO needs the `GNU_RELRO` segment to make the GOT read-only after relocation and eager binding via `BIND_NOW`. An executable stack is a weakness, and `PT_INTERP` only names the dynamic loader."
+        },
+        {
+          "id": "csy-t2-q09",
+          "type": "short",
+          "session": "19-cross-compile",
+          "prompt": "Which qemu user-mode executable runs an aarch64 Linux binary?",
+          "answer": ["qemu-aarch64", "qemu-aarch64-static"],
+          "explanation": "`qemu-aarch64` is the user-mode emulator for the aarch64 Linux ABI. The `-static` variant is the same emulator built without shared-library dependencies."
+        },
+        {
+          "id": "csy-t2-q10",
+          "type": "single",
+          "session": "20-embedded-userspace",
+          "prompt": "In the sysfs GPIO interface, which file sets a line's direction?",
+          "options": ["`export`", "`direction`", "`value`", "`active_low`"],
+          "answer": 1,
+          "explanation": "After exporting the line, writing `in` or `out` to `direction` configures it. `value` reads or drives the line, and `active_low` only inverts the logical sense."
+        }
+      ]
+    },
+    {
+      "id": "csy-t3",
+      "kind": "test",
+      "title": "Module 3 — Linkage, concurrency, proof",
+      "weeks": ["week-5"],
+      "pass": 0.8,
+      "minutes": 20,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "csy-t3-q01",
+          "type": "single",
+          "session": "21-linking-abi",
+          "prompt": "A helper in a shared object is declared `static`. What does `nm -D libstats.so` report for it?",
+          "options": [
+            "Nothing, because it is not a dynamic symbol",
+            "`T`, because it is defined in the text section",
+            "`U`, because it is unresolved",
+            "`W`, because it is a weak symbol"
+          ],
+          "answer": 0,
+          "explanation": "`static` gives the symbol internal linkage, so it is not exported in the dynamic symbol table. It may still appear in the full `nm` output, but `-D` shows only dynamic symbols."
+        },
+        {
+          "id": "csy-t3-q02",
+          "type": "multi",
+          "session": "22-allocators",
+          "prompt": "Which statements hold for a simple arena allocator?",
+          "options": [
+            "`free` is deferred until the whole arena is reset",
+            "Individual allocations can be freed and reused immediately",
+            "The allocator must align each returned pointer",
+            "It must reject an allocation larger than the remaining space"
+          ],
+          "answer": [0, 2, 3],
+          "explanation": "A bump arena reclaims everything at once on reset and cannot return one block to the middle. It still owes callers proper alignment and must check the remaining size instead of overrunning the region."
+        },
+        {
+          "id": "csy-t3-q03",
+          "type": "truefalse",
+          "session": "23-threads",
+          "prompt": "A mutex protects a shared variable only if every access to that variable takes the same mutex.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "Mutual exclusion is a property of the lock, not the variable. One unlocked reader or writer races with the locked accesses, so all paths must agree on the same mutex."
+        },
+        {
+          "id": "csy-t3-q04",
+          "type": "short",
+          "session": "24-capstone",
+          "prompt": "Which compiler flag enables ThreadSanitizer?",
+          "answer": ["-fsanitize=thread", "fsanitize=thread"],
+          "explanation": "`-fsanitize=thread` instruments memory accesses and synchronization. It is the TSan flag; `-fsanitize=address` is ASan."
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "csy-final",
+    "kind": "exam",
+    "title": "C for Systems & Security — final",
+    "pass": 0.8,
+    "minutes": 60,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "csy-e01",
+        "type": "single",
+        "session": "01-compilation",
+        "prompt": "Which stage turns preprocessed C into assembly?",
+        "options": ["The preprocessor", "The compiler", "The assembler", "The linker"],
+        "answer": 1,
+        "explanation": "The preprocessor expands directives into `.i`, the compiler translates that into `.s`, the assembler produces `.o`, and the linker combines objects into a program."
+      },
+      {
+        "id": "csy-e02",
+        "type": "single",
+        "session": "02-types",
+        "prompt": "Which `printf` conversion matches a `size_t` argument?",
+        "options": ["`%d`", "`%zu`", "`%ld`", "`%u`"],
+        "answer": 1,
+        "explanation": "`%zu` is the conversion for `size_t`. `%d` and `%u` expect `int` and `unsigned int`, and `%ld` expects `long`, so the wrong choice is undefined behaviour."
+      },
+      {
+        "id": "csy-e03",
+        "type": "truefalse",
+        "session": "03-control-flow",
+        "prompt": "If no `case` matches and there is no `default`, control continues after the `switch`.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "A `switch` only selects a label inside its body. When nothing matches and there is no `default`, execution resumes at the statement following the switch."
+      },
+      {
+        "id": "csy-e04",
+        "type": "single",
+        "session": "04-arrays-strings",
+        "prompt": "What does `strlen` count?",
+        "options": [
+          "Bytes before the first NUL byte",
+          "Bytes including the NUL terminator",
+          "Characters, which may differ from bytes",
+          "Words separated by whitespace"
+        ],
+        "answer": 0,
+        "explanation": "`strlen` walks until the first zero byte and returns the number of bytes before it. The terminator is not counted, and it has no concept of multibyte characters."
+      },
+      {
+        "id": "csy-e05",
+        "type": "single",
+        "session": "05-pointers",
+        "prompt": "Which declaration makes the pointer itself const rather than the pointee?",
+        "options": ["`const int *p`", "`int *const p`", "`const int *const p`", "`int const *p`"],
+        "answer": 1,
+        "explanation": "The qualifier binds to what is left of the `*`. In `int *const p` the const applies to `p`, so the pointer cannot move; the other three make the pointee read-only through `p`."
+      },
+      {
+        "id": "csy-e06",
+        "type": "single",
+        "session": "06-pointer-arithmetic",
+        "prompt": "Adding 1 to an `int *` advances the address by how much?",
+        "options": ["1 byte", "`sizeof(int)` bytes", "4 bytes on every platform", "8 bytes on every platform"],
+        "answer": 1,
+        "explanation": "Pointer arithmetic scales by the size of the pointed-to type. That is `sizeof(int)`, which is commonly 4 but is not fixed by the standard."
+      },
+      {
+        "id": "csy-e07",
+        "type": "single",
+        "session": "07-structs",
+        "prompt": "Which operator reports a field's byte offset within a struct?",
+        "options": ["`sizeof`", "`offsetof`", "`alignof`", "`container_of`"],
+        "answer": 1,
+        "explanation": "`offsetof(type, member)` yields the byte offset. `sizeof` gives the whole object size, `alignof` gives the alignment requirement, and `container_of` is a kernel macro that recovers an enclosing object."
+      },
+      {
+        "id": "csy-e08",
+        "type": "truefalse",
+        "session": "08-malloc",
+        "prompt": "`free(NULL)` is undefined behaviour.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "The standard defines `free(NULL)` as doing nothing. Double-freeing a non-NULL pointer, or freeing an interior pointer, is the undefined case."
+      },
+      {
+        "id": "csy-e09",
+        "type": "single",
+        "session": "09-debugging",
+        "prompt": "Which gdb command prints the call stack?",
+        "options": ["`bt`", "`list`", "`info locals`", "`next`"],
+        "answer": 0,
+        "explanation": "`bt` prints the backtrace, one frame per line. `list` shows source, `info locals` shows variables in the current frame, and `next` steps over a line."
+      },
+      {
+        "id": "csy-e10",
+        "type": "single",
+        "session": "10-file-io",
+        "prompt": "Which `errno` value means a blocking call was interrupted by a signal?",
+        "options": ["`EAGAIN`", "`EINTR`", "`EIO`", "`EBADF`"],
+        "answer": 1,
+        "explanation": "`EINTR` reports an interruption before any data moved, so the call can be retried. `EAGAIN` means the descriptor is non-blocking and not ready, not that a signal arrived."
+      },
+      {
+        "id": "csy-e11",
+        "type": "single",
+        "session": "11-fork-exec",
+        "prompt": "What does the child process receive as the return value of `fork`?",
+        "options": ["0", "The parent's PID", "-1", "1"],
+        "answer": 0,
+        "explanation": "The child gets 0 so it can take the child branch, and the parent gets the child's PID. A negative return means no child was created."
+      },
+      {
+        "id": "csy-e12",
+        "type": "truefalse",
+        "session": "12-signals",
+        "prompt": "`printf` is safe to call from a signal handler.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "`printf` is not async-signal-safe: it can touch stdio locks and buffers the interrupted code already holds. Use `write` or set a `volatile sig_atomic_t` flag instead."
+      },
+      {
+        "id": "csy-e13",
+        "type": "single",
+        "session": "13-libraries-make",
+        "prompt": "Which command lists an executable's dynamic dependencies?",
+        "options": ["`nm`", "`ldd`", "`objdump -h`", "`size`"],
+        "answer": 1,
+        "explanation": "`ldd` asks the dynamic loader which shared objects the binary needs and where they resolve. `nm` lists symbols, `objdump -h` lists sections, and `size` reports section sizes."
+      },
+      {
+        "id": "csy-e14",
+        "type": "multi",
+        "session": "14-sockets",
+        "prompt": "Which measures help a server survive clients that disconnect mid-line?",
+        "options": [
+          "Looping on partial reads",
+          "Handling `write` returning `EPIPE`",
+          "Ignoring `SIGPIPE` or using `MSG_NOSIGNAL`",
+          "Assuming one `recv` equals one message"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "A byte stream can end anywhere, and writing to a closed peer raises `SIGPIPE` or `EPIPE`. The server must frame its input, check every write, and suppress the signal; assuming message boundaries is the bug."
+      },
+      {
+        "id": "csy-e15",
+        "type": "single",
+        "session": "15-endianness",
+        "prompt": "Why call `htonl` before putting a `uint32_t` on the wire?",
+        "options": [
+          "To fix a portable byte order",
+          "To compress the value",
+          "To checksum the payload",
+          "To convert it to ASCII"
+        ],
+        "answer": 0,
+        "explanation": "Network byte order is big-endian. `htonl` converts from whatever the host uses so both peers agree on the byte sequence; it does not compress, checksum, or encode text."
+      },
+      {
+        "id": "csy-e16",
+        "type": "single",
+        "session": "16-buffer-overflows",
+        "prompt": "What does a stack canary detect?",
+        "options": [
+          "A change to a sentinel between local buffers and the saved return address",
+          "A NUL byte in the input",
+          "An executable stack",
+          "A binary built without PIE"
+        ],
+        "answer": 0,
+        "explanation": "The canary is a known value placed next to the saved control data and checked on return. A linear overflow that reaches the return address overwrites it, and the check aborts the process."
+      },
+      {
+        "id": "csy-e17",
+        "type": "single",
+        "session": "17-format-strings",
+        "prompt": "Why is `printf(user_input)` dangerous?",
+        "options": [
+          "The input is treated as a format string, and conversions read or write memory",
+          "`printf` cannot print strings",
+          "It always overflows the stack",
+          "It disables ASLR"
+        ],
+        "answer": 0,
+        "explanation": "The first argument is the format, so `%p`, `%s`, and `%n` in attacker text consume arguments that were never supplied. That turns a stray printf into an information leak or a write."
+      },
+      {
+        "id": "csy-e18",
+        "type": "truefalse",
+        "session": "18-mitigations",
+        "prompt": "ASLR alone still prevents a return-to-libc attack once the attacker knows the libc base.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "ASLR works by making the base unpredictable. If a leak reveals it, the attacker can compute the target address and the randomization adds no protection for that run."
+      },
+      {
+        "id": "csy-e19",
+        "type": "single",
+        "session": "19-cross-compile",
+        "prompt": "Which toolchain prefix typically targets 64-bit ARM Linux?",
+        "options": [
+          "`aarch64-linux-gnu-`",
+          "`x86_64-linux-gnu-`",
+          "`arm-none-eabi-`",
+          "`riscv64-unknown-elf-`"
+        ],
+        "answer": 0,
+        "explanation": "`aarch64-linux-gnu-` targets the aarch64 Linux ABI. `arm-none-eabi-` targets bare-metal 32-bit ARM, and the other two target x86-64 and RISC-V."
+      },
+      {
+        "id": "csy-e20",
+        "type": "truefalse",
+        "session": "20-embedded-userspace",
+        "prompt": "In the sysfs GPIO sequence, writing a line number to `export` creates a directory for that line.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "Exporting a line makes `gpio<N>/` appear with `direction`, `value`, and related attributes. The line must be unexported when finished so another consumer can claim it."
+      },
+      {
+        "id": "csy-e21",
+        "type": "single",
+        "session": "21-linking-abi",
+        "prompt": "On x86-64 Linux, what decides which registers carry the first integer arguments?",
+        "options": [
+          "The System V ABI",
+          "The C standard",
+          "The Makefile",
+          "The ELF header"
+        ],
+        "answer": 0,
+        "explanation": "The C standard fixes the language, not the machine calling convention. The System V x86-64 ABI assigns argument registers and stack layout, which is why a mismatched prototype corrupts the call."
+      },
+      {
+        "id": "csy-e22",
+        "type": "single",
+        "session": "22-allocators",
+        "prompt": "What is the main cost an arena trades for speed?",
+        "options": [
+          "Memory cannot be reclaimed per allocation",
+          "Every allocation becomes slower",
+          "Alignment guarantees are lost",
+          "Thread safety becomes automatic"
+        ],
+        "answer": 0,
+        "explanation": "An arena only moves a pointer, so allocation is cheap, but individual blocks cannot be returned to it. Memory is reclaimed in bulk by resetting or destroying the arena."
+      },
+      {
+        "id": "csy-e23",
+        "type": "multi",
+        "session": "23-threads",
+        "prompt": "Which are required for a correct condition-variable wait?",
+        "options": [
+          "Holding the mutex while checking the predicate",
+          "Waiting in a loop around the predicate",
+          "Using the same mutex for the predicate and the wait",
+          "Calling `pthread_cond_wait` without holding the mutex"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "The predicate is checked under the mutex, and `pthread_cond_wait` atomically releases it while sleeping. Spurious wakeups mean the wait must be re-checked in a loop, and calling wait without the mutex is undefined behaviour."
+      },
+      {
+        "id": "csy-e24",
+        "type": "short",
+        "session": "24-capstone",
+        "prompt": "Which compiler flag enables AddressSanitizer?",
+        "answer": ["-fsanitize=address", "fsanitize=address"],
+        "explanation": "`-fsanitize=address` instruments memory accesses and allocations so ASan can report overflows, use-after-free, and leaks. TSan uses `-fsanitize=thread` instead."
+      }
+    ]
+  }
+}

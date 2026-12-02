@@ -28,7 +28,7 @@ videos:
     captions: py-02-guards.vtt
     transcript: py-02-guards.md
     duration: 60
-    credit: Local concept clip — silent text cards
+    credit: Pilot concept clip — silent text cards; a produced narrated version is planned
     license: private
 ---
 

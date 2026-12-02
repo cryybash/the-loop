@@ -1,0 +1,908 @@
+slug: cs-deep
+title: CS Deep
+tagline: From bits to HTTP, by building the structures a language needs
+description: >
+  Thirty-two sessions that take the machine seriously. You encode integers and
+  floats, write C that exposes pointers and lifetime, measure algorithms, build
+  data structures and indexes, parse and type-check a small language, explain
+  what CPython does at runtime, and keep state correct across SQL and HTTP. The
+  course ends with a working language implementation and a report that defends
+  its design.
+accent: "#a5d6ff"
+language: python
+status: next
+group: Foundations
+order: 1
+focus: [systems, algorithms, languages, data]
+track: cs
+variant: deep
+level: intermediate
+prerequisites: [cs-quick, python-quick]
+hours: 120
+outcome: "Explain and implement the core structures under a small language, from bits to HTTP."
+capstone: 32-capstone
+weeks:
+  - slug: week-1
+    title: Representation and the machine
+    subtitle: bits, floats, text, memory
+    outcome: Translate values between the machine's bits and the meanings programs assign them.
+    sessions:
+      - slug: 01-bits
+        title: Bits, integers, and two's complement
+        day: 1
+        minutes: 90
+        type: build
+        objective: "Encode and decode signed integers in two's complement and predict wraparound."
+        build: >
+          Write `bits.py` with `to_bits(n, width)`, `from_twos(bits)`, and
+          `add_wrap(a, b, width)`. Print a table of every 8-bit pattern next to
+          its signed and unsigned value, and reject impossible widths or values
+          with `ValueError`.
+        done_when:
+          - "`to_bits(-1, 8)` returns `11111111` and `from_twos('10000000')` returns -128"
+          - "`to_bits(128, 8)` and `to_bits(3, 0)` both raise `ValueError` with the offending argument in the message"
+          - "`add_wrap(127, 1, 8)` returns -128 while the 256-row table prints both interpretations of each pattern"
+        sources:
+          - title: cppreference — C arithmetic operators
+            url: https://en.cppreference.com/w/c/language/operator_arithmetic
+            kind: primary
+          - title: Python docs — Built-in types, bitwise operations
+            url: https://docs.python.org/3/library/stdtypes.html
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 02-floats
+        title: Floating point and precision
+        day: 2
+        minutes: 90
+        type: build
+        objective: "Demonstrate where binary floating point loses precision and choose an exact alternative."
+        build: >
+          Build `money.py` that totals a 10,000-row invoice twice: once with
+          `float` euros and once with integer cents. Print the gap, find the
+          smallest `n` where `1.0 + 2**-n == 1.0`, and reject float amounts at
+          the parsing boundary.
+        done_when:
+          - "the script prints that `0.1 + 0.2 != 0.3` and the exact difference"
+          - "the float total differs from the integer-cent total while the integer total is exact"
+          - "`parse_amount(0.1)` raises `TypeError` and `parse_amount('10.005')` rounds half-up to 1001 cents"
+        sources:
+          - title: Python docs — Floating point arithmetic, issues and limitations
+            url: https://docs.python.org/3/tutorial/floatingpoint.html
+            kind: primary
+          - title: Python docs — decimal, exact decimal arithmetic
+            url: https://docs.python.org/3/library/decimal.html
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 03-text
+        title: Text encodings and byte strings
+        day: 3
+        minutes: 90
+        type: build
+        objective: "Convert between text, code points, and bytes without losing information."
+        build: >
+          Write `textlab.py` that reads a UTF-8 file, prints each character with
+          its code point and UTF-8 bytes, then round-trips the same text through
+          UTF-8 and Latin-1. Include a deliberately invalid byte and report the
+          byte offset of the failure.
+        done_when:
+          - "`len('é'.encode('utf-8'))` prints 2 and `'é'.encode('latin-1')` prints 1 byte"
+          - "decoding `b'\\xff'` as UTF-8 is caught and reports offset 0 instead of crashing"
+          - "the file's text survives an encode/decode round trip byte for byte"
+        sources:
+          - title: Python docs — Unicode HOWTO
+            url: https://docs.python.org/3/howto/unicode.html
+            kind: primary
+          - title: Python docs — codecs, codec registry
+            url: https://docs.python.org/3/library/codecs.html
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 04-memory-model
+        title: Addresses and the memory model
+        day: 4
+        minutes: 90
+        type: build
+        objective: "Trace a value to an address and explain what a reference actually holds."
+        build: >
+          Implement a toy memory in `mem.py`: a list of numbered cells, a mapping
+          from variable names to cell numbers, and operations for bind, read, and
+          mutate. Use it to reproduce aliasing, rebinding, and object identity,
+          then compare the trace with `id()` on real Python lists.
+        done_when:
+          - "mutating through an alias is visible through the original name, while rebinding the alias is not"
+          - "two equal lists show different `id()` values and an alias shows the same one"
+          - "reading an unbound name raises a named error rather than returning a stale cell"
+        sources:
+          - title: OSTEP — Introduction to virtual memory
+            url: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf
+            kind: primary
+          - title: Python docs — Data model, objects and identity
+            url: https://docs.python.org/3/reference/datamodel.html
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+  - slug: week-2
+    title: C and the machine
+    subtitle: types, arrays, pointers, lifetime
+    outcome: Write and reason about small C programs that expose what Python hides.
+    sessions:
+      - slug: 05-c-basics
+        title: "C from Python: types, expressions, control"
+        day: 5
+        minutes: 90
+        type: build
+        objective: "Translate a Python calculation into C and compile it with warnings treated as errors."
+        build: >
+          Write `stats.c`, which reads integers from `argv`, prints count, minimum,
+          maximum, and mean, and exits 2 with a usage line when given no arguments
+          or a non-numeric token. Compile with `cc -std=c11 -Wall -Wextra -Werror`.
+          Requires gcc or clang; without one, run the exercise in the pwn.college
+          dojo container.
+        done_when:
+          - "`./stats 1 2 3` prints a count of 3 and a mean of 2.00"
+          - "`./stats 1 x` exits 2 and names the rejected token; `./stats` exits 2 with usage"
+          - "the build is clean under `-Wall -Wextra -Werror`"
+        sources:
+          - title: Beej's Guide to C Programming
+            url: https://beej.us/guide/bgc/
+            kind: primary
+          - title: cppreference — C language reference
+            url: https://en.cppreference.com/w/c/language
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 06-arrays-strings
+        title: Arrays, strings, and sentinels
+        day: 6
+        minutes: 90
+        type: build
+        objective: "Store and terminate a string by hand and show what a missing sentinel costs."
+        build: >
+          Write `strlab.c` with `my_strlen` and `my_strcpy` over `char` arrays.
+          Add a second copy that deliberately omits the terminating NUL on a
+          buffer with a known canary byte after it, and a guard that detects the
+          over-read. Requires gcc or clang; without one, use the pwn.college dojo
+          container.
+        done_when:
+          - "`my_strlen(\"abc\")` returns 3 and `sizeof` on the array returns 4"
+          - "the guarded copy reports a canary violation for the unterminated case instead of printing garbage"
+          - "copying a 10-byte source into a 4-byte destination is refused with a non-zero exit"
+        sources:
+          - title: cppreference — Array declarations
+            url: https://en.cppreference.com/w/c/language/array
+            kind: primary
+          - title: Beej's Guide to C Programming — strings
+            url: https://beej.us/guide/bgc/
+            kind: primary
+          - title: pwn.college — Memory safety
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 07-pointers
+        title: Pointers and indirection
+        day: 7
+        minutes: 90
+        type: build
+        objective: "Use pointers to modify a caller's variable and explain each level of indirection."
+        build: >
+          Write `swap.c` with `swap(int *a, int *b)`, `max_out(const int *xs, size_t n,
+          int *out)`, and a loop that walks an array through a pointer rather than
+          an index. Add a NULL check that returns an error code instead of
+          dereferencing. Requires gcc or clang; without one, use the pwn.college
+          dojo container.
+        done_when:
+          - "after `swap(&x, &y)` the caller's `x` and `y` are exchanged"
+          - "`max_out(xs, 0, NULL)` returns a negative error code and prints a diagnostic"
+          - "the pointer-walk output matches the indexed output for a 5-element array"
+        sources:
+          - title: cppreference — Pointer declarations
+            url: https://en.cppreference.com/w/c/language/pointer
+            kind: primary
+          - title: Beej's Guide to C Programming — pointers
+            url: https://beej.us/guide/bgc/
+            kind: primary
+          - title: pwn.college — Memory safety
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 08-heap-stack
+        title: Heap, stack, and lifetime
+        day: 8
+        minutes: 90
+        type: build
+        objective: "Distinguish stack and heap lifetime and free exactly what is allocated."
+        build: >
+          Write `life.c` that builds an array on the stack, allocates one with
+          `malloc`, returns the heap array from a function, and frees it in the
+          caller. Add a second file that frees early and then reads, compile it
+          with AddressSanitizer, and record the diagnostic. Requires gcc or clang
+          with `-fsanitize=address`; if ASan is unavailable, use valgrind, or the
+          pwn.college dojo container.
+        done_when:
+          - "the correct build prints the array and exits 0 under ASan with no leak report"
+          - "the use-after-free build makes ASan report a heap-use-after-free at the read"
+          - "a `malloc` returning NULL is handled with an error message and exit 1"
+        sources:
+          - title: cppreference — malloc
+            url: https://en.cppreference.com/w/c/memory/malloc
+            kind: primary
+          - title: OSTEP — Introduction to virtual memory
+            url: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf
+            kind: primary
+          - title: pwn.college — Memory safety
+            url: https://pwn.college/
+            kind: practice
+
+  - slug: week-3
+    title: Algorithms
+    subtitle: growth, order, search, reuse
+    outcome: Predict an algorithm's cost and defend the choice with measurements.
+    sessions:
+      - slug: 09-complexity
+        title: Growth and cost models
+        day: 9
+        minutes: 90
+        type: build
+        objective: "Measure growth and predict cost before running the measurement."
+        build: >
+          Write `growth.py` that times membership checks in a list and in a set
+          for n from 1,000 to 100,000, prints a table of time and time-per-item,
+          and fits the observed ratio to a named complexity class. Write the
+          prediction down before the run and compare it afterwards.
+        done_when:
+          - "the table shows list time growing roughly tenfold per decade while set time stays near flat"
+          - "the script refuses `n <= 0` and caps n so a run finishes under 30 seconds"
+          - "a recorded prediction file states the expected class for both structures and matches the measured ratios"
+        sources:
+          - title: Python docs — timeit, measuring small code fragments
+            url: https://docs.python.org/3/library/timeit.html
+            kind: primary
+          - title: Teach Yourself CS — algorithms and data structures
+            url: https://teachyourselfcs.com/
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 10-sorting
+        title: Sorting and invariants
+        day: 10
+        minutes: 90
+        type: build
+        objective: "Implement insertion sort and merge sort and state the invariant each one maintains."
+        build: >
+          Write `sortlab.py` with insertion sort and merge sort, each counting
+          comparisons and swaps. Assert the insertion-sort invariant after every
+          outer iteration, test against `sorted()` on random data with duplicates,
+          and print a comparison table for random, sorted, and reversed inputs.
+        done_when:
+          - "1,000 random integers sort correctly and match `sorted()` exactly"
+          - "already-sorted input costs n-1 comparisons in insertion sort while reversed input costs the quadratic maximum"
+          - "the invariant assertion fires on a copy with one inner-loop step removed, and empty input returns an empty list"
+        sources:
+          - title: Python docs — Sorting HOWTO
+            url: https://docs.python.org/3/howto/sorting.html
+            kind: primary
+          - title: Teach Yourself CS — algorithms and data structures
+            url: https://teachyourselfcs.com/
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 11-searching
+        title: Search, hashing, and trade-offs
+        day: 11
+        minutes: 90
+        type: build
+        objective: "Choose between linear search, binary search, and a hash lookup using measured cost."
+        build: >
+          Build `searchlab.py` with three functions over the same integer data:
+          linear scan, binary search, and dictionary lookup. Count comparisons or
+          probes, run each against present and missing keys at several sizes, and
+          print the counts side by side.
+        done_when:
+          - "binary search returns the index for a present key and -1 for a missing key"
+          - "binary search raises `ValueError` when the input list is not sorted"
+          - "probe counts show binary search near log2(n), linear search at n for a missing key, and dict lookup near constant"
+        sources:
+          - title: Python docs — bisect, binary search on sorted lists
+            url: https://docs.python.org/3/library/bisect.html
+            kind: primary
+          - title: Python docs — Dictionaries and hash-based lookup
+            url: https://docs.python.org/3/tutorial/datastructures.html
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 12-dynamic
+        title: Dynamic programming and memoization
+        day: 12
+        minutes: 90
+        type: build
+        objective: "Turn an exponential recursion into a memoized one and prove the call-count drop."
+        build: >
+          Write `dp.py` with naive, memoized, and bottom-up solutions for
+          Fibonacci and grid paths. Count function calls in each version, print
+          the counts for n = 10, 20, and 30, and reject negative inputs at the
+          public function boundary.
+        done_when:
+          - "`fib(30)` takes over a million calls naively and under 100 with memoization, and both return 832040"
+          - "all three versions agree for n from 0 to 30, including `fib(0) == 0`"
+          - "`fib(-1)` raises `ValueError` rather than recursing forever"
+        sources:
+          - title: Python docs — functools, cache and lru_cache
+            url: https://docs.python.org/3/library/functools.html
+            kind: primary
+          - title: Teach Yourself CS — algorithms and data structures
+            url: https://teachyourselfcs.com/
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+  - slug: week-4
+    title: Data structures
+    subtitle: sequences, maps, graphs, storage
+    outcome: Pick the structure that makes the required operation cheap.
+    sessions:
+      - slug: 13-lists-trees
+        title: Lists, stacks, queues, and trees
+        day: 13
+        minutes: 90
+        type: build
+        objective: "Implement a stack, a queue, and a binary search tree behind one small interface."
+        build: >
+          Write `structs.py` with a list-backed stack, a `deque`-backed queue, and
+          a binary search tree with insert, search, and in-order traversal. Give
+          all three `push`/`pop` or `put`/`get` methods, then benchmark 10,000
+          operations and explain the difference.
+        done_when:
+          - "in-order traversal of a shuffled tree returns the values in sorted order"
+          - "searching a missing value returns `None`; popping an empty stack or queue raises `IndexError`"
+          - "the 10,000-operation benchmark shows the tree search beating a linear list scan on random keys"
+        sources:
+          - title: Python docs — Data structures tutorial
+            url: https://docs.python.org/3/tutorial/datastructures.html
+            kind: primary
+          - title: cppreference — Struct declarations
+            url: https://en.cppreference.com/w/c/language/struct
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 14-hash-tables
+        title: Hashing and collisions
+        day: 14
+        minutes: 90
+        type: build
+        objective: "Implement a hash table with chaining and explain what collisions do to lookup cost."
+        build: >
+          Build `hashmap.py` with fixed-size buckets, separate chaining, a load
+          factor, and a resize that rehashes every entry. Use a deliberately weak
+          hash for one run so that crafted keys collide, and count bucket-chain
+          lengths for both the weak and the built-in hash.
+        done_when:
+          - "10,000 insert/get pairs return the correct values, including after two resizes"
+          - "crafted colliding keys all land in one bucket with the weak hash yet still return correct values"
+          - "deleting a missing key raises `KeyError` and resizing preserves every entry"
+        sources:
+          - title: Python docs — Mapping types and dict
+            url: https://docs.python.org/3/library/stdtypes.html
+            kind: primary
+          - title: Python docs — Design FAQ, how dictionaries are implemented
+            url: https://docs.python.org/3/faq/design.html
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 15-graphs
+        title: Graphs and traversal
+        day: 15
+        minutes: 90
+        type: build
+        objective: "Represent a graph two ways and traverse it without revisiting nodes."
+        build: >
+          Write `graph.py` that loads an edge list into both an adjacency list and
+          an adjacency matrix, then implements breadth-first distances, depth-first
+          reachability, and cycle detection. Print a traversal order and the
+          shortest unweighted path for a sample graph.
+        done_when:
+          - "BFS distances for the sample graph match the hand-computed values and the path is reconstructed"
+          - "a node in a disconnected component is reported unreachable, and an empty graph returns an empty traversal"
+          - "a self-loop and a two-node cycle are both reported as cycles"
+        sources:
+          - title: Python docs — collections, deque
+            url: https://docs.python.org/3/library/collections.html
+            kind: primary
+          - title: Teach Yourself CS — algorithms and data structures
+            url: https://teachyourselfcs.com/
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 16-indexing
+        title: Indexes, B-trees, and external storage
+        day: 16
+        minutes: 90
+        type: build
+        objective: "Explain why an index turns a scan into a lookup and when it does not."
+        build: >
+          Create a SQLite database with 100,000 rows from `sqlite3`, run
+          `EXPLAIN QUERY PLAN` for an equality query, add an index, and run it
+          again. Add a low-selectivity index and a query that wraps the column in
+          a function, then record which plans changed and which did not.
+        done_when:
+          - "the plan changes from `SCAN` to `SEARCH ... USING INDEX` after the index is created"
+          - "the indexed equality query is measurably faster over 100 runs while the function-wrapped query keeps its scan"
+          - "the low-selectivity index is unused or shows no speedup, and that result is written down"
+        sources:
+          - title: SQLite — Query planning and the query optimizer
+            url: https://sqlite.org/optoverview.html
+            kind: primary
+          - title: SQLite — Database file format, B-tree pages
+            url: https://sqlite.org/fileformat2.html
+            kind: primary
+          - title: SQLite — Command-line shell
+            url: https://sqlite.org/cli.html
+            kind: practice
+
+  - slug: week-5
+    title: Languages and parsing
+    subtitle: grammar, parser, scope, types
+    outcome: Turn source text into a checked abstract syntax tree.
+    sessions:
+      - slug: 17-grammars
+        title: Grammars and syntax
+        day: 17
+        minutes: 90
+        type: build
+        objective: "Write a grammar for a small expression language and generate valid and invalid sentences from it."
+        build: >
+          Write `grammar.ebnf` for arithmetic with names, calls, and parentheses,
+          plus `gen.py` that emits 20 random expressions from the grammar. Parse
+          each generated expression with Python's `ast.parse` to prove it is
+          legal, and include three hand-written sentences the grammar must reject.
+        done_when:
+          - "all 20 generated expressions parse with `ast.parse` in eval mode"
+          - "the grammar derives `f(1 + 2) * 3` and rejects `1 +` and `f(,1)`"
+          - "the ambiguous rule `E = E '+' E` is identified in a comment and replaced with a precedence-layered rule"
+        sources:
+          - title: RFC 5234 — Augmented BNF for Syntax Specifications
+            url: https://www.rfc-editor.org/rfc/rfc5234.html
+            kind: primary
+          - title: Python docs — Full grammar specification
+            url: https://docs.python.org/3/reference/grammar.html
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 18-parsing
+        title: Recursive descent and precedence
+        day: 18
+        minutes: 90
+        type: build
+        objective: "Write a recursive-descent parser that respects precedence and reports error positions."
+        build: >
+          Build `parser.py` with a tokenizer, an AST, and one function per
+          precedence level for `+ - * /`, unary minus, parentheses, and integer
+          literals. Add an evaluator and a `ParseError` carrying the offending
+          token index.
+        done_when:
+          - "`1 + 2 * 3` evaluates to 7 and `(1 + 2) * 3` evaluates to 9"
+          - "`1 +` raises `ParseError` naming the position at end of input"
+          - "`--3` and `2 * (3 + 4)` both parse and evaluate, and an empty string is rejected"
+        sources:
+          - title: Python docs — Expressions and operator precedence
+            url: https://docs.python.org/3/reference/expressions.html
+            kind: primary
+          - title: cppreference — C operator precedence
+            url: https://en.cppreference.com/w/c/language/operator_precedence
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 19-environments
+        title: Environments and scope
+        day: 19
+        minutes: 90
+        type: build
+        objective: "Implement lexical scope with chained environments and closures."
+        build: >
+          Write `env.py` with an `Env` that holds a parent pointer, plus `let`,
+          `lambda`, and application in the week-5 evaluator. Return a closure from
+          a function, call it after the defining frame is gone, and demonstrate
+          shadowing at three levels.
+        done_when:
+          - "a closure returned by `make_adder(5)` still returns 12 for input 7 after the outer call returns"
+          - "an inner binding shadows an outer one and the outer value is unchanged after the inner scope exits"
+          - "an unbound name raises a named error that includes the missing name, not `None`"
+        sources:
+          - title: Python docs — Execution model, names and binding
+            url: https://docs.python.org/3/reference/executionmodel.html
+            kind: primary
+          - title: Python docs — Data model
+            url: https://docs.python.org/3/reference/datamodel.html
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 20-types
+        title: Types and semantics
+        day: 20
+        minutes: 90
+        type: build
+        objective: "Add a type checker to the expression language and reject ill-typed programs before evaluation."
+        build: >
+          Extend the evaluator with `int`, `bool`, and function types. Write
+          `check(node, env) -> type` that validates operands, conditions, and call
+          arity, and wire it in front of evaluation so a rejected program never
+          runs.
+        done_when:
+          - "a well-typed program with an `if` and a function call passes the checker and evaluates"
+          - "`1 + true` and `if 1 then 2 else 3` are both rejected with the offending type named"
+          - "calling a one-argument function with two arguments is rejected before evaluation, and the evaluator is never entered"
+        sources:
+          - title: Python docs — typing, type hints
+            url: https://docs.python.org/3/library/typing.html
+            kind: primary
+          - title: Python docs — Data model, special methods
+            url: https://docs.python.org/3/reference/datamodel.html
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+  - slug: week-6
+    title: Python and the runtime
+    subtitle: objects, iteration, memory, threads
+    outcome: Explain what CPython does when a program runs.
+    sessions:
+      - slug: 21-objects
+        title: Objects, references, and identity
+        day: 21
+        minutes: 90
+        type: build
+        objective: "Predict identity, equality, and mutation for Python objects and prove each prediction."
+        build: >
+          Write `identity.py` as a set of 15 assertions covering `is` versus
+          `==`, aliasing, shallow versus deep copy, the mutable-default argument
+          bug, and small-integer caching. Each assertion is preceded by a comment
+          stating the prediction, and a failing prediction prints the observed
+          value.
+        done_when:
+          - "all 15 predictions are recorded before the run and the script reports 15/15"
+          - "the mutable-default function is shown returning shared state on the second call, then fixed with `None`"
+          - "`copy.copy` preserves a nested alias while `copy.deepcopy` breaks it, demonstrated by mutation"
+        sources:
+          - title: Python docs — Data model
+            url: https://docs.python.org/3/reference/datamodel.html
+            kind: primary
+          - title: Python docs — Built-in functions, id
+            url: https://docs.python.org/3/library/functions.html
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 22-iterators
+        title: Iterators and generators
+        day: 22
+        minutes: 90
+        type: build
+        objective: "Build a lazy pipeline with generators and show exactly when each stage runs."
+        build: >
+          Write `pipeline.py` that opens a log file, yields lines, filters by a
+          pattern, maps to a parsed record, and takes the first n. Add print
+          statements or counters to each stage, consume the pipeline with
+          `itertools.islice`, and show that nothing runs before the first
+          `next()`.
+        done_when:
+          - "the file is opened and zero lines are read before the first `next()` on the pipeline"
+          - "an infinite generator is safely consumed with `islice(..., 5)` and produces exactly 5 records"
+          - "the pipeline closes the file on early exit, and a second iteration over an exhausted generator yields nothing"
+        sources:
+          - title: Python docs — Iterator types
+            url: https://docs.python.org/3/library/stdtypes.html
+            kind: primary
+          - title: Python docs — Yield expressions and generator semantics
+            url: https://docs.python.org/3/reference/expressions.html
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 23-gc
+        title: Allocation and garbage collection
+        day: 23
+        minutes: 90
+        type: build
+        objective: "Explain reference counting and cycles, then break a cycle deterministically."
+        build: >
+          Write `gc_lab.py` that tracks `sys.getrefcount` across assignment,
+          creates a two-object reference cycle with a `__del__` log, watches it
+          survive until `gc.collect()`, and uses `weakref.finalize` to observe
+          collection without keeping the object alive. Print generation counts
+          before and after.
+        done_when:
+          - "the refcount rises and falls with binding and unbinding and returns to its baseline"
+          - "the cycle's `__del__` does not run until `gc.collect()`, and the weak reference reads `None` afterwards"
+          - "a weak reference to a live object does not change its refcount, and the generation counts change after collection"
+        sources:
+          - title: Python docs — gc, the garbage collector interface
+            url: https://docs.python.org/3/library/gc.html
+            kind: primary
+          - title: Python docs — Memory management in the C API
+            url: https://docs.python.org/3/c-api/memory.html
+            kind: primary
+          - title: pwn.college — Memory safety
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 24-concurrency-model
+        title: Threads, processes, and the GIL
+        day: 24
+        minutes: 90
+        type: build
+        objective: "Measure the GIL and choose threads or processes for a given workload."
+        build: >
+          Write `conc.py` that runs a CPU-bound hash loop and a simulated
+          I/O-bound sleep loop serially, with threads, and with processes. Add a
+          shared counter incremented without a lock and then with one, and print
+          a timing table with the lost-update count.
+        done_when:
+          - "CPU-bound processes finish faster than CPU-bound threads on a multi-core machine, and the table shows both"
+          - "I/O-bound threads finish faster than the serial loop"
+          - "the unsynchronized counter loses updates and the locked counter reaches the exact total"
+        sources:
+          - title: Python docs — threading
+            url: https://docs.python.org/3/library/threading.html
+            kind: primary
+          - title: Python docs — multiprocessing
+            url: https://docs.python.org/3/library/multiprocessing.html
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+  - slug: week-7
+    title: Data and the web
+    subtitle: relations, transactions, HTTP, sessions
+    outcome: Keep state correct across a stateless protocol.
+    sessions:
+      - slug: 25-sql
+        title: The relational model and SQL
+        day: 25
+        minutes: 90
+        type: build
+        objective: "Model a small schema and answer real questions with joins and aggregates."
+        build: >
+          Write `library.sql` with `members`, `books`, and `loans`, including
+          primary keys, a foreign key, and a `CHECK` constraint. Load a fixture,
+          then write six queries: an inner join, a left join, a group-by with
+          `HAVING`, an aggregate with `NULL`, and a subquery.
+        done_when:
+          - "the left join lists a member with zero loans, with `NULL` in the loan columns"
+          - "inserting a loan for a missing member is rejected by the foreign key"
+          - "the group-by finds members with more than two loans, and a `NULL` return date is excluded from the `AVG` as documented"
+        sources:
+          - title: SQLite — SQL language reference
+            url: https://sqlite.org/lang.html
+            kind: primary
+          - title: SQLite — SELECT statement
+            url: https://sqlite.org/lang_select.html
+            kind: primary
+          - title: SQLite — Command-line shell
+            url: https://sqlite.org/cli.html
+            kind: practice
+
+      - slug: 26-transactions
+        title: Transactions, isolation, and indexes
+        day: 26
+        minutes: 90
+        type: build
+        objective: "Make a multi-statement transfer atomic and observe what isolation does under contention."
+        build: >
+          Build `bank.py` on `sqlite3` with two connections and a `transfer`
+          function that debits and credits inside `BEGIN IMMEDIATE`. Add a
+          deliberate failure between the statements, a retry on `database is
+          locked`, and a comparison run using deferred transactions.
+        done_when:
+          - "a transfer that fails between debit and credit leaves both balances unchanged"
+          - "two concurrent writers either serialize or hit a handled busy error, and the final total is conserved"
+          - "the deferred run shows the lost-update or lock-upgrade failure that `BEGIN IMMEDIATE` avoids"
+        sources:
+          - title: SQLite — Transactions
+            url: https://sqlite.org/lang_transaction.html
+            kind: primary
+          - title: SQLite — Atomic commit
+            url: https://sqlite.org/atomiccommit.html
+            kind: primary
+          - title: SQLite — Command-line shell
+            url: https://sqlite.org/cli.html
+            kind: practice
+
+      - slug: 27-http
+        title: HTTP, statelessness, and caches
+        day: 27
+        minutes: 90
+        type: build
+        objective: "Speak HTTP/1.1 by hand and explain what each response header changes."
+        build: >
+          Build a tiny `http.server` handler with one resource that returns an
+          `ETag` and `Cache-Control`, plus a raw-socket client that sends a
+          request and prints the status line and headers. Support `HEAD` and
+          conditional `GET` with `If-None-Match`, and return 405 for other
+          methods.
+        done_when:
+          - "`curl -I` shows 200 with `Content-Length` and an `ETag`, and `HEAD` returns no body"
+          - "a second `GET` with `If-None-Match` returns 304 with no body"
+          - "`POST` returns 405 with an `Allow` header, and a malformed request line gets 400"
+        sources:
+          - title: RFC 9110 — HTTP Semantics
+            url: https://www.rfc-editor.org/rfc/rfc9110.html
+            kind: primary
+          - title: MDN — HTTP overview
+            url: https://developer.mozilla.org/en-US/docs/Web/HTTP
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 28-state
+        title: Sessions, cookies, and identity
+        day: 28
+        minutes: 90
+        type: build
+        objective: "Keep a stateless protocol stateful with a signed session cookie."
+        build: >
+          Write `session.py` extending the tiny server with `/login`, `/me`, and
+          `/logout`. Store sessions server-side, put only a random session id in
+          the cookie, and sign it with `hmac` so a tampered value is rejected
+          before the store is read.
+        done_when:
+          - "login sets a cookie with `HttpOnly`, `SameSite=Lax`, and `Path=/`, and `/me` returns the user"
+          - "changing one character of the cookie returns 401 and does not create a session"
+          - "logout invalidates the server-side session so replaying the old cookie returns 401"
+        sources:
+          - title: RFC 6265 — HTTP State Management Mechanism
+            url: https://www.rfc-editor.org/rfc/rfc6265.html
+            kind: primary
+          - title: MDN — Using HTTP cookies
+            url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies
+            kind: primary
+          - title: pwn.college — Web security
+            url: https://pwn.college/
+            kind: practice
+
+  - slug: week-8
+    title: Systems and proof
+    subtitle: processes, sockets, safety, capstone
+    outcome: Connect the language to the operating system and defend the design.
+    sessions:
+      - slug: 29-os
+        title: Processes, files, and syscalls
+        day: 29
+        minutes: 90
+        type: build
+        objective: "Trace a process from fork to exit and account for its file descriptors."
+        build: >
+          Write `proc.c` that forks, runs a child through `execvp` or a pipe,
+          waits for it, and reports the exit status. Add a pipe that carries one
+          line from child to parent and a redirection of stdout to a file.
+          Requires gcc or clang on Linux or macOS; without one, use the
+          pwn.college dojo container.
+        done_when:
+          - "the parent prints the child's exit status for both a success and a deliberate `exit(3)`"
+          - "the pipe delivers the exact line and the redirected file contains the child's output"
+          - "every opened descriptor is closed before exit, verified with `ls -l /proc/self/fd` or `lsof`"
+        sources:
+          - title: OSTEP — Introduction to processes
+            url: https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf
+            kind: primary
+          - title: man7 — fork(2)
+            url: https://man7.org/linux/man-pages/man2/fork.2.html
+            kind: primary
+          - title: pwn.college — Program interaction
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 30-network
+        title: Sockets and the network stack
+        day: 30
+        minutes: 90
+        type: build
+        objective: "Build a TCP client and server that agree on message boundaries."
+        build: >
+          Write `echo_server.py` and `echo_client.py` using `socket`. Prefix each
+          message with a four-byte big-endian length, loop on `recv` until the
+          full frame arrives, and handle two sequential clients and a truncated
+          frame.
+        done_when:
+          - "the client sends a 1,000-byte payload and receives it back byte for byte"
+          - "two sequential clients are served by the same listening socket, and `SO_REUSEADDR` lets the server restart immediately"
+          - "a client that sends a length then closes early makes the server drop that connection without crashing"
+        sources:
+          - title: Beej's Guide to Network Programming
+            url: https://beej.us/guide/bgnet/
+            kind: primary
+          - title: man7 — tcp(7)
+            url: https://man7.org/linux/man-pages/man7/tcp.7.html
+            kind: primary
+          - title: pwn.college — Program interaction
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 31-security
+        title: Memory safety and the attacker model
+        day: 31
+        minutes: 90
+        type: build
+        objective: "Trigger and then fix a memory-safety bug in a lab program you own."
+        build: >
+          Write `vuln.c` with a fixed-size stack buffer filled by an unchecked
+          copy, build it with AddressSanitizer, and trigger the overflow with a
+          local input you control. Then write the fixed version with a bounded
+          copy and an explicit length check, and a one-page threat model naming
+          asset, attacker, and capability. Lab-only: run this against your own
+          program, never another system. Requires gcc or clang with
+          `-fsanitize=address`; without it, use the pwn.college dojo container.
+        done_when:
+          - "ASan reports a stack-buffer-overflow for the crafted input on the vulnerable build"
+          - "the fixed build rejects the same input with a message and exit 2, and passes ASan cleanly"
+          - "the threat model names the asset, the attacker's starting capability, and one mitigation that would not help"
+        sources:
+          - title: cppreference — Undefined behavior
+            url: https://en.cppreference.com/w/c/language/behavior
+            kind: primary
+          - title: OWASP Top 10 — Web application security risks
+            url: https://owasp.org/www-project-top-ten/
+            kind: primary
+          - title: pwn.college — Memory safety
+            url: https://pwn.college/
+            kind: practice
+
+      - slug: 32-capstone
+        title: "Capstone: a small language and its report"
+        day: 32
+        minutes: 180
+        type: project
+        objective: "Deliver a small language implementation with a report that defends its design."
+        build: >
+          Extend the week-5 language with variables, functions, conditionals, and
+          a static type check, then write a report covering grammar, semantics,
+          the cost of each structure you used, and one honest limitation. Ship a
+          repository that runs its test suite with one command.
+        done_when:
+          - "a 20-case test suite passes, including a parse error with position, an unbound name, and an ill-typed program"
+          - "a sample program computes factorial and a recursive Fibonacci value through the language itself"
+          - "the report contains the grammar, the evaluation and typing rules, a cost table for lookup and call, and one limitation with evidence"
+        sources:
+          - title: Python docs — Full grammar specification
+            url: https://docs.python.org/3/reference/grammar.html
+            kind: primary
+          - title: Teach Yourself CS — programming languages
+            url: https://teachyourselfcs.com/
+            kind: primary
+          - title: pwn.college — Programming from the ground up
+            url: https://pwn.college/
+            kind: practice

@@ -1,0 +1,82 @@
+slug: netsec-quick
+title: Network Security Quick
+tagline: Read the wire, then defend a claim about it
+description: >
+  Ten sessions that turn a capture into a defensible statement. You read packets
+  and flows, reason about sensors and firewalls, triage alerts under a clock, and
+  finish with a PCAP investigation, one detection, and a report. Every capture is
+  synthetic, public, or generated on your own machine.
+accent: "#7dcfff"
+language: security
+status: active
+group: Security
+order: 27
+focus: [pcap, intrusion-detection, triage]
+track: netsec
+variant: quick
+level: foundation
+prerequisites: [networking-quick, linux-admin-quick, security-quick]
+hours: 18
+outcome: "Analyse a PCAP, triage a network alert, and write one defensible detection."
+capstone: 10-capstone
+weeks:
+  - slug: week-1
+    title: Read the wire
+    subtitle: packets, sensors, rules, protocols
+    outcome: Turn a capture into evidence about what a host actually did.
+    sessions:
+      - slug: 01-packets
+        title: Packets are nested decisions
+        day: 1
+        minutes: 75
+        type: build
+      - slug: 02-ids
+        title: Signatures, anomalies, placement
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-firewall
+        title: Default deny, then justify every allow
+        day: 3
+        minutes: 75
+        type: build
+      - slug: 04-dns-http
+        title: Application anomalies in name and request
+        day: 4
+        minutes: 75
+        type: build
+      - slug: 05-tls
+        title: TLS metadata without decryption
+        day: 5
+        minutes: 75
+        type: build
+  - slug: week-2
+    title: Detect and operate
+    subtitle: triage, sensors, timelines, metrics
+    outcome: Run a small detection loop end to end and defend its numbers.
+    sessions:
+      - slug: 06-triage
+        title: Triage an alert in fifteen minutes
+        day: 6
+        minutes: 75
+        type: build
+      - slug: 07-zeek-suricata
+        title: Two sensors, one flow
+        day: 7
+        minutes: 75
+        type: build
+      - slug: 08-pcap
+        title: Timeline, flows, and carved objects
+        day: 8
+        minutes: 75
+        type: build
+      - slug: 09-soc-metrics
+        title: Metrics that survive scrutiny
+        day: 9
+        minutes: 75
+        type: build
+      - slug: 10-capstone
+        title: Investigate, detect, report
+        day: 10
+        minutes: 120
+        type: project

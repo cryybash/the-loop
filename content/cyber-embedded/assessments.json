@@ -1,0 +1,703 @@
+{
+  "checks": [],
+  "tests": [
+    {
+      "id": "emx-t1",
+      "kind": "test",
+      "title": "Module 1 — Shell, firmware, and report",
+      "weeks": ["week-1", "week-2"],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "emx-t1-q01",
+          "type": "single",
+          "session": "01-hardware-recon",
+          "prompt": "Before you attach a USB-serial adapter to a header on a board you own, which step best protects the board and the host?",
+          "options": [
+            "Identify GND and confirm the pinout with continuity and a meter before attaching TX or power",
+            "Connect TX first and watch for output",
+            "Set the adapter to 5 V because most boards tolerate it",
+            "Probe every pad while the adapter is powered"
+          ],
+          "answer": 0,
+          "explanation": "GND is the only pad you can confirm safely and unambiguously with continuity. Connecting TX or power to a guessed pad can damage the SoC; voltage checks come after ground is established."
+        },
+        {
+          "id": "emx-t1-q02",
+          "type": "truefalse",
+          "session": "02-firmware-extraction",
+          "prompt": "Mounting an extracted rootfs read-write is the safe default because it lets you delete files you do not need.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Mount read-only and work on a copy. A writable mount changes timestamps and contents, destroys evidence, and can break the image for later comparison."
+        },
+        {
+          "id": "emx-t1-q03",
+          "type": "short",
+          "session": "03-filesystem",
+          "prompt": "Which kind of key material in a firmware filesystem is immediately usable to authenticate to a service, whereas a password hash usually is not?",
+          "answer": [
+            "private key",
+            "a private key",
+            "ssh private key",
+            "tls private key",
+            "private key file"
+          ],
+          "explanation": "A private key can be used directly for SSH or TLS authentication. A password hash normally has to be cracked first, which is a different and slower path."
+        },
+        {
+          "id": "emx-t1-q04",
+          "type": "single",
+          "session": "04-emulation",
+          "prompt": "Emulated firmware reaches its web UI, but the real device resets under a watchdog. What does that tell you about the emulation?",
+          "options": [
+            "It is missing a hardware or timing dependency, so any finding needs confirmation on the device",
+            "The firmware contains no bugs",
+            "QEMU can never run firmware",
+            "The watchdog is itself the vulnerability"
+          ],
+          "answer": 0,
+          "explanation": "A watchdog that never gets petted is a classic emulation gap. The web path can still be studied, but behaviour that depends on timing or peripherals must be confirmed on the real board."
+        },
+        {
+          "id": "emx-t1-q05",
+          "type": "single",
+          "session": "05-binary-analysis",
+          "prompt": "In a stripped MIPS service, what is the most reliable first lead for locating the login handler?",
+          "options": [
+            "Cross-references from the invalid-password string",
+            "The symbol table",
+            "The file size",
+            "The stack canary value"
+          ],
+          "answer": 0,
+          "explanation": "A stripped binary still contains strings. Finding the failure message and following its cross-references lands in the comparison logic; the symbol table is gone and size or canaries say nothing about location."
+        },
+        {
+          "id": "emx-t1-q06",
+          "type": "multi",
+          "session": "06-device-api",
+          "prompt": "Which changes actually remove a command-injection sink in a device API handler?",
+          "options": [
+            "Replace the shell invocation with an argument vector and no shell",
+            "Allowlist the accepted parameter values before use",
+            "Escape the string and then pass it to the shell",
+            "Hide the diagnostic page from the menu"
+          ],
+          "answer": [0, 1],
+          "explanation": "Removing the shell and restricting values eliminate the sink. Escaping for a shell is fragile and still leaves a shell in the path; hiding a page removes neither the route nor the bug."
+        },
+        {
+          "id": "emx-t1-q07",
+          "type": "single",
+          "session": "07-boot-trust",
+          "prompt": "Which statement about secure boot is correct?",
+          "options": [
+            "It verifies each stage before execution but does not by itself encrypt data at rest",
+            "It encrypts the root filesystem",
+            "It prevents all runtime exploitation",
+            "It removes the need for signed updates"
+          ],
+          "answer": 0,
+          "explanation": "Secure boot is an integrity and authorisation control on the boot path. Confidentiality needs encryption, runtime bugs still exist, and updates still need their own signature and rollback checks."
+        },
+        {
+          "id": "emx-t1-q08",
+          "type": "single",
+          "session": "08-report",
+          "prompt": "A stranger must reproduce your top finding. What belongs in the report beyond the request and the result?",
+          "options": [
+            "The firmware hash, device model, and exact lab setup",
+            "Only a CVSS score",
+            "The vendor's marketing page",
+            "A screenshot with the exploit payload cropped out"
+          ],
+          "answer": 0,
+          "explanation": "Reproduction depends on knowing exactly which image and environment produced the result. A score or a cropped screenshot cannot rebuild that state."
+        }
+      ]
+    },
+    {
+      "id": "emx-t2",
+      "kind": "test",
+      "title": "Module 2 — Trust, radio, and hardware",
+      "weeks": ["week-3", "week-4"],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "emx-t2-q01",
+          "type": "single",
+          "session": "09-secure-boot",
+          "prompt": "On a typical SoC secure-boot chain, what does the ROM stage verify first?",
+          "options": [
+            "The signature or hash of the next-stage bootloader, using an anchor in ROM or one-time-programmable memory",
+            "The rootfs package manager",
+            "The web server's TLS certificate",
+            "The user's login password"
+          ],
+          "answer": 0,
+          "explanation": "The immutable ROM or fuse is the root of trust. It verifies the first mutable stage, which then verifies the next one, so the chain does not depend on a file the attacker can rewrite."
+        },
+        {
+          "id": "emx-t2-q02",
+          "type": "multi",
+          "session": "10-ota",
+          "prompt": "Which checks must an OTA verifier perform before applying an update?",
+          "options": [
+            "Verify the manifest signature against a trusted key",
+            "Reject a version older than the installed one",
+            "Confirm the payload targets this device model",
+            "Trust the manifest because it arrived over TLS"
+          ],
+          "answer": [0, 1, 2],
+          "explanation": "TLS protects the channel, not the update's authorisation or freshness. Signature, anti-rollback, and target checks are still required after transport."
+        },
+        {
+          "id": "emx-t2-q03",
+          "type": "single",
+          "session": "11-side-channels",
+          "prompt": "Why does a constant-time comparison read every byte and accumulate a result instead of returning on the first mismatch?",
+          "options": [
+            "To remove the data-dependent timing signal that reveals the matching prefix",
+            "To make the comparison faster",
+            "To compress the secret",
+            "To avoid using a hash function"
+          ],
+          "answer": 0,
+          "explanation": "Early exit makes the run time depend on how many leading bytes matched. A fixed number of operations removes that signal; the goal is not speed."
+        },
+        {
+          "id": "emx-t2-q04",
+          "type": "truefalse",
+          "session": "12-fault-injection",
+          "prompt": "A single instruction skip in a signature check can turn a reject into an accept, so redundancy or an independent check is a stronger defence than a longer key alone.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "A longer key does not help if the comparison result is skipped. A second check on a different path, or a reset on anomaly, makes one successful glitch insufficient."
+        },
+        {
+          "id": "emx-t2-q05",
+          "type": "single",
+          "session": "13-rf",
+          "prompt": "In a BLE advertising payload, what does the length byte of an AD structure count?",
+          "options": [
+            "The type byte plus the data, excluding the length byte itself",
+            "The whole packet including the preamble",
+            "Only the data, excluding the type byte",
+            "The number of advertisements in the burst"
+          ],
+          "answer": 0,
+          "explanation": "The AD length field covers the one-byte type and its data. Parsers that treat it as data-only advance by the wrong offset and misread every following structure."
+        },
+        {
+          "id": "emx-t2-q06",
+          "type": "predict",
+          "session": "14-logic",
+          "prompt": "An SPI capture uses CPOL=0 and CPHA=0. On which clock edge is data sampled?",
+          "options": [
+            "Rising edge",
+            "Falling edge",
+            "Both edges",
+            "Neither; sampling is asynchronous"
+          ],
+          "answer": 0,
+          "explanation": "Mode 0 has an idle-low clock and samples on the leading, rising edge. Using the falling edge shifts every bit and produces plausible but wrong bytes."
+        },
+        {
+          "id": "emx-t2-q07",
+          "type": "single",
+          "session": "15-debug",
+          "prompt": "On an ARM Cortex-M, what does the word at address 0x00000000 hold in the initial vector table?",
+          "options": [
+            "The initial main stack pointer",
+            "The first instruction of main",
+            "The device serial number",
+            "The flash readout-protection key"
+          ],
+          "answer": 0,
+          "explanation": "Word zero is the initial MSP and word four is the reset vector. Reading both is a quick way to confirm the image base and that the debugger sees real flash."
+        },
+        {
+          "id": "emx-t2-q08",
+          "type": "multi",
+          "session": "16-hardware-tools",
+          "prompt": "Which practices belong in a low-voltage hardware bench SOP?",
+          "options": [
+            "Set a current limit before connecting the board",
+            "Use an ESD-safe mat and wrist strap",
+            "Charge lithium cells unattended overnight",
+            "Define a stop condition for a hot or swollen cell"
+          ],
+          "answer": [0, 1, 3],
+          "explanation": "Current limiting, ESD control, and a clear stop condition are basic bench controls. Unattended lithium charging is a fire risk and never belongs in the SOP."
+        }
+      ]
+    },
+    {
+      "id": "emx-t3",
+      "kind": "test",
+      "title": "Module 3 — Exploit, defend, and prove",
+      "weeks": ["week-5", "week-6"],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "emx-t3-q01",
+          "type": "single",
+          "session": "17-memory-corruption",
+          "prompt": "Which build mitigation turns a return-address overwrite into an abort before the function returns?",
+          "options": [
+            "Stack protector canary",
+            "Stripping symbols",
+            "Static linking",
+            "Disabling ASLR"
+          ],
+          "answer": 0,
+          "explanation": "The canary is checked before the epilogue and a changed value calls the failure handler. The other options change layout or observability but do not detect the overwrite."
+        },
+        {
+          "id": "emx-t3-q02",
+          "type": "single",
+          "session": "18-rtos",
+          "prompt": "A high-priority task waits on a mutex held by a low-priority task while a medium-priority task runs. What is this called and what fixes it?",
+          "options": [
+            "Priority inversion; priority inheritance on the mutex",
+            "Starvation; a longer time slice",
+            "Deadlock; disabling interrupts",
+            "Jitter; a faster clock"
+          ],
+          "answer": 0,
+          "explanation": "The medium task is not blocking the high task directly; it is preempting the low task that holds the lock. Priority inheritance raises the holder until it releases the mutex."
+        },
+        {
+          "id": "emx-t3-q03",
+          "type": "truefalse",
+          "session": "19-app-hardening",
+          "prompt": "Disabling the debug page is enough even if the factory default password still works, because the page is hard to find.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Obscurity is not authentication. A default credential on any reachable management route is a finding regardless of whether the UI links to it."
+        },
+        {
+          "id": "emx-t3-q04",
+          "type": "multi",
+          "session": "20-detection",
+          "prompt": "Which are useful, privacy-preserving device detection signals?",
+          "options": [
+            "Firmware hash drift from the known-good value",
+            "A shell spawned by the web service",
+            "Repeated failed management logins",
+            "Storing full packet payloads for every connection"
+          ],
+          "answer": [0, 1, 2],
+          "explanation": "Hash drift, unexpected process parentage, and login failures are high-value and low-content. Full payload retention adds privacy and breach risk without being necessary for these detections."
+        },
+        {
+          "id": "emx-t3-q05",
+          "type": "single",
+          "session": "21-vuln-research",
+          "prompt": "Before starting a coverage-guided fuzz campaign against a parser, what should exist?",
+          "options": [
+            "A deterministic harness, a seed corpus, and a written scope and time box",
+            "A production device on the network",
+            "A published exploit",
+            "A full packet capture of user traffic"
+          ],
+          "answer": 0,
+          "explanation": "A deterministic harness makes crashes reproducible, seeds give the fuzzer a starting path, and the scope keeps the work on systems you own. The other items are either unauthorised or unnecessary."
+        },
+        {
+          "id": "emx-t3-q06",
+          "type": "predict",
+          "session": "22-cvss",
+          "prompt": "Which CVSS metric group changes when the same bug is scored for a hospital deployment instead of a home lab?",
+          "options": [
+            "Environmental",
+            "Base",
+            "Temporal only",
+            "None; the score is fixed"
+          ],
+          "answer": 0,
+          "explanation": "Base metrics describe the intrinsic bug and stay the same. Environmental metrics modify impact for the specific deployment, which is exactly the hospital-versus-lab difference."
+        },
+        {
+          "id": "emx-t3-q07",
+          "type": "single",
+          "session": "23-disclosure",
+          "prompt": "The vendor has not responded 90 days after a valid report. What is the coordinated-disclosure next step?",
+          "options": [
+            "Escalate to a coordinator and follow the published timeline and publication rule",
+            "Publish the full exploit chain immediately with customer data",
+            "Silently sell the finding",
+            "Test the vendor's production fleet to raise urgency"
+          ],
+          "answer": 0,
+          "explanation": "A documented escalation and publication rule keeps the process predictable and lawful. Publishing third-party data or testing without permission creates new harm."
+        },
+        {
+          "id": "emx-t3-q08",
+          "type": "short",
+          "session": "24-capstone",
+          "prompt": "Which report section states what was in scope and what was not tested?",
+          "answer": [
+            "scope",
+            "scope and limitations",
+            "limitations",
+            "scope section",
+            "scope and authorisation"
+          ],
+          "explanation": "The scope and limitations section bounds the claims. Without it, a reader cannot tell a proven device-wide result from a check that was never attempted."
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "emx-final",
+    "kind": "exam",
+    "title": "Embedded / IoT Security — final",
+    "pass": 0.8,
+    "minutes": 60,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "emx-e01",
+        "type": "single",
+        "session": "01-hardware-recon",
+        "prompt": "Which check is safe and appropriate before attaching a serial adapter to an unknown header on your own board?",
+        "options": [
+          "Confirm GND with continuity and measure pad voltages with a meter",
+          "Short TX to VCC to see whether it is an output",
+          "Connect all pads to the adapter and sort out the order later",
+          "Power the board from the adapter before checking anything"
+        ],
+        "answer": 0,
+        "explanation": "Ground and voltage checks are non-destructive and identify the likely rails and signals. Shorting or back-powering an unknown pad can destroy the board."
+      },
+      {
+        "id": "emx-e02",
+        "type": "single",
+        "session": "02-firmware-extraction",
+        "prompt": "What does binwalk typically report on an unencrypted firmware image?",
+        "options": [
+          "Embedded filesystem signatures and compression streams with offsets",
+          "The vendor's source code repository",
+          "The device's private signing key",
+          "A list of every runtime process"
+        ],
+        "answer": 0,
+        "explanation": "binwalk scans for known magic bytes and compression signatures. It finds containers and filesystems, not source, keys, or live processes."
+      },
+      {
+        "id": "emx-e03",
+        "type": "single",
+        "session": "03-filesystem",
+        "prompt": "Which finding is most likely to grant immediate remote access to a device service?",
+        "options": [
+          "A private key for the management API",
+          "A world-readable /etc/motd",
+          "An empty /tmp directory",
+          "A commented-out init line"
+        ],
+        "answer": 0,
+        "explanation": "A private key can authenticate directly. A banner, an empty directory, and a comment are informational unless they connect to another weakness."
+      },
+      {
+        "id": "emx-e04",
+        "type": "single",
+        "session": "04-emulation",
+        "prompt": "Why record the exact QEMU or FirmAE launch command?",
+        "options": [
+          "So another person can rebuild the same environment and see its gaps",
+          "Because the command is the vulnerability",
+          "To avoid hashing the firmware",
+          "To make the web UI load faster"
+        ],
+        "answer": 0,
+        "explanation": "Emulation depends on machine type, kernel, drive setup, and network arguments. The command is part of the evidence; without it a finding cannot be recreated."
+      },
+      {
+        "id": "emx-e05",
+        "type": "truefalse",
+        "session": "05-binary-analysis",
+        "prompt": "A stripped ELF has no symbol table, but string cross-references and calling conventions are still usable to locate a handler.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "Stripping removes names, not code or strings. References from error messages and the platform calling convention are enough to find and read the comparison."
+      },
+      {
+        "id": "emx-e06",
+        "type": "single",
+        "session": "06-device-api",
+        "prompt": "Which response best fixes an authentication bypass in a device API?",
+        "options": [
+          "Enforce the authorisation check server-side on every route and re-test each role",
+          "Hide the route in the web UI",
+          "Add a longer session cookie",
+          "Rename the administrator account"
+        ],
+        "answer": 0,
+        "explanation": "The check must live where the request is handled and cover every route and role. Hiding a route, extending a cookie, or renaming an account leaves the bypass reachable."
+      },
+      {
+        "id": "emx-e07",
+        "type": "single",
+        "session": "07-boot-trust",
+        "prompt": "What does an encrypted rootfs change about a firmware assessment?",
+        "options": [
+          "It blocks offline filesystem analysis until keys are found, so the boot chain and runtime become the path",
+          "It proves the device has no vulnerabilities",
+          "It makes secure boot unnecessary",
+          "It removes the need to extract the image"
+        ],
+        "answer": 0,
+        "explanation": "Encryption moves the work: the filesystem is opaque without a key, so the assessment shifts to key handling, the boot chain, and runtime access."
+      },
+      {
+        "id": "emx-e08",
+        "type": "single",
+        "session": "08-report",
+        "prompt": "A finding has a CVSS vector but no reproduction. What should the report do?",
+        "options": [
+          "Mark it as unverified or drop it; do not present it as a confirmed finding",
+          "Present it as confirmed because the score is high",
+          "Remove the CVSS vector and keep the claim",
+          "Copy the claim into the executive summary"
+        ],
+        "answer": 0,
+        "explanation": "A score is not evidence. An unreproduced claim is at best a hypothesis and must be labelled as such or omitted from confirmed findings."
+      },
+      {
+        "id": "emx-e09",
+        "type": "single",
+        "session": "09-secure-boot",
+        "prompt": "Where is the root of trust usually anchored so a normal firmware update cannot change it?",
+        "options": [
+          "ROM or one-time-programmable fuses",
+          "A file in the rootfs /etc directory",
+          "A configuration page in the web UI",
+          "A settings file on a removable USB stick"
+        ],
+        "answer": 0,
+        "explanation": "The anchor must be immutable or effectively so. Files in the rootfs are exactly what the update replaces, so they cannot be the root of trust."
+      },
+      {
+        "id": "emx-e10",
+        "type": "truefalse",
+        "session": "10-ota",
+        "prompt": "A signed manifest still needs an anti-rollback check, because an old signed image is validly signed.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "Signature verification proves authenticity, not freshness. Without a version floor, an attacker can replay an old signed image with a known vulnerability."
+      },
+      {
+        "id": "emx-e11",
+        "type": "single",
+        "session": "11-side-channels",
+        "prompt": "What does a timing side channel leak in a naive password comparison?",
+        "options": [
+          "How many leading bytes matched before the first mismatch",
+          "The full password in one request",
+          "The signing key",
+          "The device's IP address"
+        ],
+        "answer": 0,
+        "explanation": "An early exit returns sooner when the first byte is wrong, so repeated guesses reveal the matching prefix one byte at a time. It does not reveal the whole secret at once."
+      },
+      {
+        "id": "emx-e12",
+        "type": "single",
+        "session": "12-fault-injection",
+        "prompt": "Which is a plausible countermeasure to a voltage-glitch instruction skip in a secure check?",
+        "options": [
+          "Redundant checks on independent paths plus a reset on anomaly",
+          "A longer password",
+          "A larger flash chip",
+          "Disabling logging"
+        ],
+        "answer": 0,
+        "explanation": "Fault injection targets a single execution. A second decision path or an anomaly-triggered reset means one skipped instruction no longer changes the outcome."
+      },
+      {
+        "id": "emx-e13",
+        "type": "multi",
+        "session": "13-rf",
+        "prompt": "Which fields can appear in a BLE advertisement without establishing a connection?",
+        "options": [
+          "Flags",
+          "Shortened local name",
+          "Service UUIDs",
+          "The link-layer encryption key"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "Advertising data is public and includes flags and identifiers by design. The encryption key is negotiated after connection and is never advertised."
+      },
+      {
+        "id": "emx-e14",
+        "type": "single",
+        "session": "14-logic",
+        "prompt": "What does the chip-select line do in an SPI transaction?",
+        "options": [
+          "Selects the target device and frames the transaction",
+          "Sets the clock polarity",
+          "Carries the register address",
+          "Supplies power to the target"
+        ],
+        "answer": 0,
+        "explanation": "SPI has no addressing in the protocol; the controller asserts one chip-select for the duration of the transfer. Clock polarity is a separate mode setting."
+      },
+      {
+        "id": "emx-e15",
+        "type": "single",
+        "session": "15-debug",
+        "prompt": "What does readout protection on an MCU primarily do?",
+        "options": [
+          "Blocks debugger reads of flash until protection is changed, often mass-erasing the device",
+          "Encrypts all network traffic",
+          "Disables the reset pin permanently",
+          "Prevents the firmware from using interrupts"
+        ],
+        "answer": 0,
+        "explanation": "Readout protection gates the debug access port's view of flash. Lowering it on many parts triggers a mass erase, which is why it is a production control and not a runtime feature."
+      },
+      {
+        "id": "emx-e16",
+        "type": "single",
+        "session": "16-hardware-tools",
+        "prompt": "Why set a current limit before powering an unknown board?",
+        "options": [
+          "To limit damage from a short or reversed supply and observe abnormal draw",
+          "To increase the board's clock speed",
+          "To charge the board's battery faster",
+          "To avoid needing a multimeter"
+        ],
+        "answer": 0,
+        "explanation": "A current limit turns a destructive short into a recoverable event and gives you a diagnostic signal. It does not replace voltage or polarity checks."
+      },
+      {
+        "id": "emx-e17",
+        "type": "single",
+        "session": "17-memory-corruption",
+        "prompt": "What is the minimal proof that an overflow controls the saved return address?",
+        "options": [
+          "The debugger shows the saved return address replaced by bytes from your input",
+          "The program prints a different error message",
+          "The binary is larger than expected",
+          "The stack canary is present"
+        ],
+        "answer": 0,
+        "explanation": "Control of the saved return address is a memory fact, not a guess. GDB showing your bytes at that slot is direct evidence; a changed message or binary size is not."
+      },
+      {
+        "id": "emx-e18",
+        "type": "truefalse",
+        "session": "18-rtos",
+        "prompt": "A plain mutex prevents priority inversion only when the RTOS also implements priority inheritance or a priority ceiling protocol.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "A plain mutex still lets a medium task preempt the low-priority holder. Inheritance or a ceiling raises the holder so the high task can make progress."
+      },
+      {
+        "id": "emx-e19",
+        "type": "single",
+        "session": "19-app-hardening",
+        "prompt": "Which is the strongest secure default for a new device with a management UI?",
+        "options": [
+          "Force first-boot credential setup and require authentication on every management route",
+          "Ship one unique password printed on the box and never change it",
+          "Disable authentication on the LAN side only",
+          "Rely on the user to find the hardening guide"
+        ],
+        "answer": 0,
+        "explanation": "No shared factory credential and no unauthenticated route is the default that survives users who never read the guide. A printed password is better than a shared one but still becomes stale and reused."
+      },
+      {
+        "id": "emx-e20",
+        "type": "single",
+        "session": "20-detection",
+        "prompt": "Why should device telemetry avoid storing full packet payloads?",
+        "options": [
+          "It raises privacy and breach impact without being needed for most detections",
+          "It makes the logs unreadable",
+          "It prevents timestamps from working",
+          "It disables the device firewall"
+        ],
+        "answer": 0,
+        "explanation": "Most device detections need metadata and events, not content. Retaining payloads collects user data and creates a second store to protect and disclose."
+      },
+      {
+        "id": "emx-e21",
+        "type": "single",
+        "session": "21-vuln-research",
+        "prompt": "What does coverage-guided fuzzing use coverage for?",
+        "options": [
+          "To prioritise inputs that reach new code paths",
+          "To prove the target is secure",
+          "To encrypt the corpus",
+          "To remove the need for a harness"
+        ],
+        "answer": 0,
+        "explanation": "Coverage is a feedback signal that steers mutation toward unexplored code. It cannot prove absence of bugs, and it depends on a deterministic harness."
+      },
+      {
+        "id": "emx-e22",
+        "type": "single",
+        "session": "22-cvss",
+        "prompt": "Which CVSS metric captures whether an attacker needs an existing account?",
+        "options": [
+          "Privileges Required",
+          "Attack Vector",
+          "Scope",
+          "Confidentiality"
+        ],
+        "answer": 0,
+        "explanation": "Privileges Required records none, low, or high access before the attack. Attack Vector is the reachability path, Scope is whether impact crosses a security authority, and Confidentiality is an impact dimension."
+      },
+      {
+        "id": "emx-e23",
+        "type": "multi",
+        "session": "23-disclosure",
+        "prompt": "Which belong in the vendor report before publication?",
+        "options": [
+          "Affected version and firmware hash",
+          "Reproduction steps",
+          "Proposed remediation",
+          "Unredacted third-party customer data"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "Version identity, reproduction, and a fix proposal let the vendor act. Third-party customer data is unrelated to the bug and must never be included."
+      },
+      {
+        "id": "emx-e24",
+        "type": "single",
+        "session": "24-capstone",
+        "prompt": "What makes a capstone finding reproducible by a second person?",
+        "options": [
+          "A package with the firmware hash, environment, commands, inputs, and observed output",
+          "A high CVSS score",
+          "A verbal walkthrough with no files",
+          "A screenshot of the final report"
+        ],
+        "answer": 0,
+        "explanation": "Reproduction needs the same image and environment plus exact steps and evidence. A score or screenshot records a conclusion but cannot rebuild the result."
+      },
+      {
+        "id": "emx-e25",
+        "type": "short",
+        "session": "11-side-channels",
+        "prompt": "Which physical quantity does a simple power analysis measure while a device processes a secret?",
+        "answer": [
+          "power consumption",
+          "current",
+          "supply current",
+          "power draw"
+        ],
+        "explanation": "Simple power analysis looks at the device's current or power draw over time. Data-dependent switching produces a trace that can correlate with operations or secret bits."
+      }
+    ]
+  }
+}

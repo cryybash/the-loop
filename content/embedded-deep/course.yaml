@@ -1,0 +1,924 @@
+slug: embedded-deep
+title: Embedded Deep
+tagline: From a blinking pin to a signed, updatable device
+description: >
+  Twenty-eight sessions on one 3.3 V board. You inspect the image you build,
+  trace the boot chain, place data by memory capability, and drive pins, timers,
+  UART and DMA before putting an RTOS underneath it. The second half is
+  production work: power budgets, watchdogs, decoded crashes, host and target
+  tests, your own partition layout, over-the-air updates that roll back, secure
+  boot, JTAG, tracing, factory provisioning, and a capstone you hand over with a
+  handbook.
+accent: "#8bd5ca"
+language: c
+status: next
+group: Embedded
+order: 42
+focus: [bare-metal, rtos, power, firmware-update]
+track: embedded
+variant: deep
+level: intermediate
+prerequisites: [embedded-quick, c-systems]
+hours: 110
+outcome: "Bring up a microcontroller, run an RTOS, and ship an updatable, debuggable device."
+capstone: 28-capstone
+weeks:
+  - slug: week-1
+    title: Bare metal
+    subtitle: toolchain, boot chain, address space
+    outcome: Work below the RTOS, where you own the image, the boot stages and the address space.
+    sessions:
+      - slug: 01-toolchain
+        title: Toolchain and the build you can inspect
+        day: 1
+        minutes: 90
+        type: build
+        objective: "Build, inspect, and reproduce an ESP-IDF image from the command line."
+        build: >
+          Install the ESP-IDF toolchain for `esp32c3` and build `hello_world`.
+          Read `build/project_description.json`, the linker map and
+          `idf.py size-components`, then change one line and prove which
+          artifacts were rebuilt. Run the image with `idf.py qemu monitor` and
+          flash the same image to the board with `idf.py flash monitor`.
+        done_when:
+          - "`idf.py size` reports used and remaining bytes for flash code, IRAM and DRAM, `idf.py size-components` names the three largest components, and you can say what each one is"
+          - "`idf.py qemu monitor` prints the hello line on a machine with no board attached, and the board prints the same line after `idf.py flash monitor`"
+          - "a rebuild in a shell without `IDF_PATH` fails with a readable `idf.py` error, and `export.sh` fixes it; both messages are recorded"
+        notes: >
+          Board: ESP32-C3-DevKitM-1, 3.3 V, powered from USB. No board: the
+          documented QEMU fork installed through `idf_tools.py` runs the same
+          image. Never connect a 5 V signal to a header pin.
+        sources:
+          - title: ESP-IDF — IDF Frontend (idf.py)
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/tools/idf-py.html
+            kind: primary
+          - title: ESP-IDF — Build System
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/build-system.html
+            kind: primary
+          - title: ESP-IDF — QEMU Emulator
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/tools/qemu.html
+            kind: practice
+
+      - slug: 02-startup
+        title: Reset to app_main
+        day: 2
+        minutes: 90
+        type: build
+        objective: "Trace reset to `app_main` and prove each boot stage from the log."
+        build: >
+          Write `boot_report` that logs `esp_reset_reason()`, the running
+          partition, the app description, and the address of `app_main` taken
+          from the map file. Correlate every ROM, `boot:` and `cpu_start:` line
+          with the stage that emitted it, then rebuild with bootloader logging
+          off and compare the time from reset to `app_main`.
+        done_when:
+          - "a table maps at least six stages to the exact log line that proves each, from the ROM reset vector to `Calling app_main()`"
+          - "a forced panic and an `idf.py flash` reset report different `esp_reset_reason()` values, and you can say which one means the tool reset the chip rather than a crash"
+          - "with `CONFIG_BOOTLOADER_LOG_LEVEL_NONE` the measured reset-to-`app_main` time drops, and both logs are kept side by side"
+        notes: >
+          The ROM bootloader is the one stage you cannot replace; the lesson is
+          knowing exactly what it does before your code. Same app on hardware or
+          in QEMU.
+        sources:
+          - title: ESP-IDF — Application Startup Flow
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/startup.html
+            kind: primary
+          - title: ESP-IDF — Bootloader
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/bootloader.html
+            kind: primary
+          - title: ESP-IDF — IDF Monitor
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/tools/idf-monitor.html
+            kind: practice
+
+      - slug: 03-memory-map
+        title: The address space
+        day: 3
+        minutes: 90
+        type: build
+        objective: "Place a buffer in a chosen memory region and prove where it landed."
+        build: >
+          Print the heap capabilities for internal, 8-bit, 32-bit, DMA and
+          executable memory, then place a 4 KB buffer in a custom section with a
+          linker fragment. Verify the symbol address with `nm` and the map, and
+          then ask for a DMA buffer larger than the largest DMA-capable block to
+          see what the allocator does.
+        done_when:
+          - "`nm` and the linker map agree on the address of the custom-section symbol, and that address falls inside the region your fragment named"
+          - "`heap_caps_malloc(size, MALLOC_CAP_DMA)` returns NULL for a request above the largest DMA block instead of a pointer that fails later, and the code logs it"
+          - "the IRAM, DRAM and flash-mapped ranges in the map match the regions described in Memory Types, and you can say which of your own buffers is in flash"
+        notes: >
+          The linker fragment is the part people skip. Keep the fragment and the
+          map output in the repo; the capstone budget reuses them. No board is
+          needed: QEMU reports the same regions at different addresses, which is
+          exactly why you read the map instead of memorising numbers.
+        sources:
+          - title: ESP-IDF — Memory Types
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/memory-types.html
+            kind: primary
+          - title: ESP-IDF — Linker Script Generation
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/linker-script-generation.html
+            kind: primary
+          - title: ESP-IDF — Heap Memory Allocation
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/system/mem_alloc.html
+            kind: primary
+
+      - slug: 04-gpio
+        title: Drive and read a pin
+        day: 4
+        minutes: 90
+        type: build
+        objective: "Drive an output and debounce an input without blocking the CPU."
+        build: >
+          Wire an LED and a 330 ohm resistor from GPIO10 to GND, and use the
+          BOOT button on GPIO9 as an input. Toggle the LED once through the
+          driver and once by writing the GPIO output set and clear registers
+          directly, then count button presses with a polled 20 ms debounce and
+          measure what the polling loop costs.
+        done_when:
+          - "the register-level toggle and the driver toggle produce the same waveform on a scope or logic analyzer, or the same visible blink when you have neither"
+          - "a 2 s button hold produces exactly one press event after debounce, and a 5 ms tap is handled by the policy you wrote down before testing"
+          - "holding BOOT through reset puts the chip in download mode and the app never starts; you can name the strap pin and the one-step recovery"
+        notes: >
+          Board: ESP32-C3-DevKitM-1. GPIO9 is the BOOT strap; the on-board RGB
+          LED is an addressable part on GPIO8, so use an external LED for a plain
+          pin. QEMU runs the application but has no button or LED, so the input
+          and output halves are hardware or a jumper-driven test.
+        sources:
+          - title: ESP-IDF — GPIO and RTC GPIO
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/peripherals/gpio.html
+            kind: primary
+          - title: ESP32-C3-DevKitM-1 — User Guide
+            url: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c3/esp32-c3-devkitm-1/user_guide.html
+            kind: primary
+          - title: ESP-IDF — Hardware Abstraction
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/hardware-abstraction.html
+            kind: primary
+
+  - slug: week-2
+    title: Peripherals
+    subtitle: timers, interrupts, serial, dma
+    outcome: Move bytes and time events without letting one job starve the rest.
+    sessions:
+      - slug: 05-timers
+        title: Time a periodic job
+        day: 5
+        minutes: 90
+        type: build
+        objective: "Hold a periodic job to a jitter budget you can defend."
+        build: >
+          Timestamp a 1 kHz job with a general-purpose timer alarm and log a
+          ten-second jitter histogram in microseconds. Compare it with
+          `vTaskDelayUntil` at the same rate under a 200 ms blocking task, then
+          use the sleep timer to wake from light sleep and measure the real wake
+          latency with `esp_timer`.
+        done_when:
+          - "p99 jitter over 10,000 ticks is reported in microseconds and is under the budget you wrote down before measuring"
+          - "`vTaskDelayUntil` holds 100 Hz for 60 s while a lower-priority task blocks for 200 ms, and the histogram shows how `vTaskDelay` would have drifted"
+          - "an `esp_timer` callback that blocks for 50 ms is shown to delay every other timer, and dispatching that work to a task removes the delay"
+        notes: >
+          Default FreeRTOS tick is 100 Hz, so a one-tick delay is 10 ms. State
+          the tick rate in every timing claim you make this week. Runs in QEMU;
+          wake latency from light sleep is only meaningful on hardware.
+        sources:
+          - title: ESP-IDF — General Purpose Timer
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/peripherals/gptimer.html
+            kind: primary
+          - title: ESP-IDF — ESP Timer
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/system/esp_timer.html
+            kind: primary
+          - title: FreeRTOS — Software timers
+            url: https://freertos.org/Documentation/02-Kernel/02-Kernel-features/05-Software-timers/01-Software-timers
+            kind: primary
+
+      - slug: 06-interrupts
+        title: Interrupts and latency
+        day: 6
+        minutes: 90
+        type: build
+        objective: "Measure interrupt latency and keep the handler short enough to justify it."
+        build: >
+          Install a GPIO interrupt on the BOOT button and measure entry-to-exit
+          with the CPU cycle counter. Then move the work to a task with a direct
+          notification and compare worst-case latency for both designs while a
+          10 kHz timer interrupt competes for the CPU.
+        done_when:
+          - "the handler cycle count converts to a duration under the budget you set, and the number appears in the log next to the measured worst case"
+          - "a `printf` inside the handler is reproduced as a stall or a crash, then removed, with the before and after lines kept"
+          - "the deferred design loses no edges at 100 presses per second, and you can name the queue depth or notification count that makes it lossless"
+        notes: >
+          The button is the interrupt source on hardware. With no board, drive the
+          same handler from any periodic interrupt you have and record which one,
+          so the latency number keeps its meaning.
+        sources:
+          - title: ESP-IDF — GPIO and RTC GPIO (interrupts)
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/peripherals/gpio.html
+            kind: primary
+          - title: ESP-IDF — Interrupt Allocation
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/system/intr_alloc.html
+            kind: primary
+          - title: FreeRTOS — Deferred interrupt handling
+            url: https://freertos.org/Documentation/02-Kernel/02-Kernel-features/11-Deferred-interrupt-handling
+            kind: primary
+
+      - slug: 07-serial
+        title: A serial link that does not lose bytes
+        day: 7
+        minutes: 90
+        type: build
+        objective: "Move a byte stream over UART without losing or duplicating a byte."
+        build: >
+          Build a console on UART0 with `help`, `stat`, and `dump <n>` that
+          streams n bytes of a known pattern. Hash the stream on the host and
+          compare, then shrink the receive buffer and find the rate at which
+          bytes start disappearing.
+        done_when:
+          - "a 1 MB dump at 921600 baud hashes identically on device and host with zero retries"
+          - "an unknown command prints an error and leaves the console responsive; it does not reset or hang the board"
+          - "with a 128-byte receive buffer the same transfer drops bytes at a stated rate, and the fix (buffer size, pacing or flow control) restores the hash"
+        notes: >
+          UART0 is the console through the on-board USB-UART bridge, so the
+          host side is a plain serial device. QEMU exposes an emulated UART and
+          works for the protocol half; the baud-rate limit is hardware.
+        sources:
+          - title: ESP-IDF — UART
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/peripherals/uart.html
+            kind: primary
+          - title: ESP-IDF — Console
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/system/console.html
+            kind: primary
+          - title: ESP-IDF — Standard I/O and Console Output
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/stdio.html
+            kind: primary
+
+      - slug: 08-dma
+        title: DMA and a free CPU
+        day: 8
+        minutes: 90
+        type: build
+        objective: "Move a buffer with DMA and show the CPU was free during the transfer."
+        build: >
+          Set up SPI2 in master mode with DMA, jumper MOSI to MISO, and send a
+          32 KB pattern in one transaction. Count loop iterations in a competing
+          task during the transfer, repeat the transfer with polling, and compare
+          the two counts with the loopback data.
+        done_when:
+          - "32 KB looped back matches the source byte for byte, and the transaction length you set in bits matches the bytes sent"
+          - "the competing task completes at least ten times more iterations during the DMA transfer than during the polling transfer"
+          - "a `const` source buffer fails the DMA path with the driver's error, and moving the buffer to DMA-capable heap fixes it"
+        notes: >
+          The GPIO matrix routes SPI2 to any free pins; the example uses GPIO6,
+          GPIO7 and GPIO3, which are also JTAG pads, so move them if you attach
+          an external probe. Do not use GPIO2, GPIO8 or GPIO9 for the loopback
+          jumper: they are strap pins sampled at boot. If the emulator does not
+          model SPI2 in your version, the loopback is hardware-only and the
+          driver logic still runs on the host.
+        sources:
+          - title: ESP-IDF — SPI Master Driver
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/peripherals/spi_master.html
+            kind: primary
+          - title: ESP-IDF — Heap Memory Allocation
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/system/mem_alloc.html
+            kind: primary
+          - title: Zephyr — DMA
+            url: https://docs.zephyrproject.org/latest/hardware/peripherals/dma.html
+            kind: primary
+
+  - slug: week-3
+    title: RTOS
+    subtitle: tasks, priorities, sync, queues
+    outcome: Split a workload into tasks and defend the scheduling decisions with measurements.
+    sessions:
+      - slug: 09-rtos-model
+        title: What an RTOS actually buys you
+        day: 9
+        minutes: 90
+        type: build
+        objective: "Show the failure a superloop cannot fix and the one an RTOS can."
+        build: >
+          Implement the same three-job workload twice: a superloop with a timer,
+          and FreeRTOS tasks at three priorities. Measure worst-case response for
+          the 100 ms job while the 10 ms job overruns, then reproduce priority
+          inversion with a binary semaphore and fix it with a mutex.
+        done_when:
+          - "the superloop's worst-case response for the 100 ms job exceeds 100 ms under load, and the task version stays under the budget you set"
+          - "inversion is reproduced with timings: the high-priority task waits for the low-priority holder while a medium task runs"
+          - "swapping the binary semaphore for a mutex removes the inversion, and the high-priority task's wait drops below 1 ms in the log"
+        notes: >
+          Keep both implementations. The superloop's numbers are the argument
+          for every design decision in the rest of the course. QEMU runs the
+          scheduler and priorities unchanged; take cycle counts on hardware.
+        sources:
+          - title: FreeRTOS — RTOS fundamentals
+            url: https://freertos.org/Documentation/01-FreeRTOS-quick-start/01-Beginners-guide/01-RTOS-fundamentals
+            kind: primary
+          - title: FreeRTOS — Task scheduling
+            url: https://freertos.org/Documentation/02-Kernel/02-Kernel-features/01-Tasks-and-co-routines/04-Task-scheduling
+            kind: primary
+          - title: Zephyr — Scheduling
+            url: https://docs.zephyrproject.org/latest/kernel/services/scheduling/index.html
+            kind: primary
+
+      - slug: 10-tasks
+        title: Tasks, stacks, and periods
+        day: 10
+        minutes: 90
+        type: build
+        objective: "Size every task stack from evidence and keep a period without drift."
+        build: >
+          Run four tasks at different priorities with a 100 Hz tick, read each
+          high-water mark after an hour of load, and cut every stack to its
+          measured mark plus a stated margin. Then overflow one stack on purpose
+          and capture how the failure is reported.
+        done_when:
+          - "each stack is sized from its measured high-water mark plus a margin, and the table lists both numbers and the margin"
+          - "the 100 Hz task holds its period for 60 s with `vTaskDelayUntil`, while the same loop with `vTaskDelay` drifts by a measurable amount"
+          - "a deliberately small stack running a ten-deep recursive call is caught by the canary or the overflow hook, and the reset reason or panic names it"
+        notes: >
+          Check the unit your port reports. FreeRTOS documents the high-water
+          mark in `StackType_t` units, which is words on some ports and bytes on
+          others, so convert before comparing with the linker's numbers. QEMU
+          runs the same image; the stack figures are final only on the target.
+        sources:
+          - title: FreeRTOS — Tasks overview
+            url: https://freertos.org/Documentation/02-Kernel/02-Kernel-features/01-Tasks-and-co-routines/01-Tasks-overview
+            kind: primary
+          - title: FreeRTOS — vTaskDelayUntil
+            url: https://freertos.org/Documentation/02-Kernel/04-API-references/02-Task-control/02-vTaskDelayUntil
+            kind: primary
+          - title: FreeRTOS — Stack usage and overflow checking
+            url: https://freertos.org/Documentation/02-Kernel/02-Kernel-features/09-Memory-management/02-Stack-usage-and-stack-overflow-checking
+            kind: primary
+
+      - slug: 11-sync
+        title: Mutexes, semaphores, and ownership
+        day: 11
+        minutes: 90
+        type: build
+        objective: "Choose between a mutex, a semaphore, and a notification, and prove the choice."
+        build: >
+          Protect one shared ring buffer three ways: a mutex, a binary semaphore,
+          and a task notification from an interrupt. Measure the cost of each
+          with the cycle counter, then build a two-lock deadlock and remove it by
+          fixing the lock order.
+        done_when:
+          - "the three primitives' take and give costs are measured in cycles, and the cheapest correct one is chosen with a reason"
+          - "the deadlock reproduces within five seconds and disappears once lock ordering is enforced, with a log line from each task"
+          - "the binary semaphore version shows the inversion and the mutex version does not, using the same workload and priority set"
+        notes: >
+          Ownership is the discriminator: a mutex is given back by the task that
+          took it, a semaphore is not. Write that sentence in your own words
+          before the build. QEMU runs all three primitives; quote costs only
+          after measuring them on hardware.
+        sources:
+          - title: FreeRTOS — Mutexes
+            url: https://freertos.org/Documentation/02-Kernel/02-Kernel-features/02-Queues-mutexes-and-semaphores/04-Mutexes
+            kind: primary
+          - title: FreeRTOS — Binary semaphores
+            url: https://freertos.org/Documentation/02-Kernel/02-Kernel-features/02-Queues-mutexes-and-semaphores/02-Binary-semaphores
+            kind: primary
+          - title: Zephyr — Mutexes
+            url: https://docs.zephyrproject.org/latest/kernel/services/synchronization/mutexes.html
+            kind: primary
+
+      - slug: 12-queues
+        title: Queues and backpressure
+        day: 12
+        minutes: 90
+        type: build
+        objective: "Move records between tasks with an explicit backpressure policy."
+        build: >
+          Send a 32-byte record from an interrupt-driven producer to a consumer
+          through a queue at ten times the consumer's rate. Add a dropped-record
+          counter and compare drop-oldest, drop-newest and block-with-timeout,
+          then send a pointer instead of a copy and show what breaks.
+        done_when:
+          - "at ten times overload the producer never blocks longer than the stated timeout, and every record is either consumed or counted as dropped"
+          - "the pointer variant reads a recycled stack slot, and the corrupted field is in the log"
+          - "a queue used as a signal wakes exactly one waiter per send, and two waiters are shown to serialise rather than both run"
+        notes: >
+          The queue copies. That is the whole design decision: pay the copy or
+          own the lifetime of the buffer. QEMU runs the queue logic; the overload
+          rate is a hardware measurement.
+        sources:
+          - title: FreeRTOS — Queues
+            url: https://freertos.org/Documentation/02-Kernel/02-Kernel-features/02-Queues-mutexes-and-semaphores/01-Queues
+            kind: primary
+          - title: FreeRTOS — Task notifications
+            url: https://freertos.org/Documentation/02-Kernel/02-Kernel-features/03-Direct-to-task-notifications/01-Task-notifications
+            kind: primary
+          - title: Zephyr — Message queues
+            url: https://docs.zephyrproject.org/latest/kernel/services/data_passing/message_queues.html
+            kind: primary
+
+  - slug: week-4
+    title: Power and reliability
+    subtitle: sleep, watchdogs, faults, tests
+    outcome: Make the device survive a bad day, and prove it with numbers rather than intentions.
+    sessions:
+      - slug: 13-power
+        title: Sleep modes and the power budget
+        day: 13
+        minutes: 90
+        type: build
+        objective: "Cut average current with a sleep schedule you can defend from measurements."
+        build: >
+          Measure board current in active, light-sleep and deep-sleep modes with
+          an inline USB power meter, then build a five-second sample-and-send
+          cycle. Compute the average from the duty cycle, compare it with the
+          meter, and record wake latency and what survives each mode.
+        done_when:
+          - "the computed average for the active and light-sleep phases is within 20 percent of the meter reading, and you explain why the devkit's bridge current hides the deep-sleep figure"
+          - "a value in RTC memory survives deep sleep while a DRAM variable does not, and the wake stub runs before the scheduler starts"
+          - "output written but not flushed before deep sleep is lost or truncated on wake, and you can name the peripheral that was powered down"
+        notes: >
+          The meter sees the whole devkit, including the USB bridge, so treat it
+          as an upper bound. No meter: record the duty cycle, state the
+          assumption, and mark the measurement as outstanding. This one is
+          hardware: the meter sits inline with the USB cable, and no emulator
+          models current.
+        sources:
+          - title: ESP-IDF — Low Power Modes
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/low-power-mode/index.html
+            kind: primary
+          - title: ESP-IDF — Deep-sleep Wake Stubs
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/deep-sleep-stub.html
+            kind: primary
+          - title: ESP-IDF — Current Consumption Measurement
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/current-consumption-measurement-modules.html
+            kind: practice
+
+      - slug: 14-watchdog
+        title: Watchdogs that catch a hang
+        day: 14
+        minutes: 90
+        type: build
+        objective: "Make a hung task reset the device instead of hanging it."
+        build: >
+          Subscribe two tasks to the task watchdog, hang one in a blocking call,
+          and capture the panic that resets the chip. Then take a legitimate 30 s
+          flash erase and make it survivable, either by raising the timeout or by
+          feeding the watchdog from inside the erase loop, and show that one task
+          feeding the watchdog does not cover another.
+        done_when:
+          - "the panic output names the task that stopped feeding the watchdog and the timeout that expired"
+          - "the 30 s erase completes without a reset under the policy you chose, and the same erase under the default timeout resets the device"
+          - "a single task resetting the watchdog on behalf of all tasks is shown to mask a hung task, and that pattern is removed from the code"
+        notes: >
+          Three watchdogs exist on this part: task, interrupt and RTC. Know which
+          one produced the reset; the reason code tells you. Runs on hardware or
+          in QEMU; the panic text is the artifact either way.
+        sources:
+          - title: ESP-IDF — Watchdogs
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/system/wdts.html
+            kind: primary
+          - title: Linux kernel — Watchdog driver API
+            url: https://www.kernel.org/doc/html/latest/watchdog/watchdog-api.html
+            kind: primary
+          - title: Zephyr — Watchdog
+            url: https://docs.zephyrproject.org/latest/hardware/peripherals/watchdog.html
+            kind: primary
+
+      - slug: 15-errors
+        title: Crashes you can read
+        day: 15
+        minutes: 90
+        type: build
+        objective: "Turn a crash into a decoded stack trace and a fix."
+        build: >
+          Enable core dumps to flash, crash the device three ways — null
+          dereference, stack overflow, and a failed assertion — and decode each
+          with `idf.py coredump-info`. Fix one bug from the decoded trace, then
+          decode the same dump from a build without symbols to see what is lost.
+        done_when:
+          - "each of the three crashes decodes to a function and line number that matches the source you wrote"
+          - "the no-symbol dump is shown to be unreadable, and the build option that fixes it is recorded"
+          - "an `ESP_ERROR_CHECK` failure prints file and line, and the same failure without the check is shown to continue silently"
+        notes: >
+          Keep the panic output and the decoded trace for the same crash. The
+          pair is the artifact; either alone proves nothing. QEMU crashes and
+          reboots the same way, so the decode runs without a board.
+        sources:
+          - title: ESP-IDF — Fatal Errors
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/fatal-errors.html
+            kind: primary
+          - title: ESP-IDF — Core Dump
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/core_dump.html
+            kind: primary
+          - title: ESP-IDF — Error Handling
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/error-handling.html
+            kind: primary
+
+      - slug: 16-testing
+        title: Tests on host, emulator, and target
+        day: 16
+        minutes: 90
+        type: build
+        objective: "Run one test suite on the host, in QEMU, and on the board."
+        build: >
+          Extract the frame parser into its own component with Unity tests, run
+          the suite on the `linux` target and in QEMU, and add one on-target test
+          through the `idf.py` test target. Write a test that passes on the host
+          and fails on the target, then fix the portability bug it found.
+        done_when:
+          - "the component test target passes in QEMU with no board attached, and the same suite passes on the host target"
+          - "the portability test fails for a real reason such as integer width or endianness, and passes after the fix"
+          - "a failing assertion exits non-zero, so a CI script can gate on it"
+        notes: >
+          QEMU gives you the target ABI without the hardware, which is exactly
+          what the portability test needs. Hardware is the last run, not the
+          first.
+        sources:
+          - title: ESP-IDF — Unit Testing in ESP32-C3
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/unit-tests.html
+            kind: practice
+          - title: ESP-IDF — Running ESP-IDF Applications on Host
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/host-apps.html
+            kind: primary
+          - title: Zephyr — Testing and Twister
+            url: https://docs.zephyrproject.org/latest/develop/test/twister.html
+            kind: primary
+
+  - slug: week-5
+    title: Boot and update
+    subtitle: bootloader, flash, ota, trust
+    outcome: Own the image that runs, and replace it without losing the device.
+    sessions:
+      - slug: 17-bootloader
+        title: The bootloader and your partition table
+        day: 17
+        minutes: 90
+        type: build
+        objective: "Lay out flash yourself and prove what the bootloader reads."
+        build: >
+          Write a partition table with factory, two OTA slots, NVS and a coredump
+          partition, build it, and dump flash from offset 0 to identify the image
+          header. Then overlap two partitions on purpose and keep the build
+          error that stops you.
+        done_when:
+          - "`idf.py partition-table` and your CSV agree on every offset and size, and the app partition matches where the image was written"
+          - "the dumped region at offset 0 starts with the image magic, and the app descriptor is readable at its offset"
+          - "an overlapping or oversized table fails at build time with a specific error, not as a runtime crash"
+        notes: >
+          `esptool.py read-flash 0 0x1000 header.bin` is enough for the header.
+          The offsets you choose here become the OTA slots in session 19. Builds
+          anywhere; dumping flash needs the board or the emulator's flash image.
+        sources:
+          - title: ESP-IDF — Bootloader
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/bootloader.html
+            kind: primary
+          - title: ESP-IDF — Partition Tables
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/partition-tables.html
+            kind: primary
+          - title: U-Boot — Flat Image Tree (FIT)
+            url: https://u-boot.readthedocs.io/en/latest/usage/fit/index.html
+            kind: primary
+
+      - slug: 18-flash
+        title: Flash that survives a power cut
+        day: 18
+        minutes: 90
+        type: build
+        objective: "Store configuration so an interrupted write cannot corrupt it."
+        build: >
+          Build a versioned config store on NVS with a two-key update that must
+          stay consistent — NVS guarantees entries, not pairs, so you need a
+          commit marker or one blob. Hammer a scratch partition with 10,000
+          updates while logging used and free entries, reset the board in the
+          middle of an update, then boot and prove which pair survived.
+        done_when:
+          - "after 10,000 updates the store reports used and free entries from `nvs_get_stats()`, and the last value reads back correctly"
+          - "an interrupted two-key update leaves either the old pair or the new pair, never half of each, and the repair path is written down"
+          - "reading a key from an erased namespace returns NOT_FOUND rather than garbage, and the caller handles it without a crash"
+        notes: >
+          The interrupted write is the point: trigger a reset from a GPIO or a
+          timer during the commit. QEMU preserves emulated flash across reset,
+          so the experiment runs without hardware.
+        sources:
+          - title: ESP-IDF — Non-Volatile Storage Library
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/storage/nvs_flash.html
+            kind: primary
+          - title: ESP-IDF — SPI Flash API
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/storage/spi_flash.html
+            kind: primary
+          - title: Zephyr — Non-Volatile Storage
+            url: https://docs.zephyrproject.org/latest/services/storage/nvs/nvs.html
+            kind: primary
+
+      - slug: 19-ota
+        title: Over-the-air updates with rollback
+        day: 19
+        minutes: 90
+        type: build
+        objective: "Update a device over the air and roll back when the new image is bad."
+        build: >
+          Serve two images from a host on your lab network and drive the OTA
+          client from the device; plain HTTP is fine on an isolated network, and
+          HTTPS if you control a certificate. Do a successful A to B update,
+          push a truncated image, and push a valid image that fails its own
+          self-test; keep the logs for all three.
+        done_when:
+          - "the running partition changes from the first OTA slot to the second after a successful update, and the reported version changes with it"
+          - "the truncated image is rejected with an OTA error code, and the device keeps running the old image"
+          - "an image that never marks itself valid rolls back to the previous slot on the next reset, and the log shows the rollback"
+        notes: >
+          QEMU has no radio. Feed the same image bytes over a UART transport into
+          the same OTA calls to exercise the slot and rollback logic there; the
+          network path is hardware.
+        sources:
+          - title: ESP-IDF — Over The Air Updates
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/system/ota.html
+            kind: primary
+          - title: ESP-IDF — ESP HTTPS OTA
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/system/esp_https_ota.html
+            kind: primary
+          - title: ESP-IDF — Partitions API
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/storage/partition.html
+            kind: primary
+
+      - slug: 20-secure-boot
+        title: Secure boot and the root of trust
+        day: 20
+        minutes: 90
+        type: build
+        objective: "Reject an unsigned image before it runs, without bricking the board."
+        build: >
+          Generate a signing key and verify a signed image and a one-byte
+          tampered copy offline. Then enable secure boot in development mode on a
+          spare board, boot both images, and read the eFuse summary to write down
+          which bits are irreversible.
+        done_when:
+          - "offline verification accepts the signed image and rejects the tampered one with a signature error, before any eFuse is burned"
+          - "the spare board refuses to boot the tampered image, and the boot log says why in one line you can quote"
+          - "the eFuse summary shows the secure-boot bits, and your notes name the operations that cannot be undone"
+        notes: >
+          eFuses are permanent. Use a spare board, verify offline first, and
+          never enable secure boot or flash encryption on the only device you
+          own. QEMU does not emulate eFuses, so this session is hardware plus an
+          offline dry run.
+        sources:
+          - title: ESP-IDF — Secure Boot v2
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/security/secure-boot-v2.html
+            kind: primary
+          - title: ESP-IDF — Flash Encryption
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/security/flash-encryption.html
+            kind: primary
+          - title: Zephyr — Security Overview
+            url: https://docs.zephyrproject.org/latest/security/security-overview.html
+            kind: primary
+
+  - slug: week-6
+    title: Debug and bring-up
+    subtitle: probe, trace, first light, factory
+    outcome: See what the device is doing without guessing, and get a new board to first light.
+    sessions:
+      - slug: 21-debug
+        title: Stop the target and look
+        day: 21
+        minutes: 90
+        type: build
+        objective: "Stop a running target and explain its state without adding prints."
+        build: >
+          Attach a debugger — QEMU's GDB server, the built-in USB-JTAG if your
+          board routes it, or an external probe on the JTAG pads. Set a
+          breakpoint in an interrupt handler and a watchpoint on a global that a
+          second task writes, then inspect the task list while the target is
+          halted.
+        done_when:
+          - "the watchpoint fires with the writing task's name and the old and new values"
+          - "the handler breakpoint shows the interrupted task's frame in the backtrace, and you can name the handler's caller"
+          - "a variable the optimiser removed comes back after rebuilding at `-Og` and declaring it `volatile`, with both runs shown"
+        notes: >
+          `idf.py qemu gdb` is the no-hardware path and is fully documented.
+          An external probe needs GPIO4 to GPIO7 free, which conflicts with the
+          SPI pins from session 8; pick one or move the SPI pins.
+        sources:
+          - title: ESP-IDF — JTAG Debugging
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/jtag-debugging/index.html
+            kind: primary
+          - title: ESP-IDF — Using Debugger
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/jtag-debugging/using-debugger.html
+            kind: primary
+          - title: QEMU — GDB usage
+            url: https://www.qemu.org/docs/master/system/gdb.html
+            kind: practice
+
+      - slug: 22-trace
+        title: Trace what the CPU did
+        day: 22
+        minutes: 90
+        type: build
+        objective: "Measure where the CPU spends its time without halting the target."
+        build: >
+          Instrument the three-task pipeline from week 3 with the application
+          trace component and capture five seconds into SystemView, or into the
+          trace file the apptrace tool writes if you prefer not to use it. Then
+          repeat with two GPIO markers and a logic analyser, and reconcile the
+          two sets of CPU percentages.
+        done_when:
+          - "the trace shows the priority inversion from session 11, with the blocking interval in microseconds"
+          - "per-task CPU shares plus idle account for the sample window within five percent, and the gap is explained"
+          - "an undersized trace buffer produces a visible gap or a drop counter rather than a silently truncated trace, and you can say how you detected it"
+        notes: >
+          JTAG tracing needs a probe; GPIO markers need a logic analyser; QEMU
+          supports tracing through its documented apptrace integration. Pick the
+          path you can actually run and say which one it was.
+        sources:
+          - title: ESP-IDF — Application Level Tracing
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/app_trace.html
+            kind: primary
+          - title: Zephyr — Tracing
+            url: https://docs.zephyrproject.org/latest/services/tracing/index.html
+            kind: primary
+          - title: FreeRTOS — RTOS trace feature
+            url: https://freertos.org/Documentation/02-Kernel/02-Kernel-features/09-RTOS-trace-feature
+            kind: primary
+
+      - slug: 23-bringup
+        title: First light on an unknown board
+        day: 23
+        minutes: 90
+        type: build
+        objective: "Take an unknown board to first light with a checklist that catches failures."
+        build: >
+          Write an eight-checkpoint bring-up checklist — power, straps, console,
+          boot log, flash identity, MAC, debug attach, smoke test — with the
+          expected output at each step, then run it on a board you have not
+          flashed before. Break one checkpoint on purpose and record the symptom.
+        done_when:
+          - "all eight checkpoints have a command and an expected result, and the run log shows actual against expected"
+          - "a board started with BOOT held is identified as download mode from its output, and recovery is one documented step"
+          - "one deliberately broken checkpoint, such as a wrong baud rate or flash size, produces a distinct symptom that the checklist names"
+        notes: >
+          `esptool.py flash-id` and `read-mac` cover two checkpoints without
+          booting your code. QEMU can stand in for the boot-log checkpoints but
+          not for power or strap checks.
+        sources:
+          - title: ESP-IDF — Application Startup Flow
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/startup.html
+            kind: primary
+          - title: Esptool — Basic Commands
+            url: https://docs.espressif.com/projects/esptool/en/latest/esp32c3/esptool/basic-commands.html
+            kind: practice
+          - title: Zephyr — Board Porting Guide
+            url: https://docs.zephyrproject.org/latest/hardware/porting/board_porting.html
+            kind: primary
+
+      - slug: 24-manufacturing
+        title: A provisioning station
+        day: 24
+        minutes: 90
+        type: build
+        objective: "Provision unique devices from one station and reject a bad one."
+        build: >
+          Build a merged base image with `esptool.py merge-bin`, add a per-device
+          factory partition holding a serial and a calibration value, and have
+          the station flash base plus factory data in one pass, read back,
+          verify, and log a pass or fail with the MAC. Run it on three devices,
+          then on one with a corrupted image.
+        done_when:
+          - "three devices come out with unique serials, and each readback matches the value written to its factory partition"
+          - "the corrupted image fails verification and is logged as FAIL with a reason, and the station does not retry it until it passes"
+          - "the station exits non-zero when any device fails and prints a summary a line operator can act on"
+        notes: >
+          Per-device secrets do not belong in a shared merged image; only the
+          serial and calibration data go in the factory partition. QEMU can run
+          the image logic but has no MAC, so that checkpoint is hardware.
+        sources:
+          - title: Esptool — Advanced Commands
+            url: https://docs.espressif.com/projects/esptool/en/latest/esp32c3/esptool/advanced-commands.html
+            kind: practice
+          - title: ESP-IDF — Partition Tables
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/partition-tables.html
+            kind: primary
+          - title: ESP-IDF — IDF SBOM
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/tools/idf-sbom.html
+            kind: primary
+
+  - slug: week-7
+    title: Proof
+    subtitle: design, review, docs, capstone
+    outcome: Defend the design and hand over a device someone else can run and recover.
+    sessions:
+      - slug: 25-design
+        title: A design a reviewer can check
+        day: 25
+        minutes: 90
+        type: build
+        objective: "Write a design a reviewer can reject on numbers, not taste."
+        build: >
+          Write the capstone design document: requirements, partition and RAM
+          budget from `idf.py size`, power budget from measured currents, update
+          and recovery strategy, and a risk table. Attach the partition CSV and
+          a memory table that sums to the linker's numbers.
+        done_when:
+          - "every budget line has a measured or documented source, and the totals fit the part with a stated margin"
+          - "the update strategy names the slot layout, the rollback trigger, and the recovery path when both slots are bad"
+          - "three decisions list the alternative that was rejected and the number or constraint that decided it, and any figure you could not source is listed as a risk with the measurement that would close it"
+        notes: >
+          The design doc is graded by a stranger. If a number cannot be traced to
+          a map file, a meter reading or a linked page, it is a guess and belongs
+          in the risk table. A document session: no emulator, but every figure
+          comes from a build or measurement you already ran.
+        sources:
+          - title: ESP-IDF — Partition Tables
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/partition-tables.html
+            kind: primary
+          - title: ESP-IDF — IDF Size
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/tools/idf-size.html
+            kind: primary
+          - title: ESP-IDF — Low Power Modes
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/low-power-mode/index.html
+            kind: primary
+
+      - slug: 26-review
+        title: Review your own firmware
+        day: 26
+        minutes: 90
+        type: build
+        objective: "Find and prove the bugs a compiler will not."
+        build: >
+          Review your weeks 2 to 6 code against a checklist: interrupt rules,
+          shared data, stack size, blocking in critical sections, watchdog
+          coverage, and the update state machine. Produce ten findings with
+          severity and a reproducer, then fix the three worst and keep the
+          evidence.
+        done_when:
+          - "each finding names a file and line, a severity, and a reproducer or a failing test"
+          - "the top three fixes each come with a before and after measurement or a new test"
+          - "at least one candidate finding is rejected after investigation, with the reason recorded"
+        notes: >
+          A review with no rejected findings is usually a review with no
+          measurements. Include the ones you chased and closed. No emulator: the
+          reproducers in your findings are the runnable part.
+        sources:
+          - title: Zephyr — Secure Coding
+            url: https://docs.zephyrproject.org/latest/security/secure-coding.html
+            kind: primary
+          - title: Linux kernel — Why volatile is considered harmful
+            url: https://www.kernel.org/doc/html/latest/process/volatile-considered-harmful.html
+            kind: primary
+          - title: FreeRTOS — Stack usage and overflow checking
+            url: https://freertos.org/Documentation/02-Kernel/02-Kernel-features/09-Memory-management/02-Stack-usage-and-stack-overflow-checking
+            kind: primary
+
+      - slug: 27-docs
+        title: The handbook and the recovery path
+        day: 27
+        minutes: 90
+        type: build
+        objective: "Write a handbook that lets a stranger recover a bricked device."
+        build: >
+          Write the device handbook: pinout, power, boot and update procedure,
+          failure codes, test commands, and a recovery section that starts from
+          download mode. Hand it to someone who has not seen the project, or
+          follow it yourself a day later, and fix every step that needed memory.
+        done_when:
+          - "the recovery section takes a device stuck in download mode back to a known-good image using only the document"
+          - "every command in the handbook runs verbatim on a clean machine, and the document names the tool versions it was tested with"
+          - "a reader who follows only the document reaches first light and can say what each LED state means"
+        notes: >
+          Brick a device on purpose for the test: hold BOOT, wipe the app
+          partition, then recover from the document alone. That is the only
+          proof the recovery section works, and it needs a board.
+        sources:
+          - title: Esptool — Basic Commands
+            url: https://docs.espressif.com/projects/esptool/en/latest/esp32c3/esptool/basic-commands.html
+            kind: practice
+          - title: ESP-IDF — IDF Monitor
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/tools/idf-monitor.html
+            kind: practice
+          - title: ESP-IDF — Reproducible Builds
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/reproducible-builds.html
+            kind: primary
+
+      - slug: 28-capstone
+        title: Ship v1.0.0
+        day: 28
+        minutes: 180
+        type: project
+        objective: "Ship a signed, updatable, debuggable device with evidence it works."
+        build: >
+          Release v1.0.0: signed image, two-slot OTA with rollback, watchdog
+          coverage, a measured power budget, host and target tests, and the
+          handbook. Demonstrate the happy path, a failed update, a hung task and
+          a recovery, then write a short postmortem of what building it changed
+          in your design.
+        done_when:
+          - "a fresh device goes from merged factory image to v1.0.0 with one documented command, and the version and signature verify"
+          - "an OTA to a deliberately broken v1.1 rolls back on its own, and the log shows the reason"
+          - "a hung task resets the device, the coredump decodes to the offending function, and recovery finishes inside the documented time"
+        notes: >
+          Four demonstrations, one device, one document. Everything you built in
+          weeks 1 to 6 is allowed on stage; nothing that only works on your
+          laptop is. Hardware for the demo; QEMU covers the logic and a dry run
+          of recovery.
+        sources:
+          - title: ESP-IDF — Over The Air Updates
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/system/ota.html
+            kind: primary
+          - title: ESP-IDF — Secure Boot v2
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/security/secure-boot-v2.html
+            kind: primary
+          - title: ESP-IDF — Core Dump
+            url: https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/core_dump.html
+            kind: primary

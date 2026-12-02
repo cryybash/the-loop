@@ -38,7 +38,7 @@ generation from a blank file, immediate feedback, and spaced re-tests.
 |---|---|
 | `app/` | FastAPI + SQLite backend: content loader, progress, notes, flashcards, roadmaps, assessments, coding judge |
 | `web/` | the whole SPA: one HTML shell, one CSS file, one JS file, no build step |
-| `content/` | seventeen courses, 262 sessions; six quick courses plus the deep paths |
+| `content/` | thirty-six courses, 664 sessions; a quick entry point and a deep path for every track |
 | `content/python-reboot/` | 24 prose sessions, 3 local videos, 30 inline checks, 4 module tests, a final exam, 8 coding problems |
 | `tools/` | QA, curriculum validation, media validation, source-link checking, roadmap import |
 | `AUTHORING.md` | how to write a session, video, assessment, or problem |
@@ -52,32 +52,65 @@ are complete from day one, so a course can ship before every lesson is prose.
 
 ## The courses
 
-Courses are **quick** (orientation, one working artifact) or **deep** (capability,
-a project ladder, and a capstone). `content/tracks.yaml` declares one of each per
-track and names the courses that are still missing, so a gap is visible instead of
-implied. `tools/qa_curriculum.py` is the gate.
+Thirty-six courses in eighteen tracks: **quick** (orientation, one working
+artifact) or **deep** (capability, a project ladder, and a capstone).
+`content/tracks.yaml` declares one of each per track and names any course that is
+still missing, so a gap is visible instead of implied. The Tracks page shows the
+pairs side by side. `tools/qa_curriculum.py` is the gate.
 
 | # | Course | Slug | Variant | Sessions | State |
 |---|---|---|---|---|---|
-| 1 | Python Reboot | `python-reboot` | deep | 24 | prose + videos + assessments + problems |
-| 2 | Python Quick | `python-quick` | quick | 10 | prose + checks + final |
-| 3 | CS Quick | `cs-quick` | quick | 10 | prose + checks + final |
-| 4 | Linux Admin Quick | `linux-admin-quick` | quick | 10 | prose + checks + final |
-| 5 | Linux Admin Deep | `linux-admin-deep` | deep | 30 | prose capstone + syllabus + 3 tests + final |
-| 6 | Networking Quick | `networking-quick` | quick | 8 | prose + checks + final |
-| 7 | Security Quick | `security-quick` | quick | 10 | prose + checks + final |
-| 8 | Software Engineering Quick | `swe-quick` | quick | 12 | prose + checks + final |
-| 9 | Software Engineering Deep | `swe-deep` | deep | 32 | prose capstone + syllabus + 3 tests + final |
-| 10 | Networking, Actually | `networking` | deep | 24 | prose capstone + syllabus + 2 tests + final |
-| 11 | C for Systems & Security | `c-systems` | deep | 20 | syllabus + two prose sessions |
-| 12 | Security Core | `cyber-core` | deep | 24 | prose capstone + syllabus + 2 tests + final |
-| 13 | Red Team Path | `cyber-red` | deep | 10 | syllabus + two prose sessions |
-| 14 | Blue Team / DFIR | `cyber-blue` | deep | 10 | syllabus + two prose sessions |
-| 15 | Exploit Development | `cyber-exploit` | deep | 10 | syllabus + two prose sessions |
-| 16 | Embedded / IoT Security | `cyber-embedded` | deep | 8 | syllabus + two prose sessions |
-| 17 | AppSec / Web | `cyber-appsec` | deep | 10 | syllabus + two prose sessions |
+| 1 | CS Quick | `cs-quick` | quick | 10 | prose + checks + final |
+| 2 | CS Deep | `cs-deep` | deep | 32 | syllabus + 4 tests + final + capstone |
+| 3 | Python Quick | `python-quick` | quick | 10 | prose + checks + final |
+| 4 | Python Reboot | `python-reboot` | deep | 24 | prose + 4 tests + final + capstone |
+| 5 | Networking Quick | `networking-quick` | quick | 8 | prose + checks + final |
+| 6 | Networking, Actually | `networking` | deep | 24 | prose + 2 tests + final + capstone |
+| 7 | C Quick | `c-quick` | quick | 10 | prose + checks + final |
+| 8 | C for Systems & Security | `c-systems` | deep | 24 | syllabus + 2 prose + 3 tests + final + capstone |
+| 9 | Linux Admin Deep | `linux-admin-deep` | deep | 30 | prose + 3 tests + final + capstone |
+| 10 | Linux Admin Quick | `linux-admin-quick` | quick | 10 | prose + checks + final |
+| 11 | Security Core | `cyber-core` | deep | 24 | prose + 2 tests + final + capstone |
+| 12 | Security Quick | `security-quick` | quick | 10 | prose + checks + final |
+| 13 | Red Team Path | `cyber-red` | deep | 28 | syllabus + 2 prose + 4 tests + final + capstone |
+| 14 | Blue Team / DFIR Path | `cyber-blue` | deep | 28 | syllabus + 2 prose + 4 tests + final + capstone |
+| 15 | Exploit Development | `cyber-exploit` | deep | 28 | syllabus + 2 prose + 4 tests + final + capstone |
+| 16 | Embedded / IoT Security | `cyber-embedded` | deep | 24 | syllabus + 2 prose + 3 tests + final + capstone |
+| 17 | AppSec / Web | `cyber-appsec` | deep | 28 | syllabus + 2 prose + 4 tests + final + capstone |
+| 18 | Software Engineering Deep | `swe-deep` | deep | 40 | prose + 4 tests + final + capstone |
+| 19 | Software Engineering Quick | `swe-quick` | quick | 12 | prose + checks + final |
+| 20 | Red Quick | `red-quick` | quick | 10 | prose + checks + final |
+| 21 | Blue Team Quick | `blue-quick` | quick | 10 | prose + checks + final |
+| 22 | AppSec Quick | `appsec-quick` | quick | 10 | prose + checks + final |
+| 23 | Exploit Quick | `exploit-quick` | quick | 10 | prose + checks + final |
+| 24 | Malware Analysis Quick | `malware-quick` | quick | 10 | prose + checks + final |
+| 25 | Network Security Quick | `netsec-quick` | quick | 10 | prose + checks + final |
+| 26 | Cloud Security Quick | `cloudsec-quick` | quick | 10 | prose + checks + final |
+| 27 | GRC Quick | `grc-quick` | quick | 8 | prose + checks + final |
+| 28 | Malware Analysis Deep | `malware-deep` | deep | 28 | syllabus + 4 tests + final + capstone |
+| 29 | Network Security Deep | `netsec-deep` | deep | 24 | syllabus + 4 tests + final + capstone |
+| 30 | Cloud Security Deep | `cloudsec-deep` | deep | 24 | syllabus + 4 tests + final + capstone |
+| 31 | GRC Deep | `grc-deep` | deep | 20 | syllabus + 3 tests + final + capstone |
+| 32 | IoT Security Quick | `iotsec-quick` | quick | 8 | prose + checks + final |
+| 33 | Embedded Quick | `embedded-quick` | quick | 10 | prose + checks + final |
+| 34 | Embedded Deep | `embedded-deep` | deep | 28 | syllabus + 4 tests + final + capstone |
+| 35 | Linux Embedded Quick | `linux-embedded-quick` | quick | 10 | prose + checks + final |
+| 36 | Linux Embedded Deep | `linux-embedded-deep` | deep | 30 | syllabus + 4 tests + final + capstone |
 
 The courses are a starting point. The app reads whatever is under `content/`;
+
+Two deliberate deviations are recorded rather than hidden:
+
+- `grc-deep` is 20 sessions. It is a management track with no coding project
+  ladder, so it sits below the generic 24–40 deep-course range; the syllabus,
+  three module tests, final, and capstone are complete.
+- Deep courses marked `next` or `later` ship as syllabus-first: every session has
+  an objective, a runnable build, checkable done-when criteria, and sources, and
+  the course has module tests, a final, and a capstone. Their prose pages land
+  session by session. Every `active` deep course has full prose and inline
+  checks. The three Python Reboot videos are explicitly labelled pilots: silent
+  text cards, captions and transcripts included, with narrated replacements
+  planned.
 delete what you do not want, or add your own.
 
 ---
@@ -85,10 +118,13 @@ delete what you do not want, or add your own.
 ## How to use it
 
 - **Home** — continue card, streak, courses, roadmaps.
+- **Tracks** — every track grouped by school, with the quick and deep course
+  side by side. A missing course is shown as a gap, not hidden.
 - **Course** — weeks, sessions, progress, assessments, problem link.
 - **Session** — cold open, optional local video (captions + transcript), lesson,
   inline section checks, build task, done-when checklist, notes, focus timer,
   sources.
+- **Search** — `⌘K` finds courses and sessions from one palette.
 - **Notes** — searchable markdown notes; session notes, daily journal, scratch
   notes; `⌘J` quick capture; export as one markdown file.
 - **Flashcards** — due queue with a simple SM-2-style scheduler.

@@ -28,7 +28,7 @@ videos:
     captions: py-01-identity.vtt
     transcript: py-01-identity.md
     duration: 60
-    credit: Local concept clip — silent text cards
+    credit: Pilot concept clip — silent text cards; a produced narrated version is planned
     license: private
 ---
 

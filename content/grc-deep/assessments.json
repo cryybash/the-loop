@@ -1,0 +1,794 @@
+{
+  "checks": [],
+  "tests": [
+    {
+      "id": "grd-t1",
+      "kind": "test",
+      "title": "GRC Deep - frameworks and programme",
+      "weeks": ["week-1", "week-2"],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "grd-t1-q01",
+          "type": "single",
+          "session": "01-frameworks",
+          "prompt": "A crosswalk marks a CSF 2.0 subcategory and an ISO/IEC 27001 Annex A control as 'same'. What must still be checked before the row can support an assurance claim?",
+          "options": [
+            "That the control is actually operating and has evidence for the period, because a mapping is a coverage claim, not an effectiveness claim",
+            "That both frameworks were published in the same year",
+            "That the control is automated, since manual controls cannot be mapped",
+            "That SOC 2 has an equivalent criterion, or the row is invalid"
+          ],
+          "answer": 0,
+          "explanation": "A crosswalk says two documents describe the same requirement. It says nothing about whether Alder Fen implements the control or whether it worked last quarter. Publication dates (B), automation (C), and a third-framework match (D) are not conditions for a valid two-way mapping."
+        },
+        {
+          "id": "grd-t1-q02",
+          "type": "truefalse",
+          "session": "01-frameworks",
+          "prompt": "A crosswalk row that cites only the CSF 2.0 function name 'Govern' is enough for an auditor to trace a control to the framework.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A function is a grouping, not a requirement. Traceability needs the subcategory identifier, and usually the specific outcome language, before anyone can test whether it is met. Function-level mapping hides exactly the gaps a crosswalk exists to find."
+        },
+        {
+          "id": "grd-t1-q03",
+          "type": "single",
+          "session": "02-controls",
+          "prompt": "Which statement is a testable control rather than an intention?",
+          "options": [
+            "Access is managed securely.",
+            "The identity provider enforces MFA for all 600 workforce accounts, and the GRC lead reviews the enrolment report monthly.",
+            "MFA is enforced.",
+            "Alder Fen has an access control policy."
+          ],
+          "answer": 1,
+          "explanation": "Option 1 names the mechanism, the population, the actor, and the frequency, so a reviewer can sample it. Options 0 and 3 are aspirations, and option 2 has no actor or population, so two reviewers would test it differently."
+        },
+        {
+          "id": "grd-t1-q04",
+          "type": "multi",
+          "session": "02-controls",
+          "prompt": "Which fields make a control testable? Select all that apply.",
+          "options": [
+            "A named owner role",
+            "A defined population",
+            "Evidence and a pass condition",
+            "A framework logo",
+            "A frequency"
+          ],
+          "answer": [0, 1, 2, 4],
+          "explanation": "Owner, population, evidence with a pass condition, and frequency are what let a stranger reproduce the test. A framework logo is decoration: it shows alignment, not testability."
+        },
+        {
+          "id": "grd-t1-q05",
+          "type": "predict",
+          "session": "03-risk",
+          "prompt": "A risk scores likelihood 4 and impact 5. A new control cuts likelihood to 2 and leaves impact unchanged. What is the residual score on the 5x5 scale?",
+          "options": ["20", "10", "8", "9"],
+          "answer": 1,
+          "explanation": "Residual is the post-control likelihood multiplied by the post-control impact: 2 x 5 = 10. Option 0 is the inherent score, option 2 wrongly multiplies 2 x 4, and option 3 averages instead of multiplying."
+        },
+        {
+          "id": "grd-t1-q06",
+          "type": "single",
+          "session": "03-risk",
+          "prompt": "Which risk statement belongs in a register?",
+          "options": [
+            "Phishing is a risk.",
+            "Alder Fen staff may enter credentials on a lookalike supplier portal, letting an attacker read client analytics data.",
+            "There is no MFA on the admin console.",
+            "The threat landscape is getting worse."
+          ],
+          "answer": 1,
+          "explanation": "A register entry needs an event, a cause, and an impact. Option 1 supplies all three. Option 0 is a threat, option 2 is a control gap, and option 3 is context; none of them can be scored or owned as written."
+        },
+        {
+          "id": "grd-t1-q07",
+          "type": "single",
+          "session": "04-scoping",
+          "prompt": "Alder Fen proposes to exclude its US sales entity because it 'only holds prospect data'. What is the correct response?",
+          "options": [
+            "Accept, because prospect data is not personal data",
+            "Accept, because the entity has fewer than 50 staff",
+            "Reject: prospect data is personal data and the entity supports a customer-facing process, so it is in scope or needs a documented boundary with controls",
+            "Include the entity but exclude its CRM from the asset inventory"
+          ],
+          "answer": 2,
+          "explanation": "Prospect names, emails, and notes are personal data. A scope can exclude an entity only with a documented boundary, rationale, and controls for the interfaces; size and the label 'prospect' are not exemptions. Hiding the CRM while including the entity would make the asset inventory false."
+        },
+        {
+          "id": "grd-t1-q08",
+          "type": "single",
+          "session": "05-policy",
+          "prompt": "A policy template says access reviews happen annually, but the control catalogue says quarterly. What should happen?",
+          "options": [
+            "Keep both, because policy is only guidance",
+            "Change the policy to quarterly, record the conflict, and re-approve the new version",
+            "Change the control to annual so the documents agree",
+            "Add 'unless business needs dictate' to both"
+          ],
+          "answer": 1,
+          "explanation": "The approved policy is the rule people follow, so it must match the control that is actually tested. Re-approval and a recorded conflict keep the version history honest. Weakening the control to match a template, or adding an escape clause, turns both documents into fiction."
+        },
+        {
+          "id": "grd-t1-q09",
+          "type": "single",
+          "session": "06-metrics",
+          "prompt": "Which metric is hardest to improve by gaming?",
+          "options": [
+            "Number of incidents closed",
+            "Percentage of critical vulnerabilities remediated within 30 days, with reopened findings counted as failures",
+            "Number of policies published",
+            "Number of training sessions delivered"
+          ],
+          "answer": 1,
+          "explanation": "A rate with a fixed window and a reopened-finding penalty cannot be improved by closing tickets early or reopening them elsewhere. Raw counts of incidents, policies, or sessions all go up when people do more of the activity, regardless of outcome."
+        },
+        {
+          "id": "grd-t1-q10",
+          "type": "single",
+          "session": "07-audit",
+          "prompt": "The internal auditor assigned to access control is the IAM lead who owns the quarterly review. What is the correct treatment?",
+          "options": [
+            "Proceed, because they know the control best",
+            "Proceed but keep it out of the audit committee report",
+            "Reassign to an independent auditor, or add an independent reviewer and record the independence exception",
+            "Remove access control from the audit plan"
+          ],
+          "answer": 2,
+          "explanation": "An auditor cannot objectively assess their own work. Reassignment is cleanest; if expertise forces the arrangement, an independent reviewer and a recorded exception preserve the audit's credibility. Options 0 and 1 hide the conflict, and option 3 removes coverage."
+        },
+        {
+          "id": "grd-t1-q11",
+          "type": "single",
+          "session": "08-exceptions",
+          "prompt": "An exception has residual score 16. The CISO may accept up to 12 and the CRO up to 20. Who can approve it?",
+          "options": [
+            "The control owner",
+            "The CISO",
+            "The CRO",
+            "Nobody, because 16 is too high"
+          ],
+          "answer": 2,
+          "explanation": "Approval must sit with someone whose authority covers the residual score. The CISO's limit is 12, so 16 exceeds it; the CRO's limit of 20 covers it. The control owner has no acceptance authority, and the score itself is within the documented matrix."
+        }
+      ]
+    },
+    {
+      "id": "grd-t2",
+      "kind": "test",
+      "title": "GRC Deep - operations and assurance",
+      "weeks": ["week-3", "week-4"],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "grd-t2-q01",
+          "type": "single",
+          "session": "09-vendor",
+          "prompt": "A supplier gives Alder Fen a SOC 2 Type II report covering security only, for a period that ended eleven months ago, with one change-management exception. Alder Fen stores client data there and depends on the service around the clock. What is the sound conclusion?",
+          "options": [
+            "Low risk, because a Type II report is independent assurance",
+            "Not low until the missing availability and confidentiality scope, the stale period, the exception, and the CUECs are assessed",
+            "Reject the supplier immediately",
+            "Accept, because one exception is within normal tolerance"
+          ],
+          "answer": 1,
+          "explanation": "A SOC 2 report is evidence about a defined scope and period, not a risk rating. Security-only coverage leaves availability and confidentiality untested, an eleven-month-old period is stale, and the exception and complementary user entity controls still need assessment."
+        },
+        {
+          "id": "grd-t2-q02",
+          "type": "single",
+          "session": "10-incident-governance",
+          "prompt": "At 09:00 the SOC confirms an attacker accessed a database that holds client personal data. At 11:00 forensics confirms records were exfiltrated. When does the GDPR Article 33 72-hour clock start?",
+          "options": [
+            "09:00, when Alder Fen became aware of a breach affecting personal data",
+            "11:00, when exfiltration was confirmed",
+            "When the forensic report is signed",
+            "When the first customer is told"
+          ],
+          "answer": 0,
+          "explanation": "The duty runs from awareness of a personal data breach, not from complete knowledge of its scope. Waiting for exfiltration confirmation or a final report is the classic way to miss the deadline. Customer communication comes after the supervisory notification decision, not before it."
+        },
+        {
+          "id": "grd-t2-q03",
+          "type": "truefalse",
+          "session": "10-incident-governance",
+          "prompt": "A severity matrix should wait until the root cause is known so it does not over-classify an incident.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Severity has to be assigned in the first hour from known impact and scope, then revised as facts arrive. Waiting for root cause delays escalation, notification, and evidence preservation; over-classifying briefly is cheaper than under-classifying."
+        },
+        {
+          "id": "grd-t2-q04",
+          "type": "predict",
+          "session": "11-continuity",
+          "prompt": "A process has an MTD of 8 hours, a measured restore time of 5 hours, and backups every 6 hours. Which RTO and RPO pair is defensible?",
+          "options": [
+            "RTO 9 hours, RPO 6 hours",
+            "RTO 6 hours, RPO 6 hours",
+            "RTO 4 hours, RPO 6 hours",
+            "RTO 8 hours, RPO 12 hours"
+          ],
+          "answer": 1,
+          "explanation": "RTO must be at or below the 8-hour MTD and at or above the 5-hour measured restore, so 6 works. Option 0 exceeds the MTD, option 2 promises a recovery faster than the tested restore, and option 3 leaves no margin while its RPO is looser than the backup schedule can support."
+        },
+        {
+          "id": "grd-t2-q05",
+          "type": "single",
+          "session": "12-privacy",
+          "prompt": "Alder Fen wants to monitor employee laptops to detect client-data exfiltration. Which lawful basis is most defensible?",
+          "options": [
+            "Consent from each employee",
+            "Legitimate interests, supported by a balancing test, necessity and proportionality, and clear notice",
+            "Contract necessity, because employees signed an employment contract",
+            "Legal obligation, because monitoring is a security duty"
+          ],
+          "answer": 1,
+          "explanation": "Consent in an employment relationship is rarely freely given, and monitoring is not necessary to perform the employment contract. There is no general legal obligation to monitor. Legitimate interests can work, but only with a documented balancing test, a necessity and proportionality analysis, and transparency."
+        },
+        {
+          "id": "grd-t2-q06",
+          "type": "multi",
+          "session": "12-privacy",
+          "prompt": "Which items belong in a DPIA? Select all that apply.",
+          "options": [
+            "A necessity and proportionality assessment",
+            "Risks to data subjects' rights and freedoms",
+            "Mitigations with owners and a residual risk decision",
+            "Every employee's home address",
+            "Sign-off and a review date"
+          ],
+          "answer": [0, 1, 2, 4],
+          "explanation": "A DPIA assesses necessity, proportionality, risks to people, mitigations, residual risk, and accountability. Collecting unrelated personal data such as home addresses would itself be a privacy problem and is not a DPIA component."
+        },
+        {
+          "id": "grd-t2-q07",
+          "type": "single",
+          "session": "13-evidence",
+          "prompt": "Which is the strongest evidence that quarterly access reviews happened?",
+          "options": [
+            "A screenshot of the review tool dashboard taken today",
+            "A signed Q3 export showing reviewer, date, decisions, and the population it covered, with a hash",
+            "The access control policy, which says reviews are quarterly",
+            "An email from the IAM lead saying the reviews are done"
+          ],
+          "answer": 1,
+          "explanation": "The export ties the artifact to a period, a population, a reviewer, and decisions, and the hash lets a reviewer verify it was not altered. A dashboard screenshot shows today's state, the policy states intent, and an email is an assertion."
+        },
+        {
+          "id": "grd-t2-q08",
+          "type": "truefalse",
+          "session": "13-evidence",
+          "prompt": "A screenshot without a date or system name is acceptable evidence if the collector describes it in the collection log.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Provenance has to travel with the artifact, because the log and the file can be separated. An undated screenshot with no system identifier cannot be tied to the test period or the environment, so it is not re-testable."
+        },
+        {
+          "id": "grd-t2-q09",
+          "type": "single",
+          "session": "14-testing",
+          "prompt": "A control is well designed, but testing 25 of 25 sampled changes finds 3 deployed without approval. What is the conclusion?",
+          "options": [
+            "Effective, because 22 of 25 passed",
+            "Partially effective",
+            "Not effective, with the exception root-caused and a remediation plan",
+            "Not tested, because the sample was too small"
+          ],
+          "answer": 2,
+          "explanation": "Operating effectiveness is judged against a tolerance, and a 12 percent deviation in a key approval control is a failure. Audit conclusions are effective or not effective; 'partially effective' hides the decision. The sample was adequate, so option 3 is wrong."
+        },
+        {
+          "id": "grd-t2-q10",
+          "type": "short",
+          "session": "14-testing",
+          "prompt": "An auditor draws a sample from a defined list. What is that list called? One word.",
+          "answer": ["population"],
+          "explanation": "The population is the complete set of items to which the control applies, for example every production change in the quarter. Without a defined population, sample size and selection method cannot be judged."
+        },
+        {
+          "id": "grd-t2-q11",
+          "type": "single",
+          "session": "15-board",
+          "prompt": "Which line in a board brief is a decision ask?",
+          "options": [
+            "We have 42 open findings.",
+            "Our phishing failure rate is 9%.",
+            "Approve GBP 120k to restore the backup programme by 31 March, or accept the availability risk.",
+            "ISO/IEC 27001 is important to our customers."
+          ],
+          "answer": 2,
+          "explanation": "A decision ask names the choice, the cost or consequence, and the date. Options 0 and 1 are data without a request, and option 3 is a statement of importance. Directors can act on option 2 and cannot act on the others."
+        },
+        {
+          "id": "grd-t2-q12",
+          "type": "single",
+          "session": "16-regulatory",
+          "prompt": "A breach triggers GDPR's 72-hour duty, NIS2's 24-hour early warning and 72-hour notification where in scope, and a bank contract's 4-hour notice. What should the notification tree do?",
+          "options": [
+            "Use GDPR alone because it is the law",
+            "Use the contract alone because it is strictest",
+            "Start one clock at awareness, run the notifications in parallel, and issue the 4-hour contractual notice first with a single decision log",
+            "Wait for legal to choose one regime"
+          ],
+          "answer": 2,
+          "explanation": "The duties are cumulative, not alternatives. One awareness point, parallel workstreams, and a single decision log keep the facts consistent while the shortest clock sets the first deadline. Choosing one regime or waiting guarantees a missed deadline somewhere."
+        }
+      ]
+    },
+    {
+      "id": "grd-t3",
+      "kind": "test",
+      "title": "GRC Deep - proof",
+      "weeks": ["week-5"],
+      "pass": 0.8,
+      "minutes": 20,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "grd-t3-q01",
+          "type": "single",
+          "session": "17-risk-register",
+          "prompt": "A register risk references control KAC-07, but KAC-07 was removed from the catalogue after a redesign. What must happen?",
+          "options": [
+            "Leave it, because the risk is still real",
+            "Resolve the orphan by mapping to the replacement control or documenting that none exists, then reassess the residual score",
+            "Delete the risk",
+            "Recreate a control with the same ID"
+          ],
+          "answer": 1,
+          "explanation": "The link is the evidence chain. Remapping or documenting the absence keeps the register honest and forces the residual score to be re-justified. Leaving a broken reference, deleting the risk, or reviving an ID creates a register that cannot be reconciled."
+        },
+        {
+          "id": "grd-t3-q02",
+          "type": "truefalse",
+          "session": "17-risk-register",
+          "prompt": "A residual risk may be accepted at score 12 even when none of the stated controls has been tested, provided the owner signs.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A signature records a decision but does not create evidence. If the controls behind the residual score are untested, the score is an assumption; the register should flag or downgrade it, and the acceptance should say what is unproven."
+        },
+        {
+          "id": "grd-t3-q03",
+          "type": "single",
+          "session": "18-audit-pack",
+          "prompt": "During self-review an index row points to a file that does not exist. What is the correct fix?",
+          "options": [
+            "Change the status to 'not available' and leave the link",
+            "Delete the row",
+            "Locate or recollect the artifact, or record it as a gap with an owner and date, and log the broken link",
+            "Point the row at the policy instead"
+          ],
+          "answer": 2,
+          "explanation": "A pack survives a cold read only if every index row resolves or is honestly marked as a gap. Leaving a dead link and deleting the row both hide the problem; redirecting to a policy substitutes a different artifact and breaks traceability."
+        },
+        {
+          "id": "grd-t3-q04",
+          "type": "multi",
+          "session": "18-audit-pack",
+          "prompt": "Which fields belong in an audit pack index row? Select all that apply.",
+          "options": [
+            "Owner",
+            "Version",
+            "Location",
+            "The auditor's home address",
+            "Status"
+          ],
+          "answer": [0, 1, 2, 4],
+          "explanation": "Owner, version, location, and status let a reviewer find the right artifact and know whether it is final. An auditor's home address is personal data with no role in an index and should never be collected."
+        },
+        {
+          "id": "grd-t3-q05",
+          "type": "single",
+          "session": "19-programme-review",
+          "prompt": "A team claims maturity level 4 for access control. Which evidence makes the claim defensible?",
+          "options": [
+            "The control is documented and approved",
+            "The control is documented, operating effectiveness was tested on a sample, exceptions were remediated, and a metric shows sustained performance",
+            "The team has run the same process for years",
+            "An external auditor said it looked good"
+          ],
+          "answer": 1,
+          "explanation": "Level 4 means measured and managed, not merely defined. That requires design, tested operation, remediation, and a metric over time. Documentation alone is level 2 behaviour, tenure is not evidence, and a verbal impression cannot be audited."
+        },
+        {
+          "id": "grd-t3-q06",
+          "type": "short",
+          "session": "19-programme-review",
+          "prompt": "What must accompany every improvement so you know when to stop? Two words.",
+          "answer": ["stopping rule", "stop condition"],
+          "explanation": "A stopping rule states the evidence or cost point at which the organisation stops, changes course, or declines to continue. Without it, an improvement runs forever or is judged only on effort."
+        },
+        {
+          "id": "grd-t3-q07",
+          "type": "single",
+          "session": "20-capstone",
+          "prompt": "The capstone summary says 'Alder Fen is compliant with ISO/IEC 27001.' Why is that rejected?",
+          "options": [
+            "Because only a certification body can prove anything",
+            "Because an internal assurance package cannot certify compliance; it must state scope, evidence, gaps, and limitations",
+            "Because ISO/IEC 27001 is voluntary",
+            "Because the auditor has not been paid"
+          ],
+          "answer": 1,
+          "explanation": "An internal package can show that controls are designed, operating, and evidenced within a stated scope. It cannot award certification. Overclaiming destroys the credibility of the rest of the pack; the honest form is a scoped conclusion with limitations."
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "grd-final",
+    "kind": "exam",
+    "title": "GRC Deep - final",
+    "pass": 0.8,
+    "minutes": 55,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "grd-final-q01",
+        "type": "single",
+        "session": "01-frameworks",
+        "prompt": "A crosswalk marks a CSF 2.0 subcategory and an ISO control as 'partial'. What does that tell a programme lead?",
+        "options": [
+          "The control fully satisfies the subcategory",
+          "Some of the subcategory's outcome is covered, and the uncovered part needs a decision",
+          "The frameworks are incompatible",
+          "The control failed testing"
+        ],
+        "answer": 1,
+        "explanation": "Partial means the mapping covers part of the requirement, so the remainder needs another control, a documented gap, or a risk acceptance. It is not a pass, an incompatibility, or a test result."
+      },
+      {
+        "id": "grd-final-q02",
+        "type": "single",
+        "session": "02-controls",
+        "prompt": "Which is a control rather than a policy statement?",
+        "options": [
+          "Alder Fen must protect customer data.",
+          "The platform team reviews and approves production changes weekly, and the change log records approver and timestamp.",
+          "Security is everyone's responsibility.",
+          "Access should be appropriate."
+        ],
+        "answer": 1,
+        "explanation": "A control names who does what, how often, and what record results. The other options state values or obligations with no mechanism, population, or evidence, so none can be tested."
+      },
+      {
+        "id": "grd-final-q03",
+        "type": "single",
+        "session": "03-risk",
+        "prompt": "A risk moves from inherent 20 to residual 6. What should the residual score represent?",
+        "options": [
+          "The risk after the stated controls are applied, whether or not they are effective",
+          "The risk that remains after controls, supported by evidence that they operate",
+          "The risk if all controls fail",
+          "The average of likelihood and impact"
+        ],
+        "answer": 1,
+        "explanation": "Residual is the risk left after controls, and a defensible register ties it to evidence of operation. Option 0 describes an assumed residual, which is common but weak; option 2 is inherent risk, and option 3 is not how a matrix works."
+      },
+      {
+        "id": "grd-final-q04",
+        "type": "multi",
+        "session": "03-risk",
+        "prompt": "Which choices make two risk scores comparable? Select all that apply.",
+        "options": [
+          "Published anchors for each point on both scales",
+          "The same scale applied by every assessor",
+          "A different scale per department",
+          "A defined assessment period and scenario",
+          "Scores hidden from the risk owner"
+        ],
+        "answer": [0, 1, 3],
+        "explanation": "Comparable scores need shared anchors, consistent application, and a stated scenario and period. Department-specific scales destroy comparability, and hiding scores from the owner removes the person who can challenge and treat the risk."
+      },
+      {
+        "id": "grd-final-q05",
+        "type": "single",
+        "session": "04-scoping",
+        "prompt": "Alder Fen's ISMS scope excludes a shared identity service used by in-scope products. What makes the exclusion defensible?",
+        "options": [
+          "The service is run by another team",
+          "The exclusion names the service, the risk, the compensating control, and the owner who accepts the boundary",
+          "The service is not mentioned in the scope at all",
+          "The service is covered by the supplier's SOC 2 report"
+        ],
+        "answer": 1,
+        "explanation": "An exclusion is a boundary decision with a named risk owner and a control for the interface. Org-chart distance is irrelevant, silence is a scope hole, and a supplier report covers the supplier, not Alder Fen's use of the service."
+      },
+      {
+        "id": "grd-final-q06",
+        "type": "single",
+        "session": "05-policy",
+        "prompt": "Which policy detail most prevents a document from becoming shelfware?",
+        "options": [
+          "A long purpose statement",
+          "Normative 'must' statements mapped to controls, with an owner, an approval record, and a review date",
+          "A glossary of every security term",
+          "A statement that everyone must comply"
+        ],
+        "answer": 1,
+        "explanation": "A policy changes behaviour when its rules connect to tested controls and someone owns its currency. Purpose, glossaries, and compliance slogans are context; they do not create a testable obligation or a review cycle."
+      },
+      {
+        "id": "grd-final-q07",
+        "type": "single",
+        "session": "06-metrics",
+        "prompt": "Why does a metric need a denominator?",
+        "options": [
+          "So the chart looks complete",
+          "So the rate is comparable across months and populations rather than a raw count that grows with activity",
+          "Because regulators require one",
+          "To make the number bigger"
+        ],
+        "answer": 1,
+        "explanation": "A denominator turns a count into a rate: 40 findings out of 40 controls is different from 40 out of 4,000. Without it, the metric moves with volume rather than performance and cannot support a decision."
+      },
+      {
+        "id": "grd-final-q08",
+        "type": "truefalse",
+        "session": "06-metrics",
+        "prompt": "A leading metric measures outcomes after they have happened.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "That describes a lagging metric. A leading metric measures conditions or activity that predict a future outcome, such as the percentage of critical patches applied within SLA, which anticipates breach exposure."
+      },
+      {
+        "id": "grd-final-q09",
+        "type": "single",
+        "session": "07-audit",
+        "prompt": "What makes an internal audit finding reviewable?",
+        "options": [
+          "It names a policy",
+          "It states the criterion, the evidence sampled, the condition found, the effect, and the cause",
+          "It is marked high severity",
+          "It was agreed by the control owner"
+        ],
+        "answer": 1,
+        "explanation": "A finding must let a third party retrace the logic: what was required, what was examined, what was found, why it matters, and why it happened. A policy reference or severity label alone is an assertion, and agreement is not evidence."
+      },
+      {
+        "id": "grd-final-q10",
+        "type": "single",
+        "session": "08-exceptions",
+        "prompt": "An exception is approved with a compensating control. What makes that compensating control credible?",
+        "options": [
+          "A name and a slide",
+          "An owner, a test or monitoring method, and evidence that it operates for the exception period",
+          "A longer expiry than the exception",
+          "Approval from the same person who owns the primary control"
+        ],
+        "answer": 1,
+        "explanation": "A compensating control is only real if someone runs it, it can be tested, and there is evidence over the exception period. Naming it, extending the expiry, or having the primary owner approve it adds no assurance."
+      },
+      {
+        "id": "grd-final-q11",
+        "type": "truefalse",
+        "session": "08-exceptions",
+        "prompt": "An exception with no expiry is acceptable if the residual risk is low.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Every exception needs an expiry and a review, because the risk, the compensating control, and the business context all change. Low residual risk reduces urgency, not the need to revisit the decision."
+      },
+      {
+        "id": "grd-final-q12",
+        "type": "single",
+        "session": "09-vendor",
+        "prompt": "A SOC 2 report lists complementary user entity controls. What are they?",
+        "options": [
+          "Controls the service auditor tested at the supplier",
+          "Controls Alder Fen must operate for the supplier's report to hold, such as provisioning and access review",
+          "Optional marketing claims",
+          "The supplier's incident history"
+        ],
+        "answer": 1,
+        "explanation": "CUECs are responsibilities the report assigns to the customer. If Alder Fen does not operate them, the control environment the auditor described does not exist in practice. They are not tested by the service auditor and are not marketing."
+      },
+      {
+        "id": "grd-final-q13",
+        "type": "single",
+        "session": "10-incident-governance",
+        "prompt": "Which incident severity approach is defensible in the first hour?",
+        "options": [
+          "Wait for root cause",
+          "Assign severity from known impact and scope, record the basis, and revise as facts arrive",
+          "Classify everything as high until proven otherwise",
+          "Let the on-call engineer choose without a matrix"
+        ],
+        "answer": 1,
+        "explanation": "Initial severity is a judgement under uncertainty. A matrix with impact and scope anchors, a recorded basis, and a revision trail makes that judgement reviewable. Waiting delays action; classifying everything high destroys prioritisation; no matrix makes severity personal."
+      },
+      {
+        "id": "grd-final-q14",
+        "type": "multi",
+        "session": "10-incident-governance",
+        "prompt": "Which inputs should drive a breach-notification decision? Select all that apply.",
+        "options": [
+          "The categories of data involved",
+          "Whether the duty starts at awareness or confirmed exfiltration",
+          "Contractual and regulatory clocks",
+          "The marketing team's campaign calendar",
+          "The likely risk to affected people"
+        ],
+        "answer": [0, 1, 2, 4],
+        "explanation": "Notification turns on what data, when the duty was triggered, which clocks apply, and the risk to people. A marketing calendar is irrelevant to a legal deadline and should not influence the decision."
+      },
+      {
+        "id": "grd-final-q15",
+        "type": "single",
+        "session": "11-continuity",
+        "prompt": "In a BIA, what is the maximum tolerable downtime?",
+        "options": [
+          "The time it takes to restore from backup",
+          "The longest a process can be unavailable before the impact becomes unacceptable",
+          "The backup retention period",
+          "The SLA credit threshold"
+        ],
+        "answer": 1,
+        "explanation": "MTD is a business tolerance derived from impact over time. Restore time is a technical capability, retention is a storage decision, and an SLA credit is a contractual consequence, not the point at which the business cannot function."
+      },
+      {
+        "id": "grd-final-q16",
+        "type": "short",
+        "session": "11-continuity",
+        "prompt": "What three-letter target describes the maximum acceptable data loss measured in time?",
+        "answer": ["rpo"],
+        "explanation": "RPO, the recovery point objective, is the maximum amount of data, expressed as time, that the business can lose. RTO is the time to restore service, not the data-loss target."
+      },
+      {
+        "id": "grd-final-q17",
+        "type": "single",
+        "session": "12-privacy",
+        "prompt": "Which retention entry is usable?",
+        "options": [
+          "Keep personal data as long as needed.",
+          "Delete marketing leads 24 months after last activity, triggered monthly by the CRM job, with failures reported to the DPO.",
+          "Keep everything for seven years in case of audit.",
+          "Retention is decided by each team."
+        ],
+        "answer": 1,
+        "explanation": "A usable retention rule has a period, a trigger, a mechanism, and an owner for failures. 'As long as needed' has no trigger, blanket seven-year retention over-retains, and per-team discretion makes the schedule unenforceable."
+      },
+      {
+        "id": "grd-final-q18",
+        "type": "single",
+        "session": "13-evidence",
+        "prompt": "Why hash an evidence artifact?",
+        "options": [
+          "To compress it",
+          "To let a reviewer verify that the file they received is the file that was collected",
+          "To encrypt it",
+          "To make it load faster"
+        ],
+        "answer": 1,
+        "explanation": "A cryptographic hash is an integrity check: any change to the file changes the digest. It is not compression, encryption, or a performance feature, and it does not by itself prove the content is true."
+      },
+      {
+        "id": "grd-final-q19",
+        "type": "multi",
+        "session": "13-evidence",
+        "prompt": "Which evidence qualities make an artifact re-testable? Select all that apply.",
+        "options": [
+          "Source system and environment",
+          "Collection date and period covered",
+          "Collector identity",
+          "A verbal assurance from the owner",
+          "A hash"
+        ],
+        "answer": [0, 1, 2, 4],
+        "explanation": "Re-testability needs to know where the artifact came from, when, for which period, who collected it, and that it is intact. A verbal assurance is testimony, not an artifact a second reviewer can examine."
+      },
+      {
+        "id": "grd-final-q20",
+        "type": "single",
+        "session": "14-testing",
+        "prompt": "Which sampling approach is defensible for a quarterly access review control?",
+        "options": [
+          "The five reviews the auditor can find quickly",
+          "A random or systematic sample from the full population of quarterly reviews, with the selection method recorded",
+          "Only the most recent review",
+          "The reviews the control owner recommends"
+        ],
+        "answer": 1,
+        "explanation": "A defensible sample comes from the complete population with a recorded, non-selective method. Convenience samples and owner recommendations bias the result, and one recent review says nothing about the other quarters."
+      },
+      {
+        "id": "grd-final-q21",
+        "type": "truefalse",
+        "session": "14-testing",
+        "prompt": "A control can be concluded effective on design evidence alone.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Design tells you the control could work; operating effectiveness tells you it did work over the period. A well-designed control that nobody follows is ineffective, and reporting it as effective is the most common assurance failure."
+      },
+      {
+        "id": "grd-final-q22",
+        "type": "single",
+        "session": "15-board",
+        "prompt": "What is the board's role in risk appetite?",
+        "options": [
+          "To score every operational risk",
+          "To set the amount and type of risk the organisation is willing to accept, and hold management to it",
+          "To approve every exception",
+          "To run the risk assessment"
+        ],
+        "answer": 1,
+        "explanation": "The board sets appetite and oversight; management scores risks, runs the assessment, and handles exceptions within delegated limits. A board that scores risks itself has confused governance with operations."
+      },
+      {
+        "id": "grd-final-q23",
+        "type": "single",
+        "session": "16-regulatory",
+        "prompt": "What turns a legal headline into an obligation Alder Fen can manage?",
+        "options": [
+          "A summary of the law from a news site",
+          "The article or clause, the duty, why it applies, the control that meets it, the evidence, and an owner",
+          "A statement that Alder Fen complies",
+          "A legal newsletter subscription"
+        ],
+        "answer": 1,
+        "explanation": "An obligation needs a citation, applicability reasoning, a mapped control, evidence, and an owner. A news summary loses the precise duty, a compliance statement is an assertion, and a subscription is not a register."
+      },
+      {
+        "id": "grd-final-q24",
+        "type": "single",
+        "session": "17-risk-register",
+        "prompt": "The register reconciliation reports four orphan controls. What does that mean?",
+        "options": [
+          "Controls with no named owner",
+          "Controls that no risk, obligation, or framework requirement references",
+          "Controls that failed testing",
+          "Controls with no evidence"
+        ],
+        "answer": 1,
+        "explanation": "In reconciliation, an orphan is unreferenced: it consumes effort without being tied to a risk or duty. An ownerless control is a different defect, and failed or unevidenced controls are findings, not orphans."
+      },
+      {
+        "id": "grd-final-q25",
+        "type": "single",
+        "session": "18-audit-pack",
+        "prompt": "A prior audit finding is fixed but the pack has no closure evidence. How should the management response read?",
+        "options": [
+          "Closed.",
+          "Open, with the fix described, an owner, a date, and the evidence still required to close it.",
+          "Not applicable.",
+          "Closed pending audit confirmation, with no date."
+        ],
+        "answer": 1,
+        "explanation": "Without evidence, the finding is not closed. The honest response records what changed, who owns the remaining evidence, when it will arrive, and what closure will look like. Claiming closure or 'not applicable' is how findings come back."
+      },
+      {
+        "id": "grd-final-q26",
+        "type": "single",
+        "session": "19-programme-review",
+        "prompt": "Why does an improvement need a stopping rule?",
+        "options": [
+          "To make the plan longer",
+          "To define the evidence or cost point at which the organisation stops, changes course, or declines to continue",
+          "To satisfy the framework",
+          "To avoid measuring the outcome"
+        ],
+        "answer": 1,
+        "explanation": "A stopping rule makes the commitment falsifiable: at a defined evidence or cost point, the organisation decides to continue or stop. It is not paperwork, and it does not replace the success measure."
+      },
+      {
+        "id": "grd-final-q27",
+        "type": "single",
+        "session": "20-capstone",
+        "prompt": "What makes a capstone assurance package trustworthy?",
+        "options": [
+          "A confident executive summary",
+          "Claims traced to evidence, numbers reconciled, gaps stated, and limitations signed",
+          "A long appendix",
+          "A certification logo"
+        ],
+        "answer": 1,
+        "explanation": "Trust comes from traceability, reconciliation, and honesty about what is not covered. Confidence, length, and logos are presentation; none of them lets a reviewer check a claim."
+      }
+    ]
+  }
+}

@@ -1,5 +1,693 @@
 {
-  "checks": [],
+  "checks": [
+    {
+      "id": "ntw-01-check",
+      "session": "01-layers",
+      "after": "the-idea",
+      "title": "Check: headers and their lengths",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "IPv4's IHL field reads 5. How long is the IPv4 header?",
+          "options": [
+            "5 bytes",
+            "20 bytes",
+            "40 bytes",
+            "It cannot be known from IHL"
+          ],
+          "answer": 1,
+          "explanation": "IHL counts 32-bit words: 5 × 4 bytes = 20. The field that tells you the header length lives inside the header."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "TCP's data offset counts 32-bit words, so a parser that treats it as bytes starts reading the payload too early.",
+          "answer": true,
+          "explanation": "The same word-count trap as IPv4 IHL. Multiply by four before slicing the payload."
+        }
+      ]
+    },
+    {
+      "id": "ntw-02-check",
+      "session": "02-arp",
+      "after": "build",
+      "title": "Check: the neighbour cache",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "After a successful ping to a host on the same link, what does `ip neigh` show?",
+          "options": [
+            "The destination IP, its resolved MAC, and a state",
+            "The default gateway only",
+            "The DNS server",
+            "The listening ports"
+          ],
+          "answer": 0,
+          "explanation": "The neighbour table maps a link-local IP to a MAC and records how fresh that mapping is."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "When the ARP cache has no entry, the kernel drops the packet instead of holding it during resolution.",
+          "answer": false,
+          "explanation": "The kernel queues the packet while it resolves the address, then sends it. Dropping would make the first ping fail routinely."
+        }
+      ]
+    },
+    {
+      "id": "ntw-03-check",
+      "session": "03-cidr",
+      "after": "build",
+      "title": "Check: subnet arithmetic",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "predict",
+          "prompt": "How many usable host addresses does a /29 provide?",
+          "options": [
+            "8",
+            "6",
+            "14",
+            "4"
+          ],
+          "answer": 1,
+          "explanation": "A /29 has 8 addresses: one network and one broadcast, leaving 6 usable."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "What is the last usable address in 10.0.0.0/29?",
+          "answer": "10.0.0.6",
+          "aliases": [
+            "10.0.0.6/29"
+          ],
+          "explanation": "The block runs 10.0.0.0–10.0.0.7. .0 is the network and .7 is the broadcast, so .6 is the last host."
+        }
+      ]
+    },
+    {
+      "id": "ntw-04-check",
+      "session": "04-routing",
+      "after": "build",
+      "title": "Check: forwarding and TTL",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which sysctl lets a Linux host forward packets between two interfaces?",
+          "options": [
+            "net.ipv4.ip_forward",
+            "net.ipv4.conf.all.rp_filter",
+            "net.ipv4.tcp_syncookies",
+            "net.ipv6.bindv6only"
+          ],
+          "answer": 0,
+          "explanation": "Forwarding is off by default. `ip_forward=1` turns the host into a router for IPv4."
+        },
+        {
+          "id": "q2",
+          "type": "predict",
+          "prompt": "An ICMP traceroute prints `***` for hop 5 but hop 6 answers. What does the `***` most likely mean?",
+          "options": [
+            "The router at hop 5 is down",
+            "The router at hop 5 does not send ICMP Time Exceeded, or a filter drops it",
+            "The path loops at hop 5",
+            "DNS failed for hop 5"
+          ],
+          "answer": 1,
+          "explanation": "Traceroute learns a hop from the ICMP error it gets back. Silence at one hop can simply mean that router does not reply."
+        }
+      ]
+    },
+    {
+      "id": "ntw-05-check",
+      "session": "05-tcp-handshake",
+      "after": "build",
+      "title": "Check: close states and ISNs",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which side enters TIME-WAIT after a normal close?",
+          "options": [
+            "The side that sent the first FIN",
+            "The side that received the first FIN",
+            "Both sides",
+            "Neither side"
+          ],
+          "answer": 0,
+          "explanation": "The active closer holds TIME-WAIT after its final ACK so a delayed segment cannot be mistaken for a new connection."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Randomised initial sequence numbers make it harder to inject segments into an existing connection.",
+          "answer": true,
+          "explanation": "A predictable ISN lets an off-path attacker guess the sequence space. Randomisation narrows that window."
+        }
+      ]
+    },
+    {
+      "id": "ntw-06-check",
+      "session": "06-dns",
+      "after": "build",
+      "title": "Check: who gets the query",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A capture shows the query going to 192.168.1.1 rather than a root server. Why?",
+          "options": [
+            "The resolver is broken",
+            "Your host asks its configured recursive resolver, which walks the chain for you",
+            "DNS is encrypted",
+            "`dig` ignores configuration"
+          ],
+          "answer": 1,
+          "explanation": "Stub resolvers send one query to the configured server. Recursion is the resolver's job, not the host's."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A broken `/etc/resolv.conf` can make every name fail while connections to literal IP addresses still work.",
+          "answer": true,
+          "explanation": "Names need the resolver; addresses do not. That split is what narrows the fault to DNS."
+        }
+      ]
+    },
+    {
+      "id": "ntw-07-check",
+      "session": "07-http",
+      "after": "build",
+      "title": "Check: frames and compression",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does HPACK compress in HTTP/2?",
+          "options": [
+            "The response body",
+            "Repeated header fields across requests on one connection",
+            "TLS records",
+            "TCP segments"
+          ],
+          "answer": 1,
+          "explanation": "HPACK keeps a dynamic table of header fields, so repeated headers travel as short indexes."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "HTTP/2 removed head-of-line blocking at the TCP layer.",
+          "answer": false,
+          "explanation": "It moved it. Multiplexed streams share one TCP connection, so one lost segment stalls them all; QUIC addresses that."
+        }
+      ]
+    },
+    {
+      "id": "ntw-08-check",
+      "session": "08-tls",
+      "after": "the-idea",
+      "title": "Check: where reading stops",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "In a TLS 1.3 handshake, which of these stays readable to an on-path observer?",
+          "options": [
+            "The SNI hostname in ClientHello",
+            "The server certificate",
+            "The HTTP request",
+            "The session keys"
+          ],
+          "answer": 0,
+          "explanation": "ClientHello is plaintext, so the SNI and cipher list are visible. After ServerHello the rest is encrypted records."
+        },
+        {
+          "id": "q2",
+          "type": "short",
+          "prompt": "What does a client build, from the leaf up through intermediates, to decide that a certificate is trusted?",
+          "answer": "chain",
+          "aliases": [
+            "certificate chain",
+            "a chain",
+            "path to a root",
+            "trust chain"
+          ],
+          "explanation": "Trust comes from a path that ends at a root already in your store. The leaf only binds a name to a key."
+        }
+      ]
+    },
+    {
+      "id": "ntw-09-check",
+      "session": "09-nat",
+      "after": "build",
+      "title": "Check: translation state",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does `conntrack -L` show while a NAT flow is live?",
+          "options": [
+            "The original and translated addresses for both directions",
+            "The DNS cache",
+            "The routing table",
+            "The TLS session keys"
+          ],
+          "answer": 0,
+          "explanation": "NAT is stateful. Conntrack holds the mapping so replies can be translated back to the internal host."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "An accept rule in the firewall is enough to publish a service that sits behind NAT.",
+          "answer": false,
+          "explanation": "Accepting the packet does not rewrite the destination. Publishing needs DNAT so external traffic reaches the internal address."
+        }
+      ]
+    },
+    {
+      "id": "ntw-10-check",
+      "session": "10-pcap",
+      "after": "build",
+      "title": "Check: claims from captures",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which command counts retransmissions without opening a GUI?",
+          "options": [
+            "`tshark -Y tcp.analysis.retransmission -T fields -e frame.number`",
+            "`ping -c 10`",
+            "`ss -s`",
+            "`dig +trace`"
+          ],
+          "answer": 0,
+          "explanation": "A display filter over the capture answers the question reproducibly. The other tools measure something else."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A capture taken on the client proves the server never sent a response.",
+          "answer": false,
+          "explanation": "It proves the client did not receive one. The response may have been sent and lost, or captured at the wrong point."
+        }
+      ]
+    },
+    {
+      "id": "ntw-11-check",
+      "session": "11-dhcp-vlan",
+      "after": "build",
+      "title": "Check: leases and tags",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which DHCP message must be broadcast because the client has no address yet?",
+          "options": [
+            "DHCPDISCOVER",
+            "DHCPOFFER",
+            "DHCPACK",
+            "A unicast DHCPRENEW"
+          ],
+          "answer": 0,
+          "explanation": "The client starts with no address, so it broadcasts to find a server. Later renewals can be unicast."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "An untagged frame arriving on a trunk port is placed in that port's native VLAN.",
+          "answer": true,
+          "explanation": "The native VLAN is the one the trunk carries untagged. That default is also why native-VLAN mismatches are a classic fault."
+        }
+      ]
+    },
+    {
+      "id": "ntw-12-check",
+      "session": "12-vpn",
+      "after": "build",
+      "title": "Check: what a tunnel costs",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Why does a tunnel reduce the usable MTU?",
+          "options": [
+            "Encapsulation adds headers, so the inner packet must be smaller to fit the path",
+            "The tunnel duplicates every packet",
+            "TCP slows down inside a tunnel",
+            "DNS adds bytes"
+          ],
+          "answer": 0,
+          "explanation": "The outer header consumes path space. The inner MTU must shrink or the packet fragments."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A VPN hides the inner packet contents but not that traffic is flowing to the VPN endpoint.",
+          "answer": true,
+          "explanation": "The outer header is visible. An observer sees the endpoint and the volume, even without the payload."
+        }
+      ]
+    },
+    {
+      "id": "ntw-13-check",
+      "session": "13-wireless",
+      "after": "build",
+      "title": "Check: handshakes you can crack",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Why is a captured WPA2-PSK handshake offline-guessable?",
+          "options": [
+            "The passphrase is sent in clear",
+            "The four-way handshake yields a verifiable MIC for a guessed passphrase",
+            "WPA2 does not encrypt",
+            "The SSID is the key"
+          ],
+          "answer": 1,
+          "explanation": "Each guess can be checked against the captured MIC without touching the network. That is why passphrase strength matters."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "WPA3-SAE stops an attacker from testing guesses offline against a captured handshake.",
+          "answer": true,
+          "explanation": "SAE makes each guess require an interaction, so a capture cannot be attacked offline in the same way."
+        }
+      ]
+    },
+    {
+      "id": "ntw-14-check",
+      "session": "14-recon",
+      "after": "build",
+      "title": "Check: scan packets",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What is the difference between `nmap -sS` and `-sT`?",
+          "options": [
+            "`-sS` completes the handshake; `-sT` does not",
+            "`-sS` sends a SYN and infers from the reply without completing the handshake",
+            "`-sT` scans UDP",
+            "`-sS` does version detection"
+          ],
+          "answer": 1,
+          "explanation": "A SYN scan reads the SYN-ACK or RST and never finishes the handshake, which is why it is quieter."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A Scapy SYN scanner that finds the same open ports must have sent the same packets as nmap.",
+          "answer": false,
+          "explanation": "Timing, retries, and probe order differ. Same result does not mean identical traffic on the wire."
+        }
+      ]
+    },
+    {
+      "id": "ntw-15-check",
+      "session": "15-qos",
+      "after": "build",
+      "title": "Check: queues you added",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "You add `tc` delay and measured latency rises. What confirms the qdisc caused it?",
+          "options": [
+            "Removing the qdisc restores the baseline",
+            "A second ping",
+            "Restarting the host",
+            "Reading the man page"
+          ],
+          "answer": 0,
+          "explanation": "The remove-and-repeat step turns a correlation into evidence. Only one variable changes."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "`tc qdisc show` is evidence that the rate and delay you intended were applied.",
+          "answer": true,
+          "explanation": "It shows the configured qdisc. It does not prove the measured effect, which still needs a test."
+        }
+      ]
+    },
+    {
+      "id": "ntw-16-check",
+      "session": "16-load-balancing",
+      "after": "build",
+      "title": "Check: failover windows",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "One backend is killed. What sets how long clients see errors?",
+          "options": [
+            "The health-check interval and failure threshold",
+            "The backend's CPU",
+            "The TLS version",
+            "The DNS TTL alone"
+          ],
+          "answer": 0,
+          "explanation": "The proxy keeps sending traffic until the check fails enough times. That window is the user-visible error period."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A health check that only confirms the port is open proves the backend can serve requests.",
+          "answer": false,
+          "explanation": "An open port says the listener exists. Readiness needs a check that exercises the dependency path."
+        }
+      ]
+    },
+    {
+      "id": "ntw-17-check",
+      "session": "17-ipv6",
+      "after": "build",
+      "title": "Check: v6 reachability",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "`::1` works but a request to a global IPv6 address fails. What is the likely cause?",
+          "options": [
+            "The global address has no route, or the router does not forward IPv6",
+            "DNS is broken",
+            "The loopback is firewalled",
+            "The listener is IPv4-only"
+          ],
+          "answer": 0,
+          "explanation": "Loopback bypasses routing. A working `::1` isolates the fault to the path or forwarding."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Turning off IPv6 forwarding on a router still lets it forward IPv4.",
+          "answer": true,
+          "explanation": "The sysctls are separate. Disabling v6 forwarding does not touch `ip_forward` for v4."
+        }
+      ]
+    },
+    {
+      "id": "ntw-18-check",
+      "session": "18-tls-internals",
+      "after": "build",
+      "title": "Check: reading a 1.3 handshake",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which command verifies a leaf against a root and its intermediates?",
+          "options": [
+            "`openssl verify -CAfile root.pem -untrusted intermediates.pem leaf.pem`",
+            "`openssl s_client -connect host:443`",
+            "`curl -k https://host`",
+            "`dig host`"
+          ],
+          "answer": 0,
+          "explanation": "`verify` builds the path explicitly. `s_client` negotiates a connection; `-k` skips the check you want."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "In TLS 1.3 the certificate travels in plaintext, so any capture can read it.",
+          "answer": false,
+          "explanation": "The certificate is inside an encrypted record after ServerHello. That is a 1.3 property, not a capture error."
+        }
+      ]
+    },
+    {
+      "id": "ntw-19-check",
+      "session": "19-dns-depth",
+      "after": "build",
+      "title": "Check: authoritative answers",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "What does `dig +norecurse` against an authoritative server return?",
+          "options": [
+            "A cached answer from your resolver",
+            "The authoritative answer without asking anyone else",
+            "Always NXDOMAIN",
+            "A referral to the root"
+          ],
+          "answer": 1,
+          "explanation": "With recursion off, the server answers from its own zone or refers you onward. It does not chase the chain."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A resolver may serve a cached NXDOMAIN until the SOA minimum TTL expires.",
+          "answer": true,
+          "explanation": "Negative answers are cached too. The SOA in the authority section carries the timer."
+        }
+      ]
+    },
+    {
+      "id": "ntw-20-check",
+      "session": "20-packet-analysis",
+      "after": "build",
+      "title": "Check: timing from fields",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "You need the gap between a request and the first response byte. What do you extract?",
+          "options": [
+            "The frame times of those two frames",
+            "The TCP window size",
+            "The HTTP status only",
+            "The packet lengths"
+          ],
+          "answer": 0,
+          "explanation": "Two timestamps give the interval. The other fields describe other things."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "A retransmission in the capture proves the network dropped a packet.",
+          "answer": false,
+          "explanation": "It proves a segment was sent again. The original may have been lost, or only its ACK was, or you captured one side."
+        }
+      ]
+    },
+    {
+      "id": "ntw-21-check",
+      "session": "21-performance",
+      "after": "build",
+      "title": "Check: latency under load",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "predict",
+          "prompt": "Baseline RTT is 5 ms; under load it is 300 ms. What does that suggest?",
+          "options": [
+            "The link is physically broken",
+            "A queue is building somewhere on the path",
+            "DNS is slow",
+            "The server is down"
+          ],
+          "answer": 1,
+          "explanation": "A large RTT increase under load is queueing delay. The fix is at the buffer or the bottleneck, not the cable."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Throughput measured without a latency measurement can hide a growing queue.",
+          "answer": true,
+          "explanation": "A saturated link can still move a lot of bytes while every request waits. Both numbers are needed."
+        }
+      ]
+    },
+    {
+      "id": "ntw-22-check",
+      "session": "22-segmentation",
+      "after": "build",
+      "title": "Check: policy between segments",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "You allow one service between two segments and deny the rest. What should you check about denied traffic?",
+          "options": [
+            "That it is dropped silently",
+            "That it is counted or logged",
+            "That it is retried",
+            "That it is allowed through"
+          ],
+          "answer": 1,
+          "explanation": "A counter or log turns a rule into evidence. Silent drops are impossible to debug later."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Segmentation protects against a compromised host on the same segment.",
+          "answer": false,
+          "explanation": "Hosts in one segment can usually reach each other. Segmentation limits movement between segments, not within one."
+        }
+      ]
+    },
+    {
+      "id": "ntw-23-check",
+      "session": "23-troubleshooting",
+      "after": "build",
+      "title": "Check: first failing layer",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "Which order finds the first failing layer fastest?",
+          "options": [
+            "Name, route, link, transport, application",
+            "Application first, then everything else",
+            "Restart the server first",
+            "Check the certificate first"
+          ],
+          "answer": 0,
+          "explanation": "Walk the stack from the name down. The first layer that fails is the fault; later symptoms are consequences."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "The loudest symptom is usually the first failing layer.",
+          "answer": false,
+          "explanation": "The loud symptom is often downstream. The job is to find the earliest failure, not the biggest one."
+        }
+      ]
+    },
+    {
+      "id": "ntw-24-check",
+      "session": "24-capstone",
+      "after": "the-idea",
+      "title": "Check: one side of the story",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "prompt": "A capture shows the SYN but no SYN-ACK. What can you conclude?",
+          "options": [
+            "The server is down",
+            "No SYN-ACK was observed at this vantage point",
+            "The port is closed",
+            "DNS failed"
+          ],
+          "answer": 1,
+          "explanation": "One capture is one side. The reply may exist and be lost, filtered, or captured elsewhere."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "prompt": "Redacting addresses and cookies before sharing a pcap is part of the evidence work, not an afterthought.",
+          "answer": true,
+          "explanation": "A shareable capture is a reviewable one. Redaction is part of producing evidence you can hand over."
+        }
+      ]
+    }
+  ],
   "tests": [
     {
       "id": "nw-t1",

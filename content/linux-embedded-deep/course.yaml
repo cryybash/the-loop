@@ -1,0 +1,964 @@
+slug: linux-embedded-deep
+title: Linux Embedded Deep
+tagline: Own a board support package from toolchain to signed OTA.
+description: >
+  Thirty sessions across eight weeks: cross toolchains, Buildroot and Yocto,
+  kernel configuration and drivers, device trees, U-Boot, init and root
+  filesystems, flash, A/B updates, recovery, secure and verified boot,
+  hardening, update signing, debugging, tracing, bring-up, reproducible BSP
+  manifests, tests, CI, maintenance, and documentation. Run the labs in a Linux
+  VM or container; the default target is QEMU `virt` (AArch64), and every
+  session names the board substitute and the command that proves the result.
+  The capstone ships a reproducible image that
+  boots signed, verity-protected A/B slots and survives a failed update.
+accent: '#a5d6ff'
+language: c
+status: next
+group: Embedded
+order: 44
+focus:
+- embedded-linux
+- board-support
+- secure-boot
+- ota
+track: linux-embedded
+variant: deep
+level: advanced
+prerequisites:
+- linux-embedded-quick
+- c-systems
+- linux-admin-deep
+hours: 120
+outcome: Own a Linux board support package from toolchain to secure OTA and maintenance.
+capstone: 30-capstone
+weeks:
+- slug: week-1
+  title: Toolchain and build systems
+  subtitle: compiler, Buildroot, Yocto, layers
+  outcome: Build the same image three ways and explain which layer owns each artifact.
+  sessions:
+  - slug: 01-toolchain
+    title: Cross toolchains and sysroots
+    day: 1
+    minutes: 90
+    type: build
+    objective: Build AArch64 binaries against the target sysroot and prove which loader they use.
+    build: >
+      Install an AArch64 cross compiler from your distribution or build one with
+      Buildroot, then compile the same hello program as a static and a dynamic
+      ELF. Inspect both with `file` and `readelf`, run them under `qemu-aarch64`,
+      and record the compiler tuple, sysroot, libc, and interpreter. Board
+      substitute: any Cortex-A board with a vendor toolchain; the tuple and
+      sysroot change, the checks do not.
+    done_when:
+    - >-
+      `file hello` reports ELF 64-bit LSB, ARM aarch64, and the static build runs under `qemu-aarch64` with no `-L`
+    - >-
+      the dynamic build fails with "No such file or directory" until run as `qemu-aarch64 -L <sysroot> ./hello`, and the failing output is kept (edge)
+    - >-
+      a table lists the tuple, sysroot, libc version, and the `readelf -l` interpreter for both binaries
+    sources:
+    - title: Buildroot manual — Cross-compilation toolchain
+      url: https://buildroot.org/downloads/manual/manual.html
+      kind: primary
+    - title: man7 — readelf(1)
+      url: https://man7.org/linux/man-pages/man1/readelf.1.html
+      kind: primary
+    - title: Bootlin — Embedded Linux training materials
+      url: https://bootlin.com/doc/training/embedded-linux/
+      kind: practice
+  - slug: 02-buildroot
+    title: Buildroot images
+    day: 2
+    minutes: 90
+    type: build
+    objective: Produce a bootable Buildroot image and change one file without rebuilding the world.
+    build: >
+      Build the `qemu_aarch64_virt_defconfig` target, boot it with the generated
+      start script, and log in on the serial console. Add a rootfs overlay with a
+      version file, rebuild, and use the build log to show which steps reran.
+      Save the configuration with `make savedefconfig` and rebuild from that
+      defconfig in a second output directory.
+    done_when:
+    - >-
+      the image boots to a shell and `uname -m` prints `aarch64`
+    - >-
+      the overlay file appears after the second build, and the log shows the toolchain and kernel were not rebuilt (edge)
+    - >-
+      a fresh output directory built from the saved defconfig has the same enabled packages, proven by diffing the two `.config` files
+    sources:
+    - title: Buildroot manual
+      url: https://buildroot.org/downloads/manual/manual.html
+      kind: primary
+    - title: eLinux — Buildroot
+      url: https://elinux.org/Buildroot
+      kind: practice
+    - title: Bootlin — Embedded Linux training materials
+      url: https://bootlin.com/doc/training/embedded-linux/
+      kind: practice
+  - slug: 03-yocto
+    title: Yocto builds
+    day: 3
+    minutes: 90
+    type: build
+    objective: Build and boot a minimal Yocto image and read one package's dependency graph.
+    build: >
+      Clone poky at a pinned release tag, source `oe-init-build-env`, set
+      `MACHINE = "qemuarm64"`, and `bitbake core-image-minimal`. Boot it with
+      `runqemu qemuarm64 nographic`, then run `bitbake -g core-image-minimal`
+      and inspect `pn-buildlist` and `task-depends.dot` for BusyBox. Delete
+      `tmp/` but keep `sstate-cache/` and rebuild once to observe reuse.
+    done_when:
+    - >-
+      `runqemu` reaches a login prompt and `/etc/os-release` names the release
+    - >-
+      `bitbake -e busybox` records SRC_URI, DEPENDS, and WORKDIR in a saved file
+    - >-
+      after deleting `tmp/` and keeping sstate, the rebuild finishes with sstate hits in the log and is measurably faster (edge: deleting sstate too forces a full rebuild)
+    sources:
+    - title: Yocto Project — Quick build
+      url: https://docs.yoctoproject.org/brief-yoctoprojectqs/index.html
+      kind: primary
+    - title: Yocto Project — Variables glossary
+      url: https://docs.yoctoproject.org/ref-manual/variables.html
+      kind: primary
+    - title: Bootlin — Yocto training materials
+      url: https://bootlin.com/doc/training/yocto/
+      kind: practice
+  - slug: 04-layers
+    title: Layers and recipes
+    day: 4
+    minutes: 90
+    type: build
+    objective: Add a custom layer that installs a versioned file and modifies an existing package.
+    build: >
+      Create `meta-led` with `bitbake-layers create-layer`, add it to
+      `bblayers.conf`, and write a `led-hello` recipe whose `do_install` places a
+      versioned file under `/usr/share/led`. Add a `.bbappend` to `base-files`
+      that installs `/etc/led-release`, build the image, and confirm
+      `bitbake-layers show-appends` reports the append. Then remove the layer and
+      watch the image build fail because the package is in `IMAGE_INSTALL`.
+    done_when:
+    - >-
+      `bitbake-layers show-layers` lists the layer with its priority, and the recipe file appears in the image with the expected version
+    - >-
+      the bbappend is listed by `show-appends` and its file is present in the rootfs
+    - >-
+      removing the layer from `bblayers.conf` makes the build fail with a missing-package error rather than silently shipping (edge)
+    sources:
+    - title: Yocto Project — Understanding and creating layers
+      url: https://docs.yoctoproject.org/dev-manual/layers.html
+      kind: primary
+    - title: Yocto Project — Adding a new recipe
+      url: https://docs.yoctoproject.org/dev-manual/new-recipe.html
+      kind: primary
+    - title: Bootlin — Yocto training materials
+      url: https://bootlin.com/doc/training/yocto/
+      kind: practice
+- slug: week-2
+  title: Kernel
+  subtitle: config, drivers, device tree, modules
+  outcome: Configure, extend, and describe the kernel for one specific board.
+  sessions:
+  - slug: 05-kernel-config
+    title: Kernel configuration
+    day: 5
+    minutes: 90
+    type: build
+    objective: Derive a smaller QEMU virt kernel config and prove each removed option was unused.
+    build: >
+      Start from `defconfig`, enable the virtio MMIO block and console drivers
+      QEMU virt needs, and disable a named set of subsystems you do not use.
+      Build `Image`, boot it with the same rootfs, and compare size and boot time
+      against the baseline. Save the result with `make savedefconfig` and rebuild
+      from it in a clean tree.
+    done_when:
+    - >-
+      `.config` shows `CONFIG_VIRTIO_MMIO=y`, the image boots, and the root filesystem mounts read-write
+    - >-
+      disabling `CONFIG_VIRTIO_MMIO` produces a recorded "VFS: Unable to mount root fs" failure, then the option is restored (edge)
+    - >-
+      the new `Image` is smaller than the baseline, the delta is recorded, and `savedefconfig` reproduces the same `.config`
+    sources:
+    - title: Kernel documentation — Kconfig language
+      url: https://www.kernel.org/doc/html/latest/kbuild/kconfig-language.html
+      kind: primary
+    - title: Yocto Project — Kernel development
+      url: https://docs.yoctoproject.org/kernel-dev/index.html
+      kind: primary
+    - title: Bootlin — Linux kernel training materials
+      url: https://bootlin.com/doc/training/linux-kernel/
+      kind: practice
+  - slug: 06-drivers
+    title: Platform drivers
+    day: 6
+    minutes: 90
+    type: build
+    objective: Write a platform driver that binds to a device-tree node and exposes one sysfs attribute.
+    build: >
+      Write an out-of-tree module with an `of_match_table` for
+      `led-lab,ledr`, a probe that reads its `reg` resource, and a sysfs
+      `state` attribute. Add a matching node to the QEMU device tree, build the
+      module against the target kernel, load it, and read and write the
+      attribute. Unbind and rebind the driver through sysfs and compare `dmesg`.
+    done_when:
+    - >-
+      `dmesg` shows probe output containing the MMIO address from the DT node
+    - >-
+      reading `/sys/bus/platform/devices/led-lab/state` returns the default and writing changes it
+    - >-
+      unbinding removes the sysfs attribute and rebinding restores it with a second probe line (edge)
+    sources:
+    - title: Kernel documentation — Platform devices and drivers
+      url: https://www.kernel.org/doc/html/latest/driver-api/driver-model/platform.html
+      kind: primary
+    - title: Kernel documentation — Device tree usage model
+      url: https://www.kernel.org/doc/html/latest/devicetree/usage-model.html
+      kind: primary
+    - title: Bootlin — Linux kernel training materials
+      url: https://bootlin.com/doc/training/linux-kernel/
+      kind: practice
+  - slug: 07-device-tree
+    title: Device trees
+    day: 7
+    minutes: 90
+    type: build
+    objective: Modify the QEMU device tree and prove the kernel consumed the change.
+    build: >
+      Dump QEMU's generated DTB with `-machine virt,dumpdtb=virt.dtb`, decompile
+      it with `dtc`, add a `led-lab` node with a `compatible` string and a `reg`
+      property, and recompile. Boot with `-dtb` and inspect
+      `/proc/device-tree`. Then remove the PL011 UART node and observe what
+      happens to the console before restoring it.
+    done_when:
+    - >-
+      the new node and properties appear under `/proc/device-tree` with the exact compatible and address written
+    - >-
+      a deliberately wrong unit address triggers a `dtc` warning, and the corrected DTS compiles without that warning (edge)
+    - >-
+      booting with the UART node removed produces no serial console output, and restoring the node recovers it
+    sources:
+    - title: Devicetree specification
+      url: https://www.devicetree.org/specifications/
+      kind: primary
+    - title: Kernel documentation — Device tree usage model
+      url: https://www.kernel.org/doc/html/latest/devicetree/usage-model.html
+      kind: primary
+    - title: eLinux — Device Tree reference
+      url: https://elinux.org/Device_Tree_Reference
+      kind: practice
+  - slug: 08-modules
+    title: Loadable modules
+    day: 8
+    minutes: 90
+    type: build
+    objective: Package a driver as a module with correct dependencies and load it automatically at boot.
+    build: >
+      Build the session 06 driver as a module against the target kernel, install
+      it into the rootfs overlay with `INSTALL_MOD_PATH`, and run `depmod` with
+      the target kernel release. Add a module parameter, a
+      `modules-load.d` entry or init script, and a blacklist for a module you do
+      not want. Boot and verify the module, its parameter, and its dependencies.
+    done_when:
+    - >-
+      `modinfo ledr` reports a vermagic string equal to `uname -r`, and the module loads at boot
+    - >-
+      the parameter value set in the config file is visible under `/sys/module/ledr/parameters`
+    - >-
+      after rebuilding the kernel and reinstalling only the old module, `insmod` refuses with a version-magic error, and rebuilding the module fixes it (edge)
+    sources:
+    - title: Kernel documentation — Building external modules
+      url: https://www.kernel.org/doc/html/latest/kbuild/modules.html
+      kind: primary
+    - title: man7 — modprobe(8)
+      url: https://man7.org/linux/man-pages/man8/modprobe.8.html
+      kind: primary
+    - title: Bootlin — Linux kernel training materials
+      url: https://bootlin.com/doc/training/linux-kernel/
+      kind: practice
+- slug: week-3
+  title: Boot and userspace
+  subtitle: bootloader, U-Boot, init, rootfs
+  outcome: Drive the chain from ROM to a supervised userspace and explain every handoff.
+  sessions:
+  - slug: 09-bootloader
+    title: Boot chain
+    day: 9
+    minutes: 90
+    type: build
+    objective: Map every stage from QEMU firmware to PID 1 and show the artifact each stage hands on.
+    build: >
+      Boot the kernel directly with `-kernel` and capture the log, then build
+      U-Boot for `qemu_arm64` and boot the same kernel through it. Record the
+      arm64 handoff state (DTB pointer in x0), the load addresses, and the
+      console arguments at each stage. Board substitute: Raspberry Pi 4 or
+      BeagleBone Black; the ROM and SPL stages differ, the handoff questions do
+      not.
+    done_when:
+    - >-
+      the serial log shows a U-Boot banner before any kernel message, and the direct-boot log shows none
+    - >-
+      a table names firmware, bootloader, kernel, and init with the exact artifact and the handoff evidence for each
+    - >-
+      deleting the kernel image leaves U-Boot at a prompt with a load error instead of a silent hang (edge)
+    sources:
+    - title: Kernel documentation — Booting AArch64 Linux
+      url: https://www.kernel.org/doc/html/latest/arch/arm64/booting.html
+      kind: primary
+    - title: U-Boot documentation — QEMU ARM
+      url: https://u-boot.readthedocs.io/en/latest/board/emulation/qemu-arm.html
+      kind: primary
+    - title: Bootlin — Embedded Linux training materials
+      url: https://bootlin.com/doc/training/embedded-linux/
+      kind: practice
+  - slug: 10-u-boot
+    title: U-Boot scripting
+    day: 10
+    minutes: 90
+    type: build
+    objective: Replace the default boot command with a script that loads from storage and persists its environment.
+    build: >
+      Enable virtio block, FAT, and a writable environment in a U-Boot config
+      fragment, then build `qemu_arm64`. Put `Image`, the DTB, and a
+      `boot.scr` built by `mkimage -T script` on a FAT virtio disk. Set `bootcmd`
+      to load and run the script, `saveenv`, reset, and confirm the values
+      survive. Then truncate the environment and observe the fallback.
+    done_when:
+    - >-
+      `printenv bootcmd` shows the custom command after a reset, and the board boots from the FAT disk
+    - >-
+      an environment variable set with `setenv` plus `saveenv` survives a reset
+    - >-
+      a deliberately truncated environment falls back to the built-in default with a CRC warning instead of stopping at the prompt (edge)
+    sources:
+    - title: U-Boot documentation — Environment
+      url: https://u-boot.readthedocs.io/en/latest/usage/environment.html
+      kind: primary
+    - title: U-Boot documentation — Distro boot
+      url: https://u-boot.readthedocs.io/en/latest/develop/distro.html
+      kind: primary
+    - title: eLinux — U-Boot
+      url: https://elinux.org/U-Boot
+      kind: practice
+  - slug: 11-init
+    title: Init and service supervision
+    day: 11
+    minutes: 90
+    type: build
+    objective: Replace the default init with a BusyBox inittab that supervises one service before login.
+    build: >
+      Keep BusyBox init, write `/etc/inittab` with a `sysinit` script, a
+      respawning getty, and a respawning `ledd` service. Make `ledd` write a
+      heartbeat file every two seconds, then kill it and watch init restart it.
+      Compare the same behaviour with a systemd unit on a second image and note
+      which process is PID 1 in each case.
+    done_when:
+    - >-
+      `ps -o pid,comm -p 1` reports `init`, and the heartbeat file updates every two seconds
+    - >-
+      killing `ledd` produces a new PID within five seconds and a second start line in the log
+    - >-
+      changing the inittab action from `respawn` to `once` leaves the service dead after a kill, proving the action is what supervises it (edge)
+    sources:
+    - title: Kernel documentation — Init
+      url: https://www.kernel.org/doc/html/latest/admin-guide/init.html
+      kind: primary
+    - title: BusyBox — Command reference and init
+      url: https://busybox.net/downloads/BusyBox.html
+      kind: primary
+    - title: eLinux — Boot time
+      url: https://elinux.org/Boot_Time
+      kind: practice
+  - slug: 12-rootfs
+    title: Root filesystems
+    day: 12
+    minutes: 90
+    type: build
+    objective: Assemble a bootable initramfs from a static BusyBox without using a build system.
+    build: >
+      Create a directory tree with a static `busybox`, `/init` as a symlink to
+      it, an `/etc/inittab`, and the `/dev/console` and `/dev/null` device
+      nodes. Pack it with `find . | cpio -o -H newc | gzip` and boot the kernel
+      with `-initrd`. Then rebuild without `/dev/console` and compare the serial
+      output. Board substitute: the same initramfs boots on any board once the
+      console name is changed.
+    done_when:
+    - >-
+      the hand-built initramfs reaches a shell, and `ls -l /dev/console` shows character device 5,1
+    - >-
+      the archive is under the size you predicted and the exact `cpio` command is recorded
+    - >-
+      omitting `/dev/console` produces no usable shell on the serial line, and adding the node back fixes it (edge)
+    sources:
+    - title: Kernel documentation — Ramfs, rootfs, and initramfs
+      url: https://www.kernel.org/doc/html/latest/filesystems/ramfs-rootfs-initramfs.html
+      kind: primary
+    - title: Kernel documentation — Early userspace
+      url: https://www.kernel.org/doc/html/latest/driver-api/early-userspace/index.html
+      kind: primary
+    - title: Bootlin — Embedded Linux training materials
+      url: https://bootlin.com/doc/training/embedded-linux/
+      kind: practice
+- slug: week-4
+  title: Storage and update
+  subtitle: flash, filesystems, OTA, recovery
+  outcome: Store data on flash, update it atomically, and recover a device that will not boot.
+  sessions:
+  - slug: 13-flash
+    title: Flash and UBI
+    day: 13
+    minutes: 90
+    type: build
+    objective: Put a UBI stack on emulated flash and measure what survives a simulated power cut.
+    build: >
+      Enable physmap, CFI, UBI, and UBIFS, then attach a 64 MiB raw file as the
+      virt board's first pflash drive so QEMU exposes real NOR flash. Confirm the
+      CFI node becomes `/dev/mtd0`, then run `ubiformat`, `ubiattach`,
+      `ubimkvol`, and mount the volume; write files, sync, and record checksums.
+      Kill QEMU during a write, restart with the same pflash file, reattach,
+      mount, and compare. Board substitute: raw NAND on an i.MX or STM32MP1
+      board, using the board's MTD driver instead of pflash.
+    done_when:
+    - >-
+      `/dev/mtd0` exists with the erase size reported by `mtdinfo`, and the UBIFS volume mounts
+    - >-
+      the files committed before the interrupted write still match their checksums after restart with the same pflash file and a fresh UBI attach
+    - >-
+      writing more data than the volume size fails with ENOSPC rather than corrupting the volume (edge)
+    sources:
+    - title: Kernel documentation — Memory Technology Devices
+      url: https://www.kernel.org/doc/html/latest/driver-api/mtd/index.html
+      kind: primary
+    - title: Kernel documentation — UBIFS
+      url: https://www.kernel.org/doc/html/latest/filesystems/ubifs.html
+      kind: primary
+    - title: eLinux — UBIFS
+      url: https://elinux.org/UBIFS
+      kind: practice
+  - slug: 14-filesystems
+    title: Overlay root filesystems
+    day: 14
+    minutes: 90
+    type: build
+    objective: Boot a read-only squashfs root with a writable overlay that survives reboot.
+    build: >
+      Build a squashfs root and a small ext4 data partition. From an initramfs
+      or init script, mount the squashfs as `lowerdir`, the ext4 partition as
+      `upperdir` and `workdir`, and switch root to the overlay. Write a file
+      under `/etc`, reboot, and verify it persisted; then try to write directly
+      to the squashfs mount and run `fsck.ext4 -fn` from the initramfs after an
+      unclean reboot, before the overlay is mounted.
+    done_when:
+    - >-
+      `/proc/mounts` shows `/` as overlay with the squashfs lower and ext4 upper paths
+    - >-
+      the file written under `/etc` is present after reboot and absent from the squashfs image itself
+    - >-
+      a direct write to the squashfs mount fails with EROFS, and `fsck.ext4 -fn` from the initramfs is clean after an unclean reboot (edge)
+    sources:
+    - title: Kernel documentation — Overlay filesystem
+      url: https://www.kernel.org/doc/html/latest/filesystems/overlayfs.html
+      kind: primary
+    - title: Kernel documentation — Squashfs
+      url: https://www.kernel.org/doc/html/latest/filesystems/squashfs.html
+      kind: primary
+    - title: Bootlin — Embedded Linux training materials
+      url: https://bootlin.com/doc/training/embedded-linux/
+      kind: practice
+  - slug: 15-ota
+    title: A/B updates
+    day: 15
+    minutes: 90
+    type: build
+    objective: Write an update to the inactive slot and flip the selector only after verification.
+    build: >
+      Partition one virtio disk into a boot partition and two rootfs slots.
+      Boot slot A, stream a new rootfs image into slot B, and verify its SHA-256
+      before touching the selector. Store the selector as a plain `slot` file on
+      the boot partition that U-Boot imports with `env import -t`, reboot into B,
+      then flip back to A. Board substitute: eMMC A/B partitions on a
+      BeagleBone or i.MX board; the ordering rules are identical.
+    done_when:
+    - >-
+      the booted version string changes to the B build, and slot A still boots when the selector is flipped back
+    - >-
+      corrupting one byte of the update stream aborts the install, leaves the selector unchanged, and the device still boots A (edge)
+    - >-
+      the update log records source hash, target slot, and selector value before and after the reboot
+    sources:
+    - title: RAUC — Using RAUC
+      url: https://rauc.readthedocs.io/en/latest/using.html
+      kind: primary
+    - title: RAUC — Integration
+      url: https://rauc.readthedocs.io/en/latest/integration.html
+      kind: primary
+    - title: Mender — Deployment
+      url: https://docs.mender.io/overview/deployment
+      kind: practice
+  - slug: 16-recovery
+    title: Recovery paths
+    day: 16
+    minutes: 90
+    type: build
+    objective: Enter recovery after repeated failed boots and repair the root filesystem from it.
+    build: >
+      Enable U-Boot bootcount with a limit of three and an `altbootcmd` that
+      boots a recovery initramfs. Have early boot remove the health marker and
+      a successful boot write it back after the health check; the preboot script
+      clears the counter only when the marker is present. Break `root=` to force
+      failures, enter
+      recovery, run a filesystem check, and reboot into the normal slot.
+    done_when:
+    - >-
+      three consecutive boots without a health marker land in the recovery shell and log the counter value each time
+    - >-
+      one successful boot writes the marker and the next boot reports a zero counter (edge: a stale marker must not mask a later failure)
+    - >-
+      recovery repairs a deliberately dirty ext4 filesystem, reports the exit code, and reboots into the normal slot
+    sources:
+    - title: U-Boot documentation — Environment and bootcount
+      url: https://u-boot.readthedocs.io/en/latest/usage/environment.html
+      kind: primary
+    - title: Kernel documentation — Initrd
+      url: https://www.kernel.org/doc/html/latest/admin-guide/initrd.html
+      kind: primary
+    - title: eLinux — Boot time
+      url: https://elinux.org/Boot_Time
+      kind: practice
+- slug: week-5
+  title: Security
+  subtitle: secure boot, verity, hardening, signing
+  outcome: Make boot, root filesystem, and updates verifiable, signed, and hard to bypass.
+  sessions:
+  - slug: 17-secure-boot
+    title: Secure boot
+    day: 17
+    minutes: 90
+    type: build
+    objective: Sign a FIT image and make U-Boot refuse an altered kernel.
+    build: >
+      Generate an RSA key pair, enable `CONFIG_FIT_SIGNATURE` and `CONFIG_RSA`
+      in U-Boot, and write an ITS that signs the kernel and DTB. Build the FIT
+      with `mkimage -K` so the public key lands in U-Boot's control DTB, boot it,
+      then change one byte of the kernel inside an otherwise identical FIT and
+      confirm the refusal. Board substitute: a board with a real ROM verify
+      stage; here U-Boot is the verifying stage.
+    done_when:
+    - >-
+      the signed FIT boots and `bootm` prints hash and signature verification success before the handoff
+    - >-
+      the altered kernel is rejected with a signature error before any kernel message appears (edge)
+    - >-
+      an unsigned FIT is rejected when signature enforcement is enabled, and the exact error text is recorded
+    sources:
+    - title: U-Boot documentation — Verified boot
+      url: https://u-boot.readthedocs.io/en/latest/usage/fit/verified-boot.html
+      kind: primary
+    - title: U-Boot documentation — FIT signature
+      url: https://u-boot.readthedocs.io/en/latest/usage/fit/signature.html
+      kind: primary
+    - title: Bootlin — Security training materials
+      url: https://bootlin.com/doc/training/security/
+      kind: practice
+  - slug: 18-verified-boot
+    title: Verified boot
+    day: 18
+    minutes: 90
+    type: build
+    objective: Mount a dm-verity root and show that one changed block breaks reads.
+    build: >
+      Create an ext4 root, run `veritysetup format` to produce a hash device and
+      root hash, and put the hash on a separate partition. Extend the initramfs
+      with `veritysetup open` before switching root, passing the expected root
+      hash on the kernel command line. Then flip one byte in a data block from
+      the host, drop caches or reboot, and read the affected file in the guest.
+    done_when:
+    - >-
+      `veritysetup verify` succeeds on the clean image and the boot reaches userspace through `/dev/mapper/root`
+    - >-
+      flipping one byte in a data block makes the read return EIO and `veritysetup verify` names the failing block (edge)
+    - >-
+      booting with a wrong root hash fails closed in the initramfs instead of mounting the device
+    sources:
+    - title: Kernel documentation — dm-verity
+      url: https://www.kernel.org/doc/html/latest/admin-guide/device-mapper/verity.html
+      kind: primary
+    - title: man7 — veritysetup(8)
+      url: https://man7.org/linux/man-pages/man8/veritysetup.8.html
+      kind: primary
+    - title: Bootlin — Security training materials
+      url: https://bootlin.com/doc/training/security/
+      kind: practice
+  - slug: 19-hardening
+    title: Hardening
+    day: 19
+    minutes: 90
+    type: build
+    objective: Apply a kernel hardening fragment and a userspace policy, then verify both by command.
+    build: >
+      Add a kernel config fragment enabling strict kernel RWX, strong stack
+      protection, fortify, KASLR, and `IKCONFIG_PROC`, and rebuild. Add sysctl
+      settings for `kptr_restrict`, `dmesg_restrict`, and
+      `unprivileged_bpf_disabled`, make the root filesystem read-only, and
+      disable root login while keeping a documented recovery path. Verify each
+      claim from the running target rather than from the config file.
+    done_when:
+    - >-
+      every required symbol appears as `=y` in `/proc/config.gz` on the running target
+    - >-
+      the sysctl values are active after reboot and the root mount is read-only except for declared writable paths
+    - >-
+      an unprivileged user is denied `dmesg` and `/dev/mem`, while the documented recovery login still works (edge)
+    sources:
+    - title: Kernel documentation — Kernel self-protection
+      url: https://www.kernel.org/doc/html/latest/security/self-protection.html
+      kind: primary
+    - title: Kernel documentation — sysctl
+      url: https://www.kernel.org/doc/html/latest/admin-guide/sysctl/kernel.html
+      kind: primary
+    - title: Bootlin — Security training materials
+      url: https://bootlin.com/doc/training/security/
+      kind: practice
+  - slug: 20-updates
+    title: Signed updates
+    day: 20
+    minutes: 90
+    type: build
+    objective: Sign update metadata and reject tampered or downgraded bundles.
+    build: >
+      Create a signing key and certificate, build a RAUC bundle, and verify it
+      with `rauc info --keyring` against a pinned keyring. Flip one byte in the
+      bundle and confirm rejection, then add an installer policy that reads the
+      installed version and refuses anything not greater. Sign a deliberately
+      old bundle with the same key and show that the policy, not the signature,
+      stops the downgrade. Board substitute: any A/B target with a keyring in
+      the rootfs.
+    done_when:
+    - >-
+      the signed bundle verifies and is staged to the inactive slot by the installer, and the booted version is reported after reboot
+    - >-
+      a one-byte change anywhere in the bundle is rejected before any slot is written (edge)
+    - >-
+      a validly signed older bundle is refused by the version policy, and the refusal names both versions
+    sources:
+    - title: RAUC — Reference
+      url: https://rauc.readthedocs.io/en/latest/reference.html
+      kind: primary
+    - title: OpenSSL documentation — cms
+      url: https://docs.openssl.org/3.0/man1/openssl-cms/
+      kind: primary
+    - title: Mender — Introduction
+      url: https://docs.mender.io/overview/introduction
+      kind: practice
+- slug: week-6
+  title: Debug and support
+  subtitle: debug, tracing, bring-up, BSP
+  outcome: Diagnose a board from serial evidence and turn every fix into a repeatable BSP.
+  sessions:
+  - slug: 21-debug
+    title: Kernel debugging
+    day: 21
+    minutes: 90
+    type: build
+    objective: Resolve a kernel oops to a source line and stop the same fault under GDB.
+    build: >
+      Build the kernel and a faulty module with debug information, trigger a
+      NULL dereference, and keep the full oops. Resolve the PC with
+      `scripts/decode_stacktrace.sh` or `addr2line` against `vmlinux`, then boot
+      QEMU with `-s -S`, attach GDB, and break before the fault to inspect the
+      arguments. Add a ramoops region and confirm the oops survives a warm
+      reset.
+    done_when:
+    - >-
+      the oops PC resolves to an exact function and source line in the module, with the command used recorded
+    - >-
+      the GDB breakpoint hits and the backtrace shows the call chain with the faulting frame
+    - >-
+      the pstore record is readable under `/sys/fs/pstore` after a warm reset (edge: it is empty when the reserved-memory node is missing)
+    sources:
+    - title: QEMU documentation — GDB usage
+      url: https://www.qemu.org/docs/master/system/gdb.html
+      kind: primary
+    - title: Kernel documentation — Ramoops
+      url: https://www.kernel.org/doc/html/latest/admin-guide/ramoops.html
+      kind: primary
+    - title: Bootlin — Linux kernel training materials
+      url: https://bootlin.com/doc/training/linux-kernel/
+      kind: practice
+  - slug: 22-tracing
+    title: Tracing
+    day: 22
+    minutes: 90
+    type: build
+    objective: Trace one syscall path with ftrace and one kernel function with a kprobe, without rebuilding.
+    build: >
+      Mount tracefs, enable `function_graph`, and set the graph root to the
+      arm64 openat syscall entry. Run `cat /etc/hostname` in another shell and
+      capture the graph. Add a kprobe on `vfs_open`, enable it for one command,
+      count the hits, and compare with the graph. Finally widen the filter until
+      the per-CPU overrun counter moves.
+    done_when:
+    - >-
+      the function graph shows the userspace syscall entry through the VFS call for the `cat` command
+    - >-
+      the kprobe fires the expected number of times and its event is named in the trace output
+    - >-
+      tracing all functions produces a nonzero overrun count in the per-CPU stats, and narrowing the filter returns it to zero (edge)
+    sources:
+    - title: Kernel documentation — ftrace
+      url: https://www.kernel.org/doc/html/latest/trace/ftrace.html
+      kind: primary
+    - title: Kernel documentation — Kprobe event tracing
+      url: https://www.kernel.org/doc/html/latest/trace/kprobetrace.html
+      kind: primary
+    - title: Bootlin — Linux kernel training materials
+      url: https://bootlin.com/doc/training/linux-kernel/
+      kind: practice
+  - slug: 23-bringup
+    title: Board bring-up
+    day: 23
+    minutes: 90
+    type: build
+    objective: Diagnose three deliberate bring-up faults from serial evidence alone.
+    build: >
+      Take the working QEMU image and produce three broken variants: a wrong
+      console name, a kernel load address that overlaps the DTB, and a wrong
+      root device. Boot each with serial capture, write a symptom to evidence to
+      fix table before repairing, and diff the final boot log against the
+      baseline. Board substitute: repeat the same three faults on a real board
+      with its vendor bootloader.
+    done_when:
+    - >-
+      each fault is reproduced and the single serial line that identifies it is quoted in the table
+    - >-
+      all three repairs boot to userspace, and the final log has no new warnings compared with the baseline
+    - >-
+      the table distinguishes a silent boot (no output at all) from a kernel that boots but cannot mount root, with one example of each (edge)
+    sources:
+    - title: Kernel documentation — Booting AArch64 Linux
+      url: https://www.kernel.org/doc/html/latest/arch/arm64/booting.html
+      kind: primary
+    - title: QEMU documentation — ARM virt machine
+      url: https://www.qemu.org/docs/master/system/arm/virt.html
+      kind: primary
+    - title: Bootlin — Embedded Linux training materials
+      url: https://bootlin.com/doc/training/embedded-linux/
+      kind: practice
+  - slug: 24-bsp
+    title: BSP manifests
+    day: 24
+    minutes: 90
+    type: build
+    objective: Turn the course artifacts into a pinned BSP manifest that a stranger can rebuild.
+    build: >
+      Create a repository containing the Buildroot defconfig, kernel fragment,
+      patches, rootfs overlay, boot scripts, tests, and a manifest that pins
+      every external revision to a commit or tag. Add a Makefile that fetches,
+      builds, and reports hashes, with `SOURCE_DATE_EPOCH` fixed. Generate the
+      license report with Buildroot `legal-info` or Yocto's SPDX class and store
+      it with the image.
+    done_when:
+    - >-
+      a clean clone plus one `make` produces the image, and the build instructions are the only input used
+    - >-
+      two clean builds with the same `SOURCE_DATE_EPOCH` produce identical kernel and rootfs archive hashes, and any difference in the disk image is explained and pinned (edge)
+    - >-
+      the license report lists every package with version and license, and matches the manifest pins
+    sources:
+    - title: Buildroot manual — Legal info and reproducibility
+      url: https://buildroot.org/downloads/manual/manual.html
+      kind: primary
+    - title: Yocto Project — SBOM
+      url: https://docs.yoctoproject.org/dev-manual/sbom.html
+      kind: primary
+    - title: Bootlin — Embedded Linux training materials
+      url: https://bootlin.com/doc/training/embedded-linux/
+      kind: practice
+- slug: week-7
+  title: Production
+  subtitle: tests, CI, maintenance, docs
+  outcome: Gate releases with tests, automation, a maintenance policy, and docs that execute.
+  sessions:
+  - slug: 25-testing
+    title: Automated testing
+    day: 25
+    minutes: 90
+    type: build
+    objective: Gate an image on an automated boot-and-smoke test that fails loudly.
+    build: >
+      Write a pytest harness using pexpect that starts QEMU with `-snapshot`,
+      waits for a boot marker, logs in, runs five checks, and always captures
+      the serial tail on failure. Cover kernel architecture, writable overlay,
+      service liveness, update slot, and signature enforcement. Point the
+      harness at a deliberately broken image and keep the failing report.
+    done_when:
+    - >-
+      `pytest` passes on the good image, finishes in under two minutes, and leaves no disk changes
+    - >-
+      the broken image exits nonzero with the failing check named and the serial tail attached (edge)
+    - >-
+      running the suite twice in a row produces the same result and the same set of checks
+    sources:
+    - title: QEMU documentation — Invocation
+      url: https://www.qemu.org/docs/master/system/invocation.html
+      kind: primary
+    - title: pytest documentation
+      url: https://docs.pytest.org/en/stable/
+      kind: primary
+    - title: pexpect documentation
+      url: https://pexpect.readthedocs.io/en/stable/
+      kind: practice
+  - slug: 26-ci
+    title: Continuous integration
+    day: 26
+    minutes: 90
+    type: build
+    objective: Run the same build-and-test pipeline locally that CI runs, with caches and artifacts.
+    build: >
+      Write a pipeline with build, test, and package stages that calls the same
+      scripts as `make ci`. Cache the download directory, compiler cache, and
+      Yocto sstate under keys derived from the manifest and toolchain versions,
+      and upload the image, test log, and hash manifest as artifacts. Run it
+      twice, then break one test and confirm the pipeline stops before packaging.
+    done_when:
+    - >-
+      `make ci` builds, boots, tests, and writes the artifact set with a nonzero exit on any failure
+    - >-
+      the failing test stops the pipeline before the package stage and the job log names the stage (edge)
+    - >-
+      the second run reports cache hits and produces the same image hash as the first
+    sources:
+    - title: GitLab CI/CD — YAML reference
+      url: https://docs.gitlab.com/ci/yaml/
+      kind: primary
+    - title: GitHub Actions — Caching dependencies
+      url: https://docs.github.com/en/actions/using-workflows/caching-dependencies-to-speed-up-workflows
+      kind: primary
+    - title: Buildroot manual
+      url: https://buildroot.org/downloads/manual/manual.html
+      kind: practice
+  - slug: 27-maintenance
+    title: Maintenance
+    day: 27
+    minutes: 90
+    type: build
+    objective: Trace a regression to its commit and backport the fix onto a pinned kernel.
+    build: >
+      Seed a small regression in a local kernel branch, then use `git bisect
+      start`, `git bisect good`, `git bisect bad`, and `git bisect run` with
+      the boot test to find it. Then pick one CVE from the kernel CVE list that
+      affects your pinned version, locate the upstream fix, cherry-pick it, and
+      rebuild. Record the affected and fixed versions with the source link.
+    done_when:
+    - >-
+      `git bisect` identifies the seeded commit and the full bisect log is kept
+    - >-
+      the real backport applies, the kernel boots, and the CVE table names the affected and fixed versions with a source URL
+    - >-
+      a backport that conflicts is rejected and documented as unresolved rather than force-merged (edge)
+    sources:
+    - title: Kernel documentation — CVE process
+      url: https://www.kernel.org/doc/html/latest/process/cve.html
+      kind: primary
+    - title: Kernel releases and end-of-life
+      url: https://www.kernel.org/category/releases.html
+      kind: primary
+    - title: Bootlin — Linux kernel training materials
+      url: https://bootlin.com/doc/training/linux-kernel/
+      kind: practice
+  - slug: 28-docs
+    title: Documentation
+    day: 28
+    minutes: 90
+    type: build
+    objective: Write a BSP runbook whose commands are executed by a docs check.
+    build: >
+      Write `docs/build.md`, `docs/update.md`, `docs/recover.md`, and
+      `docs/troubleshooting.md` with every command in a fenced shell block. Add
+      a `make docs-check` script that extracts the blocks, runs non-destructive
+      commands in a disposable environment, and skips destructive ones only
+      when they carry an explicit marker. Break one path on purpose to prove
+      the check catches it.
+    done_when:
+    - >-
+      `make docs-check` runs every non-destructive block and exits zero, printing a count of commands executed
+    - >-
+      a fresh clone can follow the docs to a booting image with no verbal help, proven by a second person or a clean VM run
+    - >-
+      changing a documented path to a wrong one makes `docs-check` fail with the file and line (edge)
+    sources:
+    - title: Kernel documentation — Documentation guide
+      url: https://www.kernel.org/doc/html/latest/doc-guide/index.html
+      kind: primary
+    - title: Write the Docs — Documentation guide
+      url: https://www.writethedocs.org/guide/
+      kind: practice
+    - title: Buildroot manual
+      url: https://buildroot.org/downloads/manual/manual.html
+      kind: practice
+- slug: week-8
+  title: Proof
+  subtitle: review, capstone, handover
+  outcome: Prove the BSP with an adversarial review and an end-to-end shipped artifact.
+  sessions:
+  - slug: 29-review
+    title: BSP review
+    day: 29
+    minutes: 90
+    type: build
+    objective: Review your own BSP against a threat model and a failure-mode table, and file the fixes.
+    build: >
+      Produce an architecture packet with a block diagram, the boot chain and
+      its trust boundaries, the update data flow, a STRIDE threat model, and an
+      FMEA table with severity and detection. Answer ten adversarial questions
+      by citing artifacts from this course, then fix at least one real defect
+      the review exposes and add a regression test for it.
+    done_when:
+    - >-
+      every trust boundary maps to a control and to the test that proves the control works
+    - >-
+      at least three failure modes have detection, recovery, and an owner, with a cited artifact for each claim
+    - >-
+      one defect found in review is fixed and covered by a test that fails before the fix (edge: a review that finds nothing is treated as incomplete)
+    sources:
+    - title: Kernel documentation — Kernel self-protection
+      url: https://www.kernel.org/doc/html/latest/security/self-protection.html
+      kind: primary
+    - title: RAUC — Integration and bootloader interaction
+      url: https://rauc.readthedocs.io/en/latest/integration.html
+      kind: primary
+    - title: Mender — Introduction
+      url: https://docs.mender.io/overview/introduction
+      kind: practice
+  - slug: 30-capstone
+    title: Capstone
+    day: 30
+    minutes: 180
+    type: project
+    objective: Ship a reproducible BSP that boots signed, verity-protected A/B images and survives a failed update.
+    build: >
+      Assemble the course artifacts into one repository: pinned toolchain and
+      image build, signed FIT and dm-verity root, A/B update with rollback,
+      bootcount recovery, hardening, automated boot test, CI pipeline, and
+      runbook. Demonstrate a clean build, a successful update to slot B, a
+      health-check failure that rolls back to A, and a tampered kernel that is
+      refused. Record hashes and logs in an evidence bundle and hand over the
+      repository. Board substitute: a real A/B board; only the storage backend
+      and serial device change.
+    done_when:
+    - >-
+      a clean clone builds and boots without manual steps, and the evidence bundle contains image hashes, test log, and boot log
+    - >-
+      the signed and verity-protected image refuses a tampered kernel and a tampered root block (edge)
+    - >-
+      an update to B succeeds, a failed health check returns to A on the next boot, and interrupting the write leaves a bootable slot with the reason logged in the evidence bundle
+    sources:
+    - title: U-Boot documentation — Verified boot
+      url: https://u-boot.readthedocs.io/en/latest/usage/fit/verified-boot.html
+      kind: primary
+    - title: Kernel documentation — dm-verity
+      url: https://www.kernel.org/doc/html/latest/admin-guide/device-mapper/verity.html
+      kind: primary
+    - title: Bootlin — Embedded Linux training materials
+      url: https://bootlin.com/doc/training/embedded-linux/
+      kind: practice

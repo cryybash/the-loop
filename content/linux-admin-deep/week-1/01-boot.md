@@ -4,6 +4,7 @@ title: Boot sequence and targets
 minutes: 90
 type: build
 objective: Trace a host from firmware to the login target and name the file that controls each stage.
+build: "Record firmware, bootloader, kernel, initramfs, and init. Find the kernel command line and default target. In a VM, add a temporary kernel argument and verify it after reboot, then remove it."
 done_when:
 - the boot-chain table cites /proc/cmdline, /proc/1/comm, and systemctl get-default
 - systemd-analyze blame top five are recorded with times and one explanation each

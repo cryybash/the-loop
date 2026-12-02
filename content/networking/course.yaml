@@ -26,6 +26,7 @@ weeks:
   title: Frames, addresses, routes
   subtitle: one packet, four headers, no mystery
   outcome: Read a packet as nested headers and say what each layer decided.
+  order: 1
   sessions:
   - slug: 01-layers
     title: The layered model that matters
@@ -144,6 +145,7 @@ weeks:
   title: Names, documents, crypto, edges
   subtitle: from resolver to certificate
   outcome: Debug any "it won't load" from DNS answer to TLS certificate.
+  order: 2
   sessions:
   - slug: 06-dns
     title: The DNS resolution chain
@@ -268,6 +270,7 @@ weeks:
   title: Local networks, tunnels, radio, recon
   subtitle: operate, not just observe
   outcome: Stand up a local network service, tunnel it, and scan your own lab legally.
+  order: 3
   sessions:
   - slug: 11-dhcp-vlan
     title: DHCP and VLAN basics
@@ -386,8 +389,8 @@ weeks:
     - title: man7 — Linux man pages
       url: https://man7.org/linux/man-pages/
       kind: primary
-    - title: Julia Evans — networking zine
-      url: https://jvns.ca/networking-zine/
+    - title: Cloudflare Learning Center — networking
+      url: https://www.cloudflare.com/learning/
       kind: practice
   - slug: 16-load-balancing
     title: Load balancing and health checks
@@ -430,8 +433,8 @@ weeks:
     - title: Kernel documentation — networking
       url: https://www.kernel.org/doc/html/latest/networking/
       kind: primary
-    - title: Julia Evans — networking zine
-      url: https://jvns.ca/networking-zine/
+    - title: Cloudflare Learning Center — networking
+      url: https://www.cloudflare.com/learning/
       kind: practice
   - slug: 18-tls-internals
     title: TLS handshake internals
@@ -474,8 +477,8 @@ weeks:
     - title: man7 — Linux man pages
       url: https://man7.org/linux/man-pages/
       kind: primary
-    - title: Julia Evans — networking zine
-      url: https://jvns.ca/networking-zine/
+    - title: Cloudflare Learning Center — networking
+      url: https://www.cloudflare.com/learning/
       kind: practice
   - slug: 20-packet-analysis
     title: Packet analysis at scale
@@ -518,8 +521,8 @@ weeks:
     - title: Beej's Guide to Network Programming
       url: https://beej.us/guide/bgnet/
       kind: practice
-    - title: Julia Evans — networking zine
-      url: https://jvns.ca/networking-zine/
+    - title: Cloudflare Learning Center — networking
+      url: https://www.cloudflare.com/learning/
       kind: practice
   - slug: 22-segmentation
     title: Segmentation and policy
@@ -562,8 +565,8 @@ weeks:
     - title: Wireshark User's Guide
       url: https://www.wireshark.org/docs/wsug_html_chunked/
       kind: primary
-    - title: Julia Evans — networking zine
-      url: https://jvns.ca/networking-zine/
+    - title: Cloudflare Learning Center — networking
+      url: https://www.cloudflare.com/learning/
       kind: practice
   - slug: 24-capstone
     title: Explain and reproduce a full exchange
@@ -584,7 +587,7 @@ weeks:
     - title: Wireshark User's Guide
       url: https://www.wireshark.org/docs/wsug_html_chunked/
       kind: primary
-    - title: Julia Evans — networking zine
-      url: https://jvns.ca/networking-zine/
+    - title: Cloudflare Learning Center — networking
+      url: https://www.cloudflare.com/learning/
       kind: practice
 capstone: 24-capstone

@@ -1,0 +1,610 @@
+slug: grc-deep
+title: GRC Deep
+tagline: Build the evidence, not just the policy
+description: >
+  Twenty sessions running a security risk programme end to end at Alder Fen
+  Analytics, a fictional 600-person analytics company. You build what a GRC lead
+  actually ships: a framework crosswalk, control catalogue, risk assessment,
+  scoped ISMS, policy set, metrics spec, audit plan, supplier assessments,
+  incident decision tree, BIA and DR runbook, DPIA, evidence pack, test
+  workpapers, board brief, regulatory register, consolidated risk register,
+  audit pack, programme review, and a capstone assurance package. Every company
+  detail is invented; nothing here is legal advice.
+accent: "#8bd5ca"
+language: security
+status: next
+group: Security
+order: 33
+focus: [governance, risk, compliance, assurance]
+track: grc
+variant: deep
+level: intermediate
+prerequisites: [grc-quick, security-quick]
+hours: 70
+outcome: "Run a security risk programme with mapped controls, tested evidence, and board-ready reporting."
+capstone: 20-capstone
+weeks:
+  - slug: week-1
+    title: Frameworks
+    subtitle: maps, controls, risk, scope
+    outcome: Choose a framework set and an auditable scope without rework.
+    sessions:
+      - slug: 01-frameworks
+        title: Map CSF 2.0 to ISO 27001 and SOC 2
+        day: 1
+        minutes: 90
+        type: build
+        objective: "Build a crosswalk that shows where three frameworks agree, differ, and leave a gap."
+        build: >-
+          Create `alderfen-grc/01-frameworks/framework-map.csv` with 15 rows and
+          the columns theme, csf2_function, csf2_subcategory, iso_clause_or_control,
+          soc2_criterion, relationship, and note. Relationship is one of same,
+          partial, or gap. Add `framework-map.md` explaining which framework
+          Alder Fen will run the programme from and why, plus a gaps list a
+          colleague could turn into work.
+        done_when:
+          - "All 15 rows carry at least two framework identifiers, and 5 rows are marked partial or gap with a one-line reason"
+          - "A row that maps only 'CSF Govern' to nothing else is rejected and recorded in `rejects.md`; a function name is not a control"
+          - "`framework-map.md` names the operating framework and gives a reason under 120 words that a sceptical auditor could argue with"
+        sources:
+          - title: NIST — Cybersecurity Framework 2.0 (CSWP 29)
+            url: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+            kind: primary
+          - title: ISO — ISO/IEC 27001 information security management
+            url: https://www.iso.org/standard/27001
+            kind: primary
+          - title: NIST — CSF 2.0 quick start guides
+            url: https://www.nist.gov/cyberframework/quick-start-guides
+            kind: practice
+
+      - slug: 02-controls
+        title: Write a control catalogue an auditor can test
+        day: 2
+        minutes: 90
+        type: build
+        objective: "Turn framework statements into 15 controls with owners, evidence, and test procedures."
+        build: >-
+          Build `alderfen-grc/02-controls/controls.csv` with the columns id,
+          domain, statement, owner_role, frequency, population, evidence,
+          test_procedure, and framework_refs. Cover access, change, operations,
+          supplier, and incident domains. Each statement names an Alder Fen role
+          and an obligation; each test names a sample and a pass condition.
+        done_when:
+          - "15 unique control IDs exist and every row has a named role, a frequency, a population, evidence, and a test with a sample size"
+          - "A control written as an outcome such as 'MFA is enforced', with no actor and no population, is rejected and rewritten in `rejects.md`"
+          - "Two controls with no observable difference between pass and fail are removed, and the reason is recorded"
+        sources:
+          - title: NIST — SP 800-53 Rev. 5, Security and Privacy Controls
+            url: https://csrc.nist.gov/pubs/sp/800/53/r5/final
+            kind: primary
+          - title: CIS — Controls list and safeguards
+            url: https://www.cisecurity.org/controls/cis-controls-list
+            kind: practice
+          - title: ISO — ISO/IEC 27001 information security management
+            url: https://www.iso.org/standard/27001
+            kind: primary
+
+      - slug: 03-risk
+        title: Score risk so two people reach the same number
+        day: 3
+        minutes: 90
+        type: build
+        objective: "Run a ten-risk assessment with explicit scales, inherent and residual scores, and treatment owners."
+        build: >-
+          Write `alderfen-grc/03-risk/risk-method.md` with a 5x5 scale whose 1, 3,
+          and 5 anchors are defined on both axes, then score ten Alder Fen risks in
+          `risk-assessment.csv`. Each risk is an event, a cause, and an impact,
+          with inherent likelihood and impact, existing controls, residual
+          scores, a treatment choice, an owner, and a due date. Include one risk
+          where the control reduces impact but not likelihood.
+        done_when:
+          - "Every score equals likelihood multiplied by impact, no residual exceeds its inherent score, and all ten risks have an owner and a dated treatment"
+          - "A risk phrased as a symptom ('phishing') or as a control gap ('no MFA') is rejected and rewritten as event, cause, and impact in `rejects.md`"
+          - "Two colleagues apply `risk-method.md` to the two scenarios in `calibration.md` and get the recorded scores without asking you"
+        sources:
+          - title: NIST — SP 800-30 Rev. 1, Guide for Conducting Risk Assessments
+            url: https://csrc.nist.gov/pubs/sp/800/30/r1/final
+            kind: primary
+          - title: ENISA — Risk management and information security
+            url: https://www.enisa.europa.eu/topics/risk-management
+            kind: practice
+          - title: ISO — ISO/IEC 27001 information security management
+            url: https://www.iso.org/standard/27001
+            kind: primary
+
+      - slug: 04-scoping
+        title: Scope the ISMS and defend every exclusion
+        day: 4
+        minutes: 90
+        type: build
+        objective: "Draw an ISMS boundary that covers every system and supplier touching client data, and justify what stays out."
+        build: >-
+          Write `alderfen-grc/04-scope/scope.md` with legal entities, locations,
+          products, supporting services, and exclusions with reasons. Add
+          `assets.csv` classifying 20 assets and `interfaces.md` describing five
+          boundary crossings. The scope must name who owns each shared service
+          and what evidence crosses the boundary.
+        done_when:
+          - "All three customer-facing data stores and the two critical suppliers are inside the boundary or covered by a named compensating control"
+          - "An exclusion that would remove a system storing client personal data is rejected, and the rejection cites the ISO clause or control it would break"
+          - "Each of the five interfaces names the controlling party on both sides and the evidence exchanged, with no entry left as 'shared responsibility'"
+        sources:
+          - title: ISO — ISO/IEC 27001 information security management
+            url: https://www.iso.org/standard/27001
+            kind: primary
+          - title: NIST — SP 800-37 Rev. 2, Risk Management Framework
+            url: https://csrc.nist.gov/pubs/sp/800/37/r2/final
+            kind: primary
+          - title: CIS — CIS Controls implementation groups
+            url: https://www.cisecurity.org/controls/implementation-groups
+            kind: practice
+
+  - slug: week-2
+    title: Programme
+    subtitle: policy, metrics, audit, exceptions
+    outcome: Turn framework clauses into policies, metrics, audits, and time-boxed exceptions.
+    sessions:
+      - slug: 05-policy
+        title: Write a policy set people can follow
+        day: 5
+        minutes: 90
+        type: build
+        objective: "Produce four short policies with owners, normative rules, and a review calendar that survives version control."
+        build: >-
+          Write four policies under `alderfen-grc/05-policy/policies/`:
+          acceptable use, access control, incident response, and supplier
+          management. Each is one to two pages with purpose, scope, roles, eight
+          to twelve 'must' statements, an exceptions route, and a review date.
+          Add `policy-register.csv` with version, owner, approver, next review,
+          and the control IDs each rule implements.
+        done_when:
+          - "Each policy has one accountable role, an approval record, a review date within twelve months, and every 'must' statement maps to a control from `controls.csv`"
+          - "A copied template clause that contradicts Alder Fen's quarterly access review or 35-day backup retention is rejected, corrected, and the conflict recorded"
+          - "A new joiner finds the rule governing personal USB use in under 30 seconds, and the path is written down in `findings.md`"
+        sources:
+          - title: ISO — ISO/IEC 27001 information security management
+            url: https://www.iso.org/standard/27001
+            kind: primary
+          - title: NIST — SP 800-53 Rev. 5, Security and Privacy Controls
+            url: https://csrc.nist.gov/pubs/sp/800/53/r5/final
+            kind: primary
+          - title: CIS — Controls list and safeguards
+            url: https://www.cisecurity.org/controls/cis-controls-list
+            kind: practice
+
+      - slug: 06-metrics
+        title: Design metrics that are hard to game
+        day: 6
+        minutes: 90
+        type: build
+        objective: "Specify twelve programme metrics with formulas, sources, thresholds, and a decision each one informs."
+        build: >-
+          Write `alderfen-grc/06-metrics/metrics.csv` with twelve metrics, each
+          carrying a definition, formula, numerator, denominator, source system,
+          frequency, target, amber and red thresholds, audience, and the decision
+          it informs. Split them into leading, lagging, and coverage measures,
+          and include one quality metric with a counter-metric. Add
+          `dashboard-spec.md` with a three-tier view for the GRC lead, the CISO,
+          and the audit committee.
+        done_when:
+          - "Every metric has a denominator and a source that exists at Alder Fen today, and any metric that cannot be calculated is flagged with the missing data named"
+          - "A metric such as 'incidents closed' with no quality or time bound is rejected and replaced with one that cannot be improved by closing tickets early"
+          - "Applying the formulas to `sample-data.csv` reproduces every number in `worked-metrics.md` exactly, including one metric whose result is worse than target"
+        sources:
+          - title: NIST — Cybersecurity Framework 2.0 (CSWP 29)
+            url: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+            kind: primary
+          - title: CIS — CIS Controls Navigator
+            url: https://www.cisecurity.org/controls/cis-controls-navigator
+            kind: practice
+          - title: ISO — ISO/IEC 27001 information security management
+            url: https://www.iso.org/standard/27001
+            kind: primary
+
+      - slug: 07-audit
+        title: Plan an internal audit that finds something
+        day: 7
+        minutes: 90
+        type: build
+        objective: "Build a twelve-month audit plan with scoped criteria, sampling, independence, and a findings rubric."
+        build: >-
+          Produce `alderfen-grc/07-audit/audit-plan.csv` with six audits covering
+          scope, criteria, auditor, sample, and dates. Add `coverage.md` mapping
+          every ISO/IEC 27001 clause 4-10 and all four Annex A themes to at least
+          one audit, plus `checklists/access-control.md` with twelve test steps
+          and a `finding-rubric.md` defining severity.
+        done_when:
+          - "All clauses 4-10 and all four Annex A themes are covered by at least one audit, and the mapping shows no theme with a single audit as its only evidence"
+          - "An audit whose assigned auditor owns the control is reassigned, or is flagged as an independence exception with a named compensating reviewer"
+          - "Every checklist step names a population, a sample size, and a pass condition; a step that only says 'review the policy' is rejected"
+        sources:
+          - title: NIST — SP 800-53A Rev. 5, Assessing Security and Privacy Controls
+            url: https://csrc.nist.gov/pubs/sp/800/53/a/r5/final
+            kind: primary
+          - title: ISO — ISO/IEC 27001 information security management
+            url: https://www.iso.org/standard/27001
+            kind: primary
+          - title: CIS — Controls list and safeguards
+            url: https://www.cisecurity.org/controls/cis-controls-list
+            kind: practice
+
+      - slug: 08-exceptions
+        title: Run exceptions with an expiry and an owner
+        day: 8
+        minutes: 90
+        type: build
+        objective: "Operate a risk-acceptance process with authority limits, compensating controls, and an expiry register."
+        build: >-
+          Create `alderfen-grc/08-exceptions/exceptions.csv` with five live
+          exceptions, each carrying the control, reason, residual risk,
+          compensating control, owner, approver, start date, expiry, and review
+          date. Add `authority-matrix.md` mapping residual score bands to CISO,
+          CRO, and audit committee approval, a decision memo for the
+          highest-risk case, and an expiry register sorted by date.
+        done_when:
+          - "Every exception has a compensating control, an expiry no more than 90 days out, a named owner, and an approver whose limit covers the residual score"
+          - "A permanent exception, or one approved below the authority threshold, is rejected and logged with the reason in `rejects.md`"
+          - "The highest-risk memo states what would remove the exception, what happens if it expires, and who monitors the compensating control"
+        sources:
+          - title: NIST — SP 800-39, Managing Information Security Risk
+            url: https://csrc.nist.gov/pubs/sp/800/39/final
+            kind: primary
+          - title: ISO — ISO/IEC 27001 information security management
+            url: https://www.iso.org/standard/27001
+            kind: primary
+          - title: CIS — CIS Controls Navigator
+            url: https://www.cisecurity.org/controls/cis-controls-navigator
+            kind: practice
+
+  - slug: week-3
+    title: Operations
+    subtitle: suppliers, incidents, downtime, data
+    outcome: Apply the programme to suppliers, incidents, continuity, and personal data without losing the thread.
+    sessions:
+      - slug: 09-vendor
+        title: Tier suppliers and read a SOC 2 report
+        day: 9
+        minutes: 90
+        type: build
+        objective: "Tier eight suppliers by data and criticality, then assess the top three against evidence rather than assurances."
+        build: >-
+          Build `alderfen-grc/09-vendor/vendors.csv` with eight suppliers scored
+          on data sensitivity and operational criticality into four tiers, each
+          with an owner, contract end, last review, and next review. Write three
+          assessments under `vendor-assessments/` covering questionnaire
+          answers, the SOC 2 scope, period, exceptions, and complementary user
+          entity controls, plus a decision. Add `contract-clauses.md` with six
+          clauses Alder Fen needs and where each is missing.
+        done_when:
+          - "All eight vendors have both a data tier and a criticality tier, and no tier-one vendor lacks a named owner and a reassessment date no more than twelve months out"
+          - "An assessment concluding 'SOC 2 Type II, therefore low risk' without checking scope, period, exceptions, and CUECs is rejected and rewritten"
+          - "At least one supplier gap is carried into the risk register with an ID and owner, and one missing contract clause names the renewal date by which it must be fixed"
+        sources:
+          - title: NIST — SP 800-161 Rev. 1, Cybersecurity Supply Chain Risk Management
+            url: https://csrc.nist.gov/pubs/sp/800/161/r1/final
+            kind: primary
+          - title: AICPA — SOC 2 and the trust services criteria
+            url: https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2
+            kind: primary
+          - title: AICPA — SOC 2 reporting resources
+            url: https://www.aicpa.org/resources/landing/soc-2-reporting
+            kind: practice
+
+      - slug: 10-incident-governance
+        title: Govern an incident from severity to notification
+        day: 10
+        minutes: 90
+        type: build
+        objective: "Write the decision layer above incident response: severity, roles, notification clocks, and a tabletop log."
+        build: >-
+          Write `alderfen-grc/10-incident/incident-governance.md` with a severity
+          matrix, a RACI, escalation timings, evidence preservation, and
+          communications. Add `notification-tree.md` covering the GDPR 72-hour
+          duty, NIS2 24-hour early warning and 72-hour notification where in
+          scope, contractual 24 and 48-hour clauses, and insurer notice. Run a
+          six-inject tabletop and keep the decision log.
+        done_when:
+          - "Each severity level has a trigger, an escalation time, a decision-maker, and a notification obligation, and severity can be assigned before the cause is known"
+          - "A decision that waits for confirmed exfiltration before notifying, when the duty starts at awareness, is rejected; the clock start is recorded in the log"
+          - "The tabletop log shows at least two decisions made on incomplete information, each with the rationale and what would have changed the decision"
+        sources:
+          - title: NIST — SP 800-61 Rev. 2, Incident Handling Guide
+            url: https://csrc.nist.gov/pubs/sp/800/61/r2/final
+            kind: primary
+          - title: GDPR.eu — Article 33, notification of a personal data breach
+            url: https://gdpr.eu/article-33-notification-of-a-personal-data-breach/
+            kind: primary
+          - title: ENISA — EU incident response and cyber crisis management
+            url: https://www.enisa.europa.eu/topics/eu-incident-response-and-cyber-crisis-management
+            kind: practice
+
+      - slug: 11-continuity
+        title: Derive RTO and RPO from a BIA
+        day: 11
+        minutes: 90
+        type: build
+        objective: "Build a business impact analysis that sets recovery targets, then test one restore against them."
+        build: >-
+          Produce `alderfen-grc/11-continuity/bia.csv` for six processes with
+          owner, dependencies, maximum tolerable downtime, RTO, RPO, and impact
+          over time. Write `bcp.md` with strategies, roles, communications, and
+          manual workarounds, a `dr-runbook.md` for one tier-one service, and a
+          `restore-test.md` recording timestamps and measured recovery. Run the
+          restore against a lab copy, not production.
+        done_when:
+          - "Every RTO is at or below its maximum tolerable downtime, every RPO is consistent with the backup schedule, and the derivation is shown rather than asserted"
+          - "A plan with no test date, or an RTO shorter than the documented restore time, is rejected and the gap is raised as a risk with an owner"
+          - "The restore test records start, data-loss point, service-restored time, and the delta against both targets, including a miss if one occurs"
+        sources:
+          - title: NIST — SP 800-34 Rev. 1, Contingency Planning Guide
+            url: https://csrc.nist.gov/pubs/sp/800/34/r1/final
+            kind: primary
+          - title: ISO — ISO/IEC 27001 information security management
+            url: https://www.iso.org/standard/27001
+            kind: primary
+          - title: NIST — CSF 2.0 quick start guides
+            url: https://www.nist.gov/cyberframework/quick-start-guides
+            kind: practice
+
+      - slug: 12-privacy
+        title: Assess privacy risk before the feature ships
+        day: 12
+        minutes: 90
+        type: build
+        objective: "Map three processing activities and complete a DPIA that a supervisory authority could follow."
+        build: >-
+          Create `alderfen-grc/12-privacy/data-map.csv` for three processing
+          activities with purpose, lawful basis, data subjects, categories,
+          recipients, retention, and systems. Write `dpia.md` for the
+          highest-risk activity covering necessity, proportionality, risks to
+          rights, mitigations with owners, residual risk, and sign-off. Add
+          `retention.md` and a `transfer-assessment.md` for one non-EU transfer.
+        done_when:
+          - "Every activity has a lawful basis that fits its context, a retention period with a deletion trigger, and an explicit controller or processor role"
+          - "A DPIA that lists risks but no owned mitigations and no residual decision is rejected and returned; consent used for employee monitoring data is rejected as a basis"
+          - "The data map reconciles with `assets.csv`: every system holding personal data appears in both, or the mismatch is explained in `reconciliation.md`"
+        sources:
+          - title: NIST — Privacy Framework
+            url: https://www.nist.gov/privacy-framework
+            kind: primary
+          - title: GDPR.eu — Article 35, data protection impact assessment
+            url: https://gdpr.eu/article-35-impact-assessment/
+            kind: primary
+          - title: GDPR.eu — GDPR compliance checklist
+            url: https://gdpr.eu/checklist/
+            kind: practice
+
+  - slug: week-4
+    title: Assurance
+    subtitle: evidence, tests, board, regulation
+    outcome: Prove control effectiveness to an auditor and a board without overclaiming.
+    sessions:
+      - slug: 13-evidence
+        title: Build an evidence pack that can be re-tested
+        day: 13
+        minutes: 90
+        type: build
+        objective: "Collect evidence for twelve controls with provenance, freshness, and a hash a reviewer can verify."
+        build: >-
+          Create `alderfen-grc/13-evidence/index.csv` with twelve rows: control,
+          artifact, source system, collected by, collected at, period covered,
+          and SHA-256. Add three real redacted exports or screenshots,
+          `collection-log.md`, and a `README.md` explaining how to reproduce each
+          artifact. Generate the hashes with `sha256sum` and keep a `SHA256SUMS` file next to the index.
+        done_when:
+          - "Every artifact has a collector, timestamp, source system, period, and hash, and all twelve hashes recompute correctly with `sha256sum -c`"
+          - "A screenshot with no date or environment, or a config export with no system identifier, is rejected and replaced, with the reject listed"
+          - "No artifact predates the test period; one stale artifact is replaced with a fresh collection and the reason is recorded"
+        sources:
+          - title: NIST — SP 800-53A Rev. 5, Assessing Security and Privacy Controls
+            url: https://csrc.nist.gov/pubs/sp/800/53/a/r5/final
+            kind: primary
+          - title: AICPA — SOC 2 reporting
+            url: https://www.aicpa.org/resources/landing/soc-2-reporting
+            kind: practice
+          - title: NIST — Cybersecurity Framework 2.0 (CSWP 29)
+            url: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+            kind: primary
+
+      - slug: 14-testing
+        title: Test design and operating effectiveness
+        day: 14
+        minutes: 90
+        type: build
+        objective: "Write workpapers for five controls that separate design from operating effectiveness and handle exceptions."
+        build: >-
+          Write five workpapers under `alderfen-grc/14-testing/workpapers/`, each
+          with objective, population, sample and selection method, procedure,
+          results, exceptions, root cause, conclusion, and retest date. Test one
+          control for design only, one for operating effectiveness with a
+          25-item sample drawn from a documented population, and the remaining
+          three with a method suited to their population. Keep the raw result
+          rows so a reviewer can recalculate.
+        done_when:
+          - "Each workpaper states the population size and the selection method, and a convenience sample of the last five tickets is rejected"
+          - "A control that passes design but fails operating effectiveness is concluded as not effective, not partially effective, and the exception is checked for a compensating control"
+          - "At least one exception is traced to a root cause with a remediation owner and date, and the retest criterion is stated"
+        sources:
+          - title: NIST — SP 800-53A Rev. 5, Assessing Security and Privacy Controls
+            url: https://csrc.nist.gov/pubs/sp/800/53/a/r5/final
+            kind: primary
+          - title: AICPA — 2017 Trust Services Criteria with revised points of focus
+            url: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+            kind: primary
+          - title: CIS — Controls list and safeguards
+            url: https://www.cisecurity.org/controls/cis-controls-list
+            kind: practice
+
+      - slug: 15-board
+        title: Write a two-page board brief
+        day: 15
+        minutes: 90
+        type: build
+        objective: "Turn programme data into a board brief with a risk appetite, three decisions, and no jargon."
+        build: >-
+          Write `alderfen-grc/15-board/board-brief.md` of no more than two pages:
+          position against appetite, the top five risks with trend and direction,
+          three KRIs with thresholds, three decisions requested, and one
+          statement of what would change the view. Add `board-appendix.md` with
+          the numbers and `speaking-notes.md` for a ten-minute read.
+        done_when:
+          - "Each of the five risks has an owner and a date, and each of the three decision asks names a choice, a cost or consequence, and a date; a brief with only control counts is rejected"
+          - "The brief has no undefined acronyms and averages at most 18 words per sentence, recorded in `checks.md`"
+          - "Every number reconciles with the risk register and metrics spec; any mismatch is corrected or explained in the appendix"
+        sources:
+          - title: NIST — Cybersecurity Framework 2.0 (CSWP 29)
+            url: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+            kind: primary
+          - title: NIST — SP 800-39, Managing Information Security Risk
+            url: https://csrc.nist.gov/pubs/sp/800/39/final
+            kind: primary
+          - title: CIS — CIS Controls Navigator
+            url: https://www.cisecurity.org/controls/cis-controls-navigator
+            kind: practice
+
+      - slug: 16-regulatory
+        title: Map obligations, not headlines
+        day: 16
+        minutes: 90
+        type: build
+        objective: "Build a regulatory register that turns GDPR, NIS2, DORA, and contract terms into owned, evidenced duties."
+        build: >-
+          Create `alderfen-grc/16-regulatory/obligations.csv` with ten
+          obligations: source, article or clause, duty, why it applies, control
+          IDs, evidence, owner, deadline or frequency, and consequence. Add
+          `conflicts.md` reconciling at least two overlapping duties and
+          `regulatory-calendar.md` sorted by deadline. Treat DORA as a
+          contractual flow-down from banking customers unless Alder Fen is itself
+          in scope.
+        done_when:
+          - "Every obligation cites an article, section, or contract clause and maps to at least one control; 'comply with GDPR' is rejected as too vague"
+          - "Two overlapping notification duties are reconciled into one timeline with a single decision tree, and the strictest clock is visible"
+          - "The register names the obligations Alder Fen does not yet meet, each with a gap owner and a date"
+        sources:
+          - title: ENISA — NIS2 technical implementation guidance
+            url: https://www.enisa.europa.eu/publications/nis2-technical-implementation-guidance
+            kind: primary
+          - title: GDPR.eu — Article 33, notification of a personal data breach
+            url: https://gdpr.eu/article-33-notification-of-a-personal-data-breach/
+            kind: primary
+          - title: ENISA — Cybersecurity in the finance sector and DORA
+            url: https://www.enisa.europa.eu/topics/cybersecurity-of-critical-sectors/finance
+            kind: practice
+
+  - slug: week-5
+    title: Proof
+    subtitle: register, pack, review, capstone
+    outcome: Ship one coherent assurance package and defend every claim in it.
+    sessions:
+      - slug: 17-risk-register
+        title: Consolidate the risk register
+        day: 17
+        minutes: 90
+        type: build
+        objective: "Merge assessment, supplier, continuity, privacy, and exception risks into one register with no orphans."
+        build: >-
+          Build `alderfen-grc/17-register/risk-register.csv` with fifteen risks
+          carrying ID, source, event, cause, impact, likelihood, impact score,
+          inherent, controls, residual, treatment, owner, due date, KRI, status,
+          and last review. Add `register-README.md` with the method and review
+          cadence, and `reconciliation.md` with counts by source and an orphan
+          check against `controls.csv`.
+        done_when:
+          - "All fifteen risks trace to a source and every referenced control exists in `controls.csv`; orphan risks and orphan controls are listed and resolved"
+          - "A residual score unsupported by any tested control is flagged or downgraded; an acceptance with no evidence is rejected"
+          - "Register totals by rating match `reconciliation.md`, and an aging report lists everything unreviewed for more than 90 days"
+        sources:
+          - title: NIST — SP 800-30 Rev. 1, Guide for Conducting Risk Assessments
+            url: https://csrc.nist.gov/pubs/sp/800/30/r1/final
+            kind: primary
+          - title: ISO — ISO/IEC 27001 information security management
+            url: https://www.iso.org/standard/27001
+            kind: primary
+          - title: NIST — Cybersecurity Framework 2.0 (CSWP 29)
+            url: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+            kind: practice
+
+      - slug: 18-audit-pack
+        title: Assemble an audit pack that survives a cold read
+        day: 18
+        minutes: 90
+        type: build
+        objective: "Package policies, controls, evidence, and management responses into an indexed pack with no broken references."
+        build: >-
+          Build `alderfen-grc/18-audit-pack/` with `00-index.csv` listing 60
+          items and their owner, version, location, and status; a control matrix,
+          an evidence index, open findings, management responses, and an
+          auditor README. Resolve every reference to a real file or a named
+          system location. Ask someone who did not build it to trace five random
+          claims.
+        done_when:
+          - "All 60 index rows resolve to an existing file or a named system location, and three deliberately broken links are found and fixed during self-review"
+          - "Every prior finding has a management response with owner, date, and closure evidence, or a status of open with a dated plan"
+          - "The independent reviewer traces five random claims from index to artifact in under ten minutes, and the trace is recorded in `trace-review.md`"
+        sources:
+          - title: AICPA — SOC 2 and the trust services criteria
+            url: https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2
+            kind: primary
+          - title: NIST — SP 800-53A Rev. 5, Assessing Security and Privacy Controls
+            url: https://csrc.nist.gov/pubs/sp/800/53/a/r5/final
+            kind: practice
+          - title: ISO — ISO/IEC 27001 information security management
+            url: https://www.iso.org/standard/27001
+            kind: primary
+
+      - slug: 19-programme-review
+        title: Review the programme honestly
+        day: 19
+        minutes: 90
+        type: build
+        objective: "Assess maturity against evidence, then choose three improvements with a cost and a stopping rule."
+        build: >-
+          Write `alderfen-grc/19-review/maturity.md` rating six domains from 1 to
+          5 with the evidence and the gap behind each rating, and
+          `performance.md` against the year's plan. Choose three improvements in
+          `improvements.md`, each with a baseline, target, options, cost band,
+          owner, success measure, and stopping rule. Put the sequence and
+          resourcing in `next-year.md`.
+        done_when:
+          - "Every maturity rating cites at least one artifact and one gap; a level 4 claim without operating-effectiveness evidence is rejected"
+          - "Each improvement has a baseline, target, cost band, and stopping rule; 'improve culture' with no measure is rejected"
+          - "The review names three things that got worse and one thing the programme will stop doing to fund the improvements"
+        sources:
+          - title: CIS — CIS Controls Navigator
+            url: https://www.cisecurity.org/controls/cis-controls-navigator
+            kind: practice
+          - title: NIST — Cybersecurity Framework 2.0 (CSWP 29)
+            url: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+            kind: primary
+          - title: ISO — ISO/IEC 27001 information security management
+            url: https://www.iso.org/standard/27001
+            kind: primary
+
+      - slug: 20-capstone
+        title: "Capstone: the assurance package"
+        day: 20
+        minutes: 180
+        type: project
+        objective: "Deliver a board-ready assurance package for Alder Fen that an external reviewer can trace from claim to evidence."
+        build: >-
+          Assemble `alderfen-grc/assurance-pack/` from the prior artifacts:
+          executive summary, scope and boundaries, fifteen-control matrix, risk
+          summary, test results for five controls, three open gaps with
+          remediation, three decisions requested, evidence index, and a signed
+          statement of limitations. Do not rewrite earlier work; link to it and
+          reconcile it. Add `trace.md` mapping ten claims to evidence IDs and
+          `review.md` recording an independent cold read.
+        done_when:
+          - "All ten trace entries run from claim to artifact without a question, and any broken trace is fixed rather than removed from the list"
+          - "Every number in the summary reconciles with the register and workpapers; a peer-seeded inconsistency in a draft copy is found and corrected in `review.md`"
+          - "The package states what it does not cover and what would change the opinion; an unqualified 'we are compliant' is rejected and rewritten"
+        sources:
+          - title: NIST — Cybersecurity Framework 2.0 (CSWP 29)
+            url: https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf
+            kind: primary
+          - title: ISO — ISO/IEC 27001 information security management
+            url: https://www.iso.org/standard/27001
+            kind: primary
+          - title: AICPA — SOC 2 and the trust services criteria
+            url: https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2
+            kind: practice

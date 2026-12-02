@@ -1,0 +1,585 @@
+{
+  "checks": [
+    {
+      "id": "clq-01-check",
+      "session": "01-shared-responsibility",
+      "after": "the-idea",
+      "title": "Check: who owns the control",
+      "questions": [
+        {
+          "id": "clq-01-q1",
+          "type": "single",
+          "session": "01-shared-responsibility",
+          "prompt": "Which responsibility stays with the customer on IaaS, PaaS, and SaaS alike?",
+          "options": [
+            "Physical access to the datacenter",
+            "Patching the hypervisor",
+            "Deciding who may read the data",
+            "Maintaining the network cabling"
+          ],
+          "answer": 2,
+          "explanation": "Data classification and access decisions are always the customer's. Facilities, hardware, and the hypervisor are provider layers; the guest OS moves to the provider only on PaaS and SaaS."
+        },
+        {
+          "id": "clq-01-q2",
+          "type": "truefalse",
+          "session": "01-shared-responsibility",
+          "prompt": "On a managed PaaS database, the provider patching the engine means you no longer need to control who can connect to it.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Patching the engine is provider work; the network path, credentials, and authorisation to the data are customer work. The service model moves the patch line, not the access line."
+        }
+      ]
+    },
+    {
+      "id": "clq-02-check",
+      "session": "02-identity",
+      "after": "the-idea",
+      "title": "Check: allow, deny, and wildcards",
+      "questions": [
+        {
+          "id": "clq-02-q1",
+          "type": "single",
+          "session": "02-identity",
+          "prompt": "An identity policy allows s3:GetObject, and the bucket policy explicitly denies s3:GetObject to the same role. What is the result?",
+          "options": [
+            "Allowed, because the identity policy allows it",
+            "Denied, because an explicit deny wins",
+            "Allowed, because both resources are in one account",
+            "Denied only if the object ACL is private"
+          ],
+          "answer": 1,
+          "explanation": "IAM evaluates explicit deny first. A matching allow elsewhere cannot override it, which is why a deny is a useful guardrail and also why an accidental deny is hard to debug."
+        },
+        {
+          "id": "clq-02-q2",
+          "type": "truefalse",
+          "session": "02-identity",
+          "prompt": "Allowing s3:GetObject on arn:aws:s3:::reports/* also grants s3:ListBucket on the bucket.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "ListBucket is a different action on the bucket resource, not on its objects. Wildcards expand only where they are written, so a narrow object grant does not quietly include bucket listing."
+        }
+      ]
+    },
+    {
+      "id": "clq-03-check",
+      "session": "03-storage",
+      "after": "the-idea",
+      "title": "Check: what makes a bucket public",
+      "questions": [
+        {
+          "id": "clq-03-q1",
+          "type": "single",
+          "session": "03-storage",
+          "prompt": "A bucket has a private ACL, no public-access block, and a bucket policy allowing Principal * to s3:GetObject. Is it public?",
+          "options": [
+            "No, because the ACL is private",
+            "Yes, because the bucket policy grants anonymous read",
+            "Only if versioning is disabled",
+            "Only if an object ACL is also public"
+          ],
+          "answer": 1,
+          "explanation": "The bucket policy is one of the doors to the object. An anonymous principal with GetObject is public read regardless of the ACL, unless a condition or a block-public-access setting stops it."
+        },
+        {
+          "id": "clq-03-q2",
+          "type": "truefalse",
+          "session": "03-storage",
+          "prompt": "Block Public Access can stop an existing public bucket policy from taking effect without deleting the policy.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "The flag blocks the effect; the policy document remains. Turning the flag off makes the same policy live again, which is why a review must read both settings together."
+        }
+      ]
+    },
+    {
+      "id": "clq-04-check",
+      "session": "04-network",
+      "after": "the-idea",
+      "title": "Check: exposure and source",
+      "questions": [
+        {
+          "id": "clq-04-q1",
+          "type": "single",
+          "session": "04-network",
+          "prompt": "Which ingress source is least likely to expose a database to the internet?",
+          "options": [
+            "0.0.0.0/0",
+            "::/0",
+            "Another security group as the source",
+            "10.0.0.0/8"
+          ],
+          "answer": 2,
+          "explanation": "A security-group reference allows only the instances attached to that group, independent of an IP range. The two /0 ranges are internet-wide, and 10.0.0.0/8 still reaches every private address if the network is routable."
+        },
+        {
+          "id": "clq-04-q2",
+          "type": "truefalse",
+          "session": "04-network",
+          "prompt": "Security groups are stateful, so return traffic for an allowed inbound connection does not need its own outbound rule.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "The group tracks the connection and permits the response. That is why outbound rules do not need a mirror of every inbound rule, and why they rarely explain an exposure finding."
+        }
+      ]
+    },
+    {
+      "id": "clq-05-check",
+      "session": "05-logging",
+      "after": "the-idea",
+      "title": "Check: reading an event",
+      "questions": [
+        {
+          "id": "clq-05-q1",
+          "type": "single",
+          "session": "05-logging",
+          "prompt": "An S3 GetObject on an object is which kind of CloudTrail event?",
+          "options": [
+            "A management event",
+            "A data event",
+            "An insight event",
+            "A trail event"
+          ],
+          "answer": 1,
+          "explanation": "Object-level S3 calls are data events. They are not in event history and are not logged by default on a trail, so a query that only reads management events will never see the object being read."
+        },
+        {
+          "id": "clq-05-q2",
+          "type": "single",
+          "session": "05-logging",
+          "prompt": "Which field tells you a request was denied?",
+          "options": [
+            "readOnly",
+            "errorCode",
+            "eventSource",
+            "userAgent"
+          ],
+          "answer": 1,
+          "explanation": "A successful event has no errorCode. Denied and failed calls carry one, often AccessDenied. readOnly describes whether the API changes state, not whether it succeeded."
+        }
+      ]
+    },
+    {
+      "id": "clq-06-check",
+      "session": "06-misconfiguration",
+      "after": "the-idea",
+      "title": "Check: from alert to decision",
+      "questions": [
+        {
+          "id": "clq-06-q1",
+          "type": "single",
+          "session": "06-misconfiguration",
+          "prompt": "Two buckets are both public. One holds invoices, the other published logos. What should differ between the two findings?",
+          "options": [
+            "The check command",
+            "The severity and the disposition",
+            "The bucket policy syntax",
+            "Nothing at all"
+          ],
+          "answer": 1,
+          "explanation": "The configuration is the same; the impact is not. Severity and disposition depend on what the data is worth, which is why a scanner cannot assign the final priority by itself."
+        },
+        {
+          "id": "clq-06-q2",
+          "type": "truefalse",
+          "session": "06-misconfiguration",
+          "prompt": "A finding can be marked fixed without re-running the check if the code change is clearly correct.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A fix is a claim about the resource, not about the diff. The check has to run against the resource again, and the output belongs in the report under verified_at."
+        }
+      ]
+    },
+    {
+      "id": "clq-07-check",
+      "session": "07-iac",
+      "after": "the-idea",
+      "title": "Check: guardrails before deploy",
+      "questions": [
+        {
+          "id": "clq-07-q1",
+          "type": "single",
+          "session": "07-iac",
+          "prompt": "What does CloudFormation validate-template prove about a bucket template?",
+          "options": [
+            "The bucket blocks public access",
+            "The document is well formed and its properties are known",
+            "The policy gate passed",
+            "The stack will not drift"
+          ],
+          "answer": 1,
+          "explanation": "It checks syntax and schema. A template can be perfectly valid and still create a public bucket, which is exactly the gap a semantic policy fills."
+        },
+        {
+          "id": "clq-07-q2",
+          "type": "single",
+          "session": "07-iac",
+          "prompt": "Where should the guardrail run to prevent the bad bucket from existing?",
+          "options": [
+            "After the stack is deployed",
+            "In the pipeline before the deploy step",
+            "In a weekly account scan",
+            "In the console during review"
+          ],
+          "answer": 1,
+          "explanation": "A pre-deploy gate refuses the change before it is applied. Everything after deploy is detection, and the misconfiguration is already live while you read the alert."
+        }
+      ]
+    },
+    {
+      "id": "clq-08-check",
+      "session": "08-compute",
+      "after": "the-idea",
+      "title": "Check: blast radius",
+      "questions": [
+        {
+          "id": "clq-08-q1",
+          "type": "single",
+          "session": "08-compute",
+          "prompt": "A container runs as root with a writable root filesystem. Which pair most directly reduces the damage a compromised process can do?",
+          "options": [
+            "More replicas and a larger node",
+            "A non-root user and a read-only root filesystem",
+            "A namespace and a label",
+            "A longer readiness probe"
+          ],
+          "answer": 1,
+          "explanation": "Those two settings remove uid 0 and remove the place a dropped payload would live. Replicas and probes affect availability, not what the process can do once it is running."
+        },
+        {
+          "id": "clq-08-q2",
+          "type": "truefalse",
+          "session": "08-compute",
+          "prompt": "A NetworkPolicy denies traffic even on a cluster whose network plugin does not implement NetworkPolicy.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "The API server stores the object, but enforcement happens in the data plane. Without a plugin that implements it, the policy applies cleanly and blocks nothing."
+        }
+      ]
+    },
+    {
+      "id": "clq-09-check",
+      "session": "09-secrets",
+      "after": "the-idea",
+      "title": "Check: history and runtime",
+      "questions": [
+        {
+          "id": "clq-09-q1",
+          "type": "single",
+          "session": "09-secrets",
+          "prompt": "You committed a key, then deleted the file in a later commit and pushed. Is the key gone from the repository?",
+          "options": [
+            "Yes, the working tree is clean",
+            "No, it is still in the earlier commit and every clone",
+            "Yes, if the file was gitignored afterwards",
+            "Yes, if the commit message did not mention it"
+          ],
+          "answer": 1,
+          "explanation": "Git keeps the old blob reachable from history. The first action is revoking the credential; removing it from history is a later, coordinated cleanup step."
+        },
+        {
+          "id": "clq-09-q2",
+          "type": "single",
+          "session": "09-secrets",
+          "prompt": "Why is a Kubernetes Secret not a vault?",
+          "options": [
+            "It stores values as base64, and anyone with get on secrets or the backing store can read them",
+            "It only works with TLS certificates",
+            "It is encrypted by the API server by default",
+            "It cannot be mounted as a file"
+          ],
+          "answer": 0,
+          "explanation": "Base64 is encoding, not encryption. Protection comes from RBAC, encryption at rest, and limiting which workloads can read the namespace's secrets."
+        }
+      ]
+    },
+    {
+      "id": "clq-10-check",
+      "session": "10-capstone",
+      "after": "the-idea",
+      "title": "Check: closing the loop",
+      "questions": [
+        {
+          "id": "clq-10-q1",
+          "type": "single",
+          "session": "10-capstone",
+          "prompt": "What makes a fix verifiable?",
+          "options": [
+            "A screenshot of the console after the change",
+            "Re-running the same check against the same resource and attaching the output",
+            "A merged pull request",
+            "A note in the ticket saying it is done"
+          ],
+          "answer": 1,
+          "explanation": "The fix is only proven when the test that found the issue now passes on the resource. Anything else describes activity, not the state of the account."
+        },
+        {
+          "id": "clq-10-q2",
+          "type": "truefalse",
+          "session": "10-capstone",
+          "prompt": "An accepted risk needs no owner or review date as long as it is written down.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Acceptance is a decision with a decision-maker and an expiry. Without both, it is an unowned gap that will outlive the context that justified it."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "clq-final",
+    "kind": "exam",
+    "title": "Cloud Security Quick — final",
+    "pass": 0.8,
+    "minutes": 30,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "clq-e01",
+        "type": "single",
+        "session": "01-shared-responsibility",
+        "prompt": "Which layer does the customer own on IaaS but not on PaaS?",
+        "options": [
+          "Physical security",
+          "The guest operating system",
+          "Who may read the data",
+          "The hypervisor"
+        ],
+        "answer": 1,
+        "explanation": "On IaaS you patch and configure the guest OS. On PaaS the provider runs it, while data access decisions stay with the customer on both."
+      },
+      {
+        "id": "clq-e02",
+        "type": "truefalse",
+        "session": "01-shared-responsibility",
+        "prompt": "A managed service always moves the data-access decision to the provider.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "The provider runs the platform; the customer still decides which identities may read the data and for how long. Moving the operational layer does not move ownership of the data."
+      },
+      {
+        "id": "clq-e03",
+        "type": "single",
+        "session": "02-identity",
+        "prompt": "A policy allows s3:* and another policy explicitly denies s3:DeleteBucket. Can the principal delete the bucket?",
+        "options": [
+          "Yes, because s3:* includes delete",
+          "No, because the explicit deny wins",
+          "Only if the bucket is empty",
+          "Only with a root account"
+        ],
+        "answer": 1,
+        "explanation": "Explicit deny is evaluated before allow. The wildcard allow cannot override a matching deny, which is why a broad allow plus a narrow deny still leaves the deny in force."
+      },
+      {
+        "id": "clq-e04",
+        "type": "truefalse",
+        "session": "02-identity",
+        "prompt": "An allow for s3:GetObject on a bucket's objects also allows s3:ListBucket on the bucket.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "ListBucket is a separate action on the bucket resource. Object-level and bucket-level actions are different grants, and a wildcard on the object path does not add bucket listing."
+      },
+      {
+        "id": "clq-e05",
+        "type": "single",
+        "session": "03-storage",
+        "prompt": "A bucket policy allows Principal * with a Condition on aws:SourceVpce. How should an exposure check classify it?",
+        "options": [
+          "Public, because the principal is a wildcard",
+          "Conditional, because the grant is limited to a network path",
+          "Private, because conditions are ignored",
+          "Encrypted, because the policy uses a condition"
+        ],
+        "answer": 1,
+        "explanation": "The wildcard principal matters, but the condition narrows who can use it. Reporting it as fully public is a false positive; silently dropping it is a false negative."
+      },
+      {
+        "id": "clq-e06",
+        "type": "truefalse",
+        "session": "03-storage",
+        "prompt": "Enabling block public access deletes the public bucket policy from the bucket.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "The policy stays on the bucket and the flag blocks its effect. If the flag is removed later, the old public grant becomes live again unless the policy was also fixed."
+      },
+      {
+        "id": "clq-e07",
+        "type": "single",
+        "session": "04-network",
+        "prompt": "Which source is an IPv6 internet-wide range?",
+        "options": [
+          "10.0.0.0/8",
+          "::/0",
+          "192.168.0.0/16",
+          "fd00::/8"
+        ],
+        "answer": 1,
+        "explanation": "::/0 covers all IPv6 addresses. A checker that reads only IPv4 ranges will miss the same exposure on the other address family."
+      },
+      {
+        "id": "clq-e08",
+        "type": "single",
+        "session": "04-network",
+        "prompt": "A security group allows 0.0.0.0/0 on ports 0-65535. How should a review treat it?",
+        "options": [
+          "As low risk, because no instance is attached",
+          "As high risk, because every service on the host is reachable",
+          "As informational, because port 443 is included",
+          "As safe, because security groups are stateful"
+        ],
+        "answer": 1,
+        "explanation": "An all-port rule reaches management and database ports as well as the web port. Attachment is irrelevant to the configuration finding."
+      },
+      {
+        "id": "clq-e09",
+        "type": "single",
+        "session": "05-logging",
+        "prompt": "Which action appears in management events by default?",
+        "options": [
+          "s3:GetObject",
+          "s3:PutObject",
+          "ec2:AuthorizeSecurityGroupIngress",
+          "lambda:Invoke"
+        ],
+        "answer": 2,
+        "explanation": "Changing a security group is a control-plane change, so it is a management event. The S3 object calls and Lambda invocation are data events and are not logged unless configured."
+      },
+      {
+        "id": "clq-e10",
+        "type": "truefalse",
+        "session": "05-logging",
+        "prompt": "CloudTrail event history in us-east-1 includes the API calls made in eu-west-1.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Event history is per-region. A query has to run in, or fan out across, every region you care about, or the empty result will look like clean activity."
+      },
+      {
+        "id": "clq-e11",
+        "type": "single",
+        "session": "06-misconfiguration",
+        "prompt": "Which fields make an accepted finding a decision rather than an omission?",
+        "options": [
+          "A severity and a resource name",
+          "A justification, a compensating control, and a review date",
+          "A scanner name and a timestamp",
+          "A screenshot and a ticket link"
+        ],
+        "answer": 1,
+        "explanation": "Acceptance says why the risk is tolerable, what limits it in the meantime, and when it is revisited. Without those three, the row is just a finding someone stopped looking at."
+      },
+      {
+        "id": "clq-e12",
+        "type": "truefalse",
+        "session": "06-misconfiguration",
+        "prompt": "A public bucket is always a high-severity finding, regardless of what it contains.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Exposure is one factor; impact comes from the data. A public bucket of published logos and a public bucket of invoices need different decisions."
+      },
+      {
+        "id": "clq-e13",
+        "type": "single",
+        "session": "07-iac",
+        "prompt": "Your OPA gate exits 0 on the known-bad template. What is the most likely cause?",
+        "options": [
+          "The template is valid CloudFormation",
+          "The rule path or the policy tests are wrong, so the deny never fires",
+          "OPA cannot read YAML input",
+          "CloudFormation blocked the template first"
+        ],
+        "answer": 1,
+        "explanation": "Validation passing and a policy passing are different facts. A deny rule that never fires usually has a wrong input path or no test against a bad document."
+      },
+      {
+        "id": "clq-e14",
+        "type": "truefalse",
+        "session": "07-iac",
+        "prompt": "A guardrail that runs after the deploy step still prevents the bad configuration from existing.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "After apply it is a detector. The resource existed for the duration of the pipeline and is only removed if the detector also remediates, which is a different control."
+      },
+      {
+        "id": "clq-e15",
+        "type": "single",
+        "session": "08-compute",
+        "prompt": "Which setting stops a compromised process from writing a payload into the container image filesystem?",
+        "options": [
+          "readOnlyRootFilesystem: true",
+          "runAsNonRoot: true",
+          "automountServiceAccountToken: false",
+          "a readiness probe"
+        ],
+        "answer": 0,
+        "explanation": "A read-only root filesystem removes the writable path. Non-root and a disabled token reduce what the process can do, but neither blocks writing to a writable layer."
+      },
+      {
+        "id": "clq-e16",
+        "type": "single",
+        "session": "08-compute",
+        "prompt": "An unlabelled pod in namespace app cannot reach the web service, but a pod labelled role=frontend can. Which control explains this?",
+        "options": [
+          "A resource quota",
+          "A default-deny ingress policy with an allow from role=frontend",
+          "A read-only root filesystem",
+          "A pod disruption budget"
+        ],
+        "answer": 1,
+        "explanation": "The allow-list selects the frontend label and the default policy selects everything else. Quotas and disruption budgets affect capacity, not connectivity."
+      },
+      {
+        "id": "clq-e17",
+        "type": "single",
+        "session": "09-secrets",
+        "prompt": "Where should a runtime credential be made available to a pod?",
+        "options": [
+          "In the image as an environment variable",
+          "In a mounted Secret file, with RBAC denying secret reads to the workload",
+          "In the deployment YAML as a literal",
+          "In the CI log so it is auditable"
+        ],
+        "answer": 1,
+        "explanation": "A mounted file avoids the value appearing in the image, the manifest, and process environment. RBAC keeps the workload from reading other secrets through the API."
+      },
+      {
+        "id": "clq-e18",
+        "type": "truefalse",
+        "session": "09-secrets",
+        "prompt": "A CI variable marked masked is also hidden if the job prints its base64 encoding.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Masking matches the literal value in the log. A transformed value is a different string, so it appears in clear unless the job never prints it."
+      },
+      {
+        "id": "clq-e19",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "A re-scan after a fix should use which check?",
+        "options": [
+          "A newer scanner with more rules",
+          "The same check against the same resource",
+          "A manual console review",
+          "A different account to compare"
+        ],
+        "answer": 1,
+        "explanation": "The original finding is the baseline. Re-running the same check on the same resource is the only clean comparison; a different tool tests a different claim."
+      },
+      {
+        "id": "clq-e20",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "What makes the guardrail part of the fix rather than an extra?",
+        "options": [
+          "It is written in Rego",
+          "A test fails on the old configuration and passes on the new one",
+          "It runs weekly",
+          "It is documented in the report"
+        ],
+        "answer": 1,
+        "explanation": "The guardrail earns its place by rejecting the exact shape that caused the finding. A policy with no failing test can be broken and still report success."
+      }
+    ]
+  }
+}

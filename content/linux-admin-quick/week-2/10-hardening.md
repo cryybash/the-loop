@@ -11,8 +11,8 @@ done_when:
   - "`ops/runbook.md` lets a stranger start, stop, health-check, and roll back the service without asking you"
   - "`systemd-analyze security` exposure is recorded before and after, with the two biggest changes named"
 sources:
-  - title: Ubuntu Security Guide
-    url: https://ubuntu.com/security/certifications/docs/usg
+  - title: Ubuntu security certifications
+    url: https://ubuntu.com/security/certifications
     kind: primary
   - title: systemd manual — systemd.exec sandboxing
     url: https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html

@@ -16,8 +16,8 @@ sources:
   - title: man7 — ip-route(8)
     url: https://man7.org/linux/man-pages/man8/ip-route.8.html
     kind: primary
-  - title: Julia Evans — networking zine
-    url: https://jvns.ca/networking-zine/
+  - title: Cloudflare Learning Center — networking
+    url: https://www.cloudflare.com/learning/
     kind: practice
 ---
 

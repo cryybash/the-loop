@@ -2,10 +2,11 @@ slug: cyber-blue
 title: Blue Team / DFIR Path
 tagline: Detect it, prove it, write it down
 description: >
-  Ten sessions from alert queue to incident report. You learn to read telemetry
-  like a native speaker, pull a timeline out of a memory image, and defend every
-  conclusion with an artifact somebody else can check. All practice runs on lab
-  data — BTLO, CyberDefenders, Malware-Traffic-Analysis — and on VMs you own.
+  Twenty-eight sessions from alert queue to board-level incident review. You
+  learn to read telemetry like a native speaker, write and test detections,
+  rebuild timelines from host, network, cloud, and container evidence, run an
+  incident, and defend every conclusion with an artifact somebody else can
+  check. All practice runs on synthetic logs, public PCAPs, and VMs you own.
 accent: "#58a6ff"
 language: security
 status: later
@@ -16,8 +17,9 @@ track: blue
 variant: deep
 level: intermediate
 prerequisites: [blue-quick]
-hours: 70
+hours: 96
 outcome: "Take an alert to an evidence-backed incident report."
+capstone: 28-capstone
 weeks:
   - slug: week-1
     title: Triage and telemetry
@@ -279,4 +281,470 @@ weeks:
             kind: primary
           - title: Blue Team Labs Online — graded investigation reports
             url: https://blueteamlabs.online/
+            kind: practice
+  - slug: week-4
+    title: Detection engineering
+    subtitle: a rule is a product, not an opinion
+    outcome: Ship one detection that is versioned, tested, tuned, and proven against real behaviour.
+    sessions:
+      - slug: 11-detection-engineering
+        title: Detection as code
+        day: 11
+        minutes: 90
+        type: build
+        objective: Version one detection rule as a reviewed artifact with an owner, a test, and a retirement condition.
+        build: >-
+          A detection repository holding one rule, one malicious fixture, one
+          benign twin, and a test runner. The runner asserts the rule matches the
+          malicious event, stays silent on the benign twin, and fails loudly when
+          the rule or a fixture is broken. A metadata block records owner, review
+          date, ATT&CK technique, false-positive notes, and a retirement condition.
+        done_when:
+          - "./run_tests.sh exits 0 and reports one match on the malicious fixture and zero on the benign twin"
+          - "Metadata names an owner role, a review date, an ATT&CK technique ID, and a retirement condition with a measurable threshold"
+          - "Deleting the benign twin makes the runner exit nonzero instead of passing by default"
+        sources:
+          - title: MITRE ATT&CK — technique vocabulary for the rule
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: SigmaHQ — how a portable rule file is structured
+            url: https://github.com/SigmaHQ/sigma
+            kind: primary
+          - title: Atomic Red Team — behaviour to test the rule against
+            url: https://atomicredteam.io/
+            kind: practice
+      - slug: 12-sigma
+        title: Sigma rules and backend conversion
+        day: 12
+        minutes: 90
+        type: build
+        objective: Write one Sigma rule and convert it to two backends, showing where the translation changes meaning.
+        build: >-
+          A Sigma rule for one process-creation behaviour, validated with
+          sigma check and converted to two targets listed by sigma list targets,
+          with both outputs saved. A one-page diff names every field, wildcard,
+          and case-sensitivity difference between each backend and the Sigma source.
+        done_when:
+          - "sigma check exits 0 on the rule and nonzero on a copy with an unknown field modifier"
+          - "Both converted queries are saved and each matches the malicious fixture in the local test harness"
+          - "The diff names at least one semantic loss, such as an exact match where Sigma implied case-insensitivity, instead of claiming the conversions are identical"
+        sources:
+          - title: SigmaHQ — the rule format and conversion tooling
+            url: https://github.com/SigmaHQ/sigma
+            kind: primary
+          - title: pySigma — backends and the conversion pipeline
+            url: https://github.com/SigmaHQ/pySigma
+            kind: primary
+          - title: detection.fyi — searchable rule corpus to compare against
+            url: https://detection.fyi/
+            kind: practice
+      - slug: 13-detection-tuning
+        title: Baselines and tuning
+        day: 13
+        minutes: 90
+        type: build
+        objective: Tune one noisy detection against a seven-day baseline and quantify what the tuning now misses.
+        build: >-
+          A tuning record built on a generated seven-day log: hits per day before
+          tuning, a classification of each hit as benign or malicious, one concrete
+          tuning change, hits per day after, and a crafted event the tuned rule no
+          longer catches. The accepted risk is written down, not implied.
+        done_when:
+          - "The baseline reports hits per day for seven days and labels the benign population by a field, not by feel"
+          - "After tuning the false-positive volume falls by a stated factor while the known-malicious fixture still fires"
+          - "The evasion the tuning now misses is written as an exact log line, and the accepted risk is signed off in the record"
+        sources:
+          - title: MITRE ATT&CK — what the rule is supposed to catch
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: SigmaHQ — rule metadata and false-positive guidance
+            url: https://github.com/SigmaHQ/sigma
+            kind: primary
+          - title: detection.fyi — see how public rules handle known noise
+            url: https://detection.fyi/
+            kind: practice
+      - slug: 14-atomic-testing
+        title: Atomic test validation
+        day: 14
+        minutes: 90
+        type: build
+        objective: Validate one detection with an Atomic Red Team test in a disposable VM and record the coverage verdict.
+        build: >-
+          A validation record for one technique: atomic test number, execution
+          window, expected telemetry, exported events, the query result, and a
+          verdict of covered, partial, or blind. The VM is snapshotted before the
+          run and reverted after, and the revert is recorded.
+        done_when:
+          - "The atomic's start and stop times bracket the exported events, and the event count is stated"
+          - "The verdict cites the query and its result count rather than an opinion, and names the field that would close a partial gap"
+          - "A second atomic variant for the same technique is run or explicitly listed as untested, and the snapshot revert is confirmed"
+        sources:
+          - title: Atomic Red Team — test library and execution guide
+            url: https://atomicredteam.io/
+            kind: practice
+          - title: Red Canary atomic-red-team — the tests as source
+            url: https://github.com/redcanaryco/atomic-red-team
+            kind: practice
+          - title: MITRE ATT&CK — map the atomic to its technique
+            url: https://attack.mitre.org/
+            kind: primary
+  - slug: week-5
+    title: DFIR depth
+    subtitle: every artefact lies a little
+    outcome: Build one defensible timeline from host, network, cloud, and container evidence.
+    sessions:
+      - slug: 15-timeline
+        title: Timeline construction
+        day: 15
+        minutes: 90
+        type: build
+        objective: Merge three evidence sources into one UTC super-timeline and defend the ordering of five pivot events.
+        build: >-
+          A super-timeline that merges a filesystem bodyfile, a Zeek conn.log, and
+          an authentication log into one CSV keyed by UTC time, with source and
+          record locator per row. Five pivot events are annotated with evidence
+          IDs, and rows with unusable timestamps go to a separate rejected file.
+        done_when:
+          - "Every row carries a UTC timestamp, a source name, and a record locator, and a local-time source is converted with the offset shown"
+          - "Five pivot events appear in one ordered list, and two events sharing a timestamp are ordered by a written tie-break"
+          - "Rows with a missing or impossible timestamp land in rejected.csv with a reason instead of disappearing"
+        sources:
+          - title: plaso — timeline generation and psort
+            url: https://github.com/log2timeline/plaso
+            kind: primary
+          - title: SANS posters — timeline and artefact cheat sheets
+            url: https://www.sans.org/posters/
+            kind: primary
+          - title: CyberDefenders — host and network datasets to practise on
+            url: https://cyberdefenders.org/
+            kind: practice
+      - slug: 16-artifacts
+        title: Windows and Linux artefacts
+        day: 16
+        minutes: 90
+        type: build
+        objective: Recover execution and persistence evidence from registry, Prefetch, systemd, and shell history on lab images.
+        build: >-
+          An artefact matrix for four sources — Prefetch, a registry execution or
+          persistence key, a systemd unit or timer, and shell history — each with
+          path, extraction command, what it proves, what it cannot prove, and one
+          quoted record with its timestamp from a lab image.
+        done_when:
+          - "Each row has a real path, a command that runs, and a quoted record with its timestamp"
+          - "At least one artefact supports two competing explanations and a second artefact is named that separates them"
+          - "A missing artefact is written as absence of evidence with the reason it may be missing, such as cleared history or disabled Prefetch, not as proof that nothing ran"
+        sources:
+          - title: Eric Zimmerman's tools — registry, Prefetch, and timeline utilities
+            url: https://ericzimmerman.github.io/
+            kind: primary
+          - title: systemd — journalctl and journal fields
+            url: https://www.freedesktop.org/software/systemd/man/latest/journalctl.html
+            kind: primary
+          - title: Blue Team Labs Online — Windows and Linux artefact challenges
+            url: https://blueteamlabs.online/
+            kind: practice
+      - slug: 17-cloud-logs
+        title: Cloud audit logs
+        day: 17
+        minutes: 90
+        type: build
+        objective: Reconstruct one cloud identity incident from audit logs and separate it from a noisy automation.
+        build: >-
+          A normalized audit table from a synthetic CloudTrail export: time,
+          principal, source IP, user agent, action, resource, and result. It feeds
+          a session timeline for one principal, a benign twin from a CI role, and a
+          verdict naming the first anomalous call with its event ID.
+        done_when:
+          - "The finding names principal, source IP, user agent, action, and event ID for the first anomalous call"
+          - "Authentication events are separated from authorization events, and a failed-then-success pattern is shown before calling it brute force"
+          - "The benign CI twin is tested on at least two fields and either ruled out or accepted in writing, and a shared egress IP is not treated as identity"
+        sources:
+          - title: AWS CloudTrail — user guide and event records
+            url: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/
+            kind: primary
+          - title: Microsoft Entra — sign-in and audit log concepts
+            url: https://learn.microsoft.com/en-us/entra/identity/monitoring-health/
+            kind: primary
+          - title: CISA — cloud and identity advisories to read against the logs
+            url: https://www.cisa.gov/news-events/cybersecurity-advisories
+            kind: practice
+      - slug: 18-container-forensics
+        title: Container and Kubernetes forensics
+        day: 18
+        minutes: 90
+        type: build
+        objective: Preserve and read container evidence without destroying it, and tell a pod compromise from a normal deploy.
+        build: >-
+          An evidence bundle from a local cluster or Docker host: image digest,
+          container ID, inspect output, logs, filesystem diff or export, pod
+          events, and hashes of every captured file. Capture happens before any
+          restart, and the bundle ends with a compromised-or-benign verdict.
+        done_when:
+          - "Image digest and container ID are recorded before capture, and no restart or image pull happens between the incident and the bundle"
+          - "The bundle contains logs, config, an exported filesystem hash, and timestamped pod or container events"
+          - "A benign twin, such as a new ReplicaSet from a deploy, is excluded with at least two fields, and any change made by kubectl exec or docker exec is listed"
+        sources:
+          - title: Kubernetes — debugging and inspecting workloads
+            url: https://kubernetes.io/docs/tasks/debug/
+            kind: primary
+          - title: Docker — inspect, logs, and export reference
+            url: https://docs.docker.com/
+            kind: primary
+          - title: CISA — Kubernetes and container security advisories
+            url: https://www.cisa.gov/news-events/cybersecurity-advisories
+            kind: practice
+  - slug: week-6
+    title: Hunt and respond
+    subtitle: decide, write it down, verify
+    outcome: Run a hunt and an incident with decisions a stranger can audit.
+    sessions:
+      - slug: 19-hypothesis-hunting
+        title: Hypothesis-driven hunting
+        day: 19
+        minutes: 90
+        type: build
+        objective: Run one hypothesis from statement to a falsifiable query and a written null result.
+        build: >-
+          A hypothesis card and its execution record: claim, ATT&CK basis, data
+          sources, query, time box, decision rule, result count, and a written
+          positive or null result with the data gaps that limit it.
+        done_when:
+          - "The hypothesis names the observable and the threshold before the query runs, so it can fail"
+          - "The record includes the query, the time window, the data source, and the result count"
+          - "A null result lists the data that was missing or unusable; a hunt with no coverage statement is rejected as unfinished"
+        sources:
+          - title: ThreatHunter Playbook — hypothesis and query patterns
+            url: https://github.com/OTRF/ThreatHunter-Playbook
+            kind: primary
+          - title: MITRE ATT&CK — behaviour to build the hypothesis on
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: Atomic Red Team — generate the behaviour in a lab
+            url: https://atomicredteam.io/
+            kind: practice
+      - slug: 20-lateral-hunting
+        title: Hunting lateral movement and C2
+        day: 20
+        minutes: 90
+        type: build
+        objective: Detect one lateral-movement path and one beacon pattern in lab telemetry, with the benign twin named.
+        build: >-
+          Two hunts over lab telemetry: internal lateral movement using logon type
+          plus admin-share or service-creation evidence, and command and control
+          using inter-arrival timing from a public pcap or Zeek conn.log. Each
+          hunt names its benign twin and the condition under which it is blind.
+        done_when:
+          - "The beacon interval is computed as mean and jitter from timestamps, and the destination is listed with port and protocol"
+          - "Lateral movement is supported by two independent signals, not one logon event"
+          - "Each rule is run against a benign twin such as a backup or monitoring poll, and fixed-interval logic is stated as blind to random-subdomain DNS beaconing"
+        sources:
+          - title: Malware-Traffic-Analysis — public malicious pcaps
+            url: https://www.malware-traffic-analysis.net/
+            kind: practice
+          - title: Zeek — conn.log and protocol logs
+            url: https://docs.zeek.org/
+            kind: primary
+          - title: The DFIR Report — real intrusions with lateral movement
+            url: https://www.thedfirreport.com/
+            kind: primary
+      - slug: 21-ir-command
+        title: Incident command
+        day: 21
+        minutes: 75
+        type: build
+        objective: Stand up an incident command structure and run one shift handover with written decisions.
+        build: >-
+          An incident command packet for one operational period: roles with
+          backups, severity, objectives, a decision log, a communications cadence,
+          and a shift handover that a new commander could act on alone.
+        done_when:
+          - "Every role has a backup and a written decision authority, and a commander who is also the only analyst is flagged with a mitigation"
+          - "The decision log has at least five timestamped entries naming the evidence that triggered each decision"
+          - "The handover note stands alone, and an unverified claim carried into communications is labelled unverified instead of repeated as fact"
+        sources:
+          - title: NIST SP 800-61 — incident handling guide
+            url: https://csrc.nist.gov/pubs/sp/800/61/r2/final
+            kind: primary
+          - title: CISA — incident response resources and advisories
+            url: https://www.cisa.gov/
+            kind: primary
+          - title: SANS posters — incident response and communications sheets
+            url: https://www.sans.org/posters/
+            kind: practice
+      - slug: 22-containment
+        title: Containment and recovery
+        day: 22
+        minutes: 75
+        type: build
+        objective: Choose and justify a containment action with its blast radius and reversal plan written first.
+        build: >-
+          A containment decision record comparing host isolation, account disable,
+          and network block on evidence impact, detection risk, business impact,
+          reversibility, and time to effect. One option is chosen with exact lab
+          commands, a rollback, and two verification signals.
+        done_when:
+          - "The chosen action lists the evidence it makes harder to collect before it is executed"
+          - "Rollback steps are written and dry-run or tested in the lab, with the expected output recorded"
+          - "Containment is verified by two independent signals, and the record states that attacker silence alone is not proof"
+        sources:
+          - title: NIST SP 800-61 — containment, eradication, and recovery
+            url: https://csrc.nist.gov/pubs/sp/800/61/r2/final
+            kind: primary
+          - title: NIST SP 800-86 — evidence handling during response
+            url: https://csrc.nist.gov/pubs/sp/800/86/final
+            kind: primary
+          - title: CISA — advisories describing real containment failures
+            url: https://www.cisa.gov/news-events/cybersecurity-advisories
+            kind: practice
+      - slug: 23-metrics
+        title: Detection and IR metrics
+        day: 23
+        minutes: 75
+        type: build
+        objective: Define five metrics that change a decision and compute them from one incident's records.
+        build: >-
+          A metrics sheet with five metrics computed from the learner's own
+          incident records, each with formula, numerator, denominator, data
+          source, timestamp source, owner, and a gaming risk.
+        done_when:
+          - "Two people could compute each metric from the sheet and get the same number, because numerator, denominator, and timestamp source are explicit"
+          - "At least one metric is rejected as unactionable or easily gamed, with the reason recorded"
+          - "A mean is reported next to a p90 or maximum for at least one metric, and a fast closure that hides a repeat incident is called out"
+        sources:
+          - title: NIST SP 800-61 — measure the response, not the activity
+            url: https://csrc.nist.gov/pubs/sp/800/61/r2/final
+            kind: primary
+          - title: MITRE ATT&CK — coverage as a countable claim
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: ATT&CK data and tools — public detection data to compare against
+            url: https://attack.mitre.org/resources/attack-data-and-tools/
+            kind: practice
+  - slug: week-7
+    title: Prove it
+    subtitle: the report is the deliverable
+    outcome: Survive review and hand over a package another examiner can verify.
+    sessions:
+      - slug: 24-purple-team
+        title: Purple-team exercises
+        day: 24
+        minutes: 90
+        type: build
+        objective: Run one purple-team iteration from emulation through gap fix to a proving re-test.
+        build: >-
+          One purple-team iteration: an atomic for a technique, the current
+          detection result, a gap classification, one fix, and a re-test with an
+          ATT&CK Navigator layer showing the coverage change.
+        done_when:
+          - "Before and after runs use the same atomic and the same query window, with hit counts recorded"
+          - "The gap is classified as no data, data not logged, rule missing, or rule broken, and the fix matches the class"
+          - "The re-test shows zero hits before and at least one after, with zero on the benign control; a rule that only fires on the atomic's unique filename is flagged as brittle"
+        sources:
+          - title: MITRE ATT&CK — technique coverage and Navigator layers
+            url: https://attack.mitre.org/
+            kind: primary
+          - title: Atomic Red Team — the emulation side of the loop
+            url: https://atomicredteam.io/
+            kind: practice
+          - title: ATT&CK Navigator — record coverage before and after
+            url: https://github.com/mitre-attack/attack-navigator
+            kind: primary
+      - slug: 25-evidence
+        title: Evidence and chain of custody
+        day: 25
+        minutes: 75
+        type: build
+        objective: Acquire and package digital evidence so another examiner can verify integrity and provenance.
+        build: >-
+          An evidence package for one lab artefact: exhibit list, acquisition note
+          with tool and version, SHA-256 at acquisition and after transfer, storage
+          location, access log, and a sha256sum manifest.
+        done_when:
+          - "The acquisition hash and the post-transfer hash match and appear in both the manifest and the access log"
+          - "A stranger can verify the package with one command and no questions, because the manifest lists relative paths and expected digests"
+          - "A file modified after acquisition is caught by the check and quarantined; the record states that a matching hash proves integrity, not authorship"
+        sources:
+          - title: NIST SP 800-86 — integrating forensics into incident response
+            url: https://csrc.nist.gov/pubs/sp/800/86/final
+            kind: primary
+          - title: SANS posters — evidence and chain-of-custody sheets
+            url: https://www.sans.org/posters/
+            kind: primary
+          - title: Blue Team Labs Online — investigations that require evidence discipline
+            url: https://blueteamlabs.online/
+            kind: practice
+      - slug: 26-tabletop
+        title: Tabletop exercise
+        day: 26
+        minutes: 75
+        type: ship
+        objective: Facilitate a short tabletop and produce an after-action report with owned, verifiable fixes.
+        build: >-
+          A facilitated tabletop with a scenario, three injects, a discussion log,
+          and an after-action report. Every finding carries an owner role, a due
+          date, and a re-test method.
+        done_when:
+          - "Each inject has a decision point, and the log records the decision and any disagreement, not just attendance"
+          - "At least three findings are observable, such as a missing contact or an untested restore, rather than improve communication"
+          - "Every finding has an owner role, a due date, and a way to verify closure; an exercise with no failed decision is flagged as too easy and given a harder inject"
+        sources:
+          - title: NIST SP 800-61 — exercise and improve the plan
+            url: https://csrc.nist.gov/pubs/sp/800/61/r2/final
+            kind: primary
+          - title: CISA — tabletop and preparedness resources
+            url: https://www.cisa.gov/
+            kind: primary
+          - title: The DFIR Report — real incidents to mine for injects
+            url: https://www.thedfirreport.com/
+            kind: practice
+      - slug: 27-report-review
+        title: Report review
+        day: 27
+        minutes: 75
+        type: ship
+        objective: Review another analyst's report against a written quality bar and return actionable findings.
+        build: >-
+          A written review bar plus a scored review of one report: claim-to-evidence
+          trace, timeline consistency, scope, confidence language, recommendation
+          ownership, executive summary length, and redaction. Findings name a
+          severity and an exact location.
+        done_when:
+          - "Every factual claim is traced to an artefact ID or flagged unsupported, and at least one overclaim is quoted verbatim"
+          - "The review separates must-fix from optional, and a well-written report with one inconsistent timestamp still fails the bar"
+          - "A no-findings review is accepted only with the completed checklist attached; otherwise it is returned as unperformed"
+        sources:
+          - title: The DFIR Report — the quality bar for public incident writing
+            url: https://www.thedfirreport.com/
+            kind: primary
+          - title: NIST SP 800-61 — what an incident record must contain
+            url: https://csrc.nist.gov/pubs/sp/800/61/r2/final
+            kind: primary
+          - title: SANS posters — report and timeline checklists
+            url: https://www.sans.org/posters/
+            kind: practice
+      - slug: 28-capstone
+        title: "Capstone: full incident investigation package"
+        day: 28
+        minutes: 180
+        type: project
+        objective: Deliver a complete, defensible incident package from raw lab evidence to executive summary.
+        build: >-
+          A complete investigation package from a synthetic case bundle: hashed
+          evidence manifest, super-timeline, one detection rule with a passing test,
+          a containment recommendation, five metrics, and a five-section report with
+          a 150-word executive summary. One benign event is injected at the same
+          time as the intrusion and must be excluded with evidence.
+        done_when:
+          - "Every report claim maps to an evidence ID, and three spot-checked claims reproduce their artefact"
+          - "The manifest verifies with sha256sum -c, the rule fires on the case data and stays silent on the benign baseline, and the test is committed"
+          - "The injected benign event is explicitly excluded with a reason, and each ATT&CK phase is either evidenced or marked not determined"
+        sources:
+          - title: NIST SP 800-61 — the response process the package follows
+            url: https://csrc.nist.gov/pubs/sp/800/61/r2/final
+            kind: primary
+          - title: NIST SP 800-86 — evidence handling and forensic soundness
+            url: https://csrc.nist.gov/pubs/sp/800/86/final
+            kind: primary
+          - title: The DFIR Report — model for the finished report
+            url: https://www.thedfirreport.com/
             kind: practice

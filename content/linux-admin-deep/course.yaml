@@ -570,8 +570,8 @@ weeks:
     - ss and systemctl list-units show only the services you intend
     - the residual risk list has an owner and a review date
     sources:
-    - title: Ubuntu Security Guide
-      url: https://ubuntu.com/security/certifications/docs/usg
+    - title: Ubuntu security certifications
+      url: https://ubuntu.com/security/certifications
       kind: primary
     - title: NIST SP 800-123 — server security
       url: https://csrc.nist.gov/pubs/sp/800/123/final

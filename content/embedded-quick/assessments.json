@@ -1,0 +1,604 @@
+{
+  "checks": [
+    {
+      "id": "emq-01-check",
+      "session": "01-toolchain",
+      "after": "the-idea",
+      "title": "Check: the build and flash chain",
+      "questions": [
+        {
+          "id": "emq-01-q1",
+          "type": "single",
+          "session": "01-toolchain",
+          "prompt": "Which stage places your object files and libraries at the addresses the chip will execute?",
+          "options": [
+            "The compiler",
+            "The linker",
+            "The bootloader",
+            "The reset vector"
+          ],
+          "answer": 1,
+          "explanation": "The compiler turns each source file into an object file. The linker combines objects and libraries and resolves addresses; the bootloader only writes the finished image to flash."
+        },
+        {
+          "id": "emq-01-q2",
+          "type": "truefalse",
+          "session": "01-toolchain",
+          "prompt": "When `loop()` returns, the firmware stops until the board is reset.",
+          "answer": false,
+          "explanation": "The Arduino core calls `loop()` again immediately. Returning from it does not end the program in the way returning from `main` would."
+        }
+      ]
+    },
+    {
+      "id": "emq-02-check",
+      "session": "02-gpio",
+      "after": "the-idea",
+      "title": "Check: pins, pull-ups, and limits",
+      "questions": [
+        {
+          "id": "emq-02-q1",
+          "type": "single",
+          "session": "02-gpio",
+          "prompt": "With `pinMode(2, INPUT_PULLUP)`, which wiring makes pin 2 read 0 when the button is pressed?",
+          "options": [
+            "The switch connects pin 2 to GND",
+            "The switch connects pin 2 to 5 V",
+            "The switch is left open",
+            "A 10 kΩ resistor connects pin 2 to 5 V"
+          ],
+          "answer": 0,
+          "explanation": "The internal pull-up holds the pin high; the switch must pull it to the opposite rail, GND. A switch to 5 V leaves it high in both positions."
+        },
+        {
+          "id": "emq-02-q2",
+          "type": "truefalse",
+          "session": "02-gpio",
+          "prompt": "A single pin may source 200 mA as long as the total across all pins stays under 200 mA.",
+          "answer": false,
+          "explanation": "The ATmega328P allows 40 mA absolute maximum per pin and 20 mA recommended, with 200 mA total. The per-pin limit applies before the total."
+        }
+      ]
+    },
+    {
+      "id": "emq-03-check",
+      "session": "03-timers",
+      "after": "the-idea",
+      "title": "Check: elapsed time and wrap",
+      "questions": [
+        {
+          "id": "emq-03-q1",
+          "type": "single",
+          "session": "03-timers",
+          "prompt": "Why is `(uint32_t)(now - last) >= period` correct when `millis()` wraps?",
+          "options": [
+            "Unsigned subtraction is modulo 2³², so the difference is right across the wrap",
+            "`millis()` never actually wraps",
+            "Subtraction saturates at zero on AVR",
+            "The cast makes the comparison signed"
+          ],
+          "answer": 0,
+          "explanation": "Unsigned arithmetic wraps modulo 2³², so a last value near the top and a now value just after zero still produce a small positive elapsed time."
+        },
+        {
+          "id": "emq-03-q2",
+          "type": "truefalse",
+          "session": "03-timers",
+          "prompt": "`last = now` keeps a periodic task anchored to its original phase.",
+          "answer": false,
+          "explanation": "It adds the work time to every period, so the task drifts. `last += period` advances the deadline and keeps the phase."
+        }
+      ]
+    },
+    {
+      "id": "emq-04-check",
+      "session": "04-interrupts",
+      "after": "the-idea",
+      "title": "Check: the ISR contract",
+      "questions": [
+        {
+          "id": "emq-04-q1",
+          "type": "single",
+          "session": "04-interrupts",
+          "prompt": "Why can `Serial.print` inside an ISR hang the device?",
+          "options": [
+            "It changes the baud rate",
+            "It can spin waiting for a UART interrupt that is masked by the ISR",
+            "It uses the wrong pin numbering",
+            "It disables the timer permanently"
+          ],
+          "answer": 1,
+          "explanation": "When the 64-byte transmit buffer fills, `print` waits for the UART interrupt to drain it. That interrupt cannot run while the handler is executing, so the handler never returns."
+        },
+        {
+          "id": "emq-04-q2",
+          "type": "truefalse",
+          "session": "04-interrupts",
+          "prompt": "`millis()` keeps advancing normally while an ISR is running.",
+          "answer": false,
+          "explanation": "`millis()` is updated by the Timer0 overflow interrupt, which is masked inside another handler. The value is frozen for the duration of the ISR."
+        }
+      ]
+    },
+    {
+      "id": "emq-05-check",
+      "session": "05-serial",
+      "after": "the-idea",
+      "title": "Check: framing and buffering",
+      "questions": [
+        {
+          "id": "emq-05-q1",
+          "type": "single",
+          "session": "05-serial",
+          "prompt": "A terminal sends `stat\\r\\n`. What must happen before comparing the line with `\"stat\"`?",
+          "options": [
+            "Strip both the carriage return and the newline",
+            "Convert the line to uppercase",
+            "Strip only spaces",
+            "Nothing; `strcmp` ignores them"
+          ],
+          "answer": 0,
+          "explanation": "`strcmp` compares every byte. The `\\r` from CRLF survives if you split only on `\\n`, so a line that looks identical fails the comparison."
+        },
+        {
+          "id": "emq-05-q2",
+          "type": "truefalse",
+          "session": "05-serial",
+          "prompt": "`Serial.readString()` returns immediately when no characters are available.",
+          "answer": false,
+          "explanation": "It waits up to its timeout (one second by default) for more characters. That blocks the loop and is why a fixed buffer with `available()` is preferred."
+        }
+      ]
+    },
+    {
+      "id": "emq-06-check",
+      "session": "06-i2c-spi",
+      "after": "the-idea",
+      "title": "Check: bus transactions",
+      "questions": [
+        {
+          "id": "emq-06-q1",
+          "type": "single",
+          "session": "06-i2c-spi",
+          "prompt": "Which condition ends an I2C transaction?",
+          "options": [
+            "A START condition",
+            "An ACK bit",
+            "A STOP condition",
+            "Chip select going high"
+          ],
+          "answer": 2,
+          "explanation": "START begins a transfer, ACK acknowledges a byte, and STOP releases the bus. Chip select belongs to SPI, which has no addresses or ACKs."
+        },
+        {
+          "id": "emq-06-q2",
+          "type": "truefalse",
+          "session": "06-i2c-spi",
+          "prompt": "Every SPI device on a shared bus needs a unique 7-bit address.",
+          "answer": false,
+          "explanation": "SPI has no addresses. Each device has its own chip-select line, and only the selected device drives MISO."
+        }
+      ]
+    },
+    {
+      "id": "emq-07-check",
+      "session": "07-adc",
+      "after": "the-idea",
+      "title": "Check: counts, volts, and outliers",
+      "questions": [
+        {
+          "id": "emq-07-q1",
+          "type": "single",
+          "session": "07-adc",
+          "prompt": "Why does `raw * 5000` give a wrong answer for `raw = 1023` on AVR?",
+          "options": [
+            "The ADC returns a signed value",
+            "The product exceeds the range of a 16-bit `int`",
+            "5000 is not a valid millivolt scale",
+            "The compiler rounds down"
+          ],
+          "answer": 1,
+          "explanation": "1023 × 5000 is 5,115,000, far beyond a 16-bit `int`. Cast to `int32_t` or use `5000UL` before multiplying."
+        },
+        {
+          "id": "emq-07-q2",
+          "type": "truefalse",
+          "session": "07-adc",
+          "prompt": "A median filter of five samples completely rejects a single-sample spike.",
+          "answer": true,
+          "explanation": "The median is the third value after sorting, so one wild sample lands at an end of the sorted window and does not affect the middle value."
+        }
+      ]
+    },
+    {
+      "id": "emq-08-check",
+      "session": "08-pwm",
+      "after": "the-idea",
+      "title": "Check: duty and perception",
+      "questions": [
+        {
+          "id": "emq-08-q1",
+          "type": "single",
+          "session": "08-pwm",
+          "prompt": "What does `analogWrite(9, 64)` produce on an Uno?",
+          "options": [
+            "A 64% duty cycle at about 490 Hz",
+            "A 25% duty cycle at about 490 Hz",
+            "A 64 Hz square wave",
+            "A steady 0.25 V output"
+          ],
+          "answer": 1,
+          "explanation": "The value is an 8-bit duty count, so 64/255 is about 25%. The pin is switched, not held at an analog voltage."
+        },
+        {
+          "id": "emq-08-q2",
+          "type": "truefalse",
+          "session": "08-pwm",
+          "prompt": "`analogWrite` on a pin without a PWM timer dims the LED proportionally.",
+          "answer": false,
+          "explanation": "The AVR core falls back to `digitalWrite` with a threshold at 128, so the LED snaps on or off instead of dimming."
+        }
+      ]
+    },
+    {
+      "id": "emq-09-check",
+      "session": "09-project",
+      "after": "the-idea",
+      "title": "Check: a control loop",
+      "questions": [
+        {
+          "id": "emq-09-q1",
+          "type": "single",
+          "session": "09-project",
+          "prompt": "What is the purpose of the 650 and 700 thresholds in `decide()`?",
+          "options": [
+            "To convert counts to millivolts",
+            "To create a dead band that stops the output chattering",
+            "To increase the ADC resolution",
+            "To set the PWM frequency"
+          ],
+          "answer": 1,
+          "explanation": "Two thresholds mean the output turns on at one level and off only at a clearly different level. A single threshold flips on every noisy sample."
+        },
+        {
+          "id": "emq-09-q2",
+          "type": "truefalse",
+          "session": "09-project",
+          "prompt": "A loop that calls `delay(100)` has a 100 ms sample period regardless of how long the work takes.",
+          "answer": false,
+          "explanation": "The period is the delay plus the work, so it drifts. A `due()` check against a fixed deadline keeps the period honest."
+        }
+      ]
+    },
+    {
+      "id": "emq-10-check",
+      "session": "10-capstone",
+      "after": "the-idea",
+      "title": "Check: what a test can prove",
+      "questions": [
+        {
+          "id": "emq-10-q1",
+          "type": "single",
+          "session": "10-capstone",
+          "prompt": "Which of these belongs in the host test environment?",
+          "options": [
+            "Reading WHO_AM_I over I2C",
+            "Driving a PWM pin",
+            "The hysteresis decision",
+            "Unplugging the sensor"
+          ],
+          "answer": 2,
+          "explanation": "The decision is pure integer logic and needs no hardware. I2C, PWM, and physical unplugging belong to the device run."
+        },
+        {
+          "id": "emq-10-q2",
+          "type": "truefalse",
+          "session": "10-capstone",
+          "prompt": "A safe state means leaving the output at whatever value it had when the fault occurred.",
+          "answer": false,
+          "explanation": "Leaving a PWM at its last duty can keep a load energised. A safe state is an explicit value, such as 0, written when the fault is detected."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "emq-final",
+    "kind": "exam",
+    "title": "Embedded Quick — final",
+    "pass": 0.8,
+    "minutes": 30,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "emq-e01",
+        "type": "single",
+        "session": "01-toolchain",
+        "prompt": "What does `pio run -t upload` do after a successful build?",
+        "options": [
+          "Runs the firmware on your laptop",
+          "Writes the built image to the board over the selected port",
+          "Opens the serial monitor",
+          "Recompiles every library from source"
+        ],
+        "answer": 1,
+        "explanation": "The upload target invokes the board's programmer or bootloader over the configured port. It does not emulate the firmware or open a monitor."
+      },
+      {
+        "id": "emq-e02",
+        "type": "predict",
+        "session": "01-toolchain",
+        "prompt": "How often does the pin change state with this loop?\n\n```cpp\nvoid loop() {\n  digitalWrite(13, !digitalRead(13));\n  delay(500);\n}\n```",
+        "options": [
+          "Every 250 ms",
+          "Every 500 ms",
+          "Every 1000 ms",
+          "Once, then it stops"
+        ],
+        "answer": 1,
+        "explanation": "Each pass toggles once and then waits 500 ms, so the pin changes every half second. A full on-off cycle takes one second."
+      },
+      {
+        "id": "emq-e03",
+        "type": "single",
+        "session": "02-gpio",
+        "prompt": "A 5 V pin drives an LED with a 2 V forward drop through 220 Ω. What current flows?",
+        "options": [
+          "About 7 mA",
+          "About 14 mA",
+          "About 23 mA",
+          "About 45 mA"
+        ],
+        "answer": 1,
+        "explanation": "The resistor sees 5 − 2 = 3 V, so I = 3/220 ≈ 13.6 mA. That is inside the 20 mA recommended limit for one pin."
+      },
+      {
+        "id": "emq-e04",
+        "type": "multi",
+        "session": "02-gpio",
+        "prompt": "Which operating points are inside the ATmega328P's recommended limits?",
+        "options": [
+          "15 mA from a single pin",
+          "35 mA from a single pin",
+          "150 mA total across all pins",
+          "250 mA total across all pins"
+        ],
+        "answer": [
+          0,
+          2
+        ],
+        "explanation": "The recommended per-pin current is 20 mA (40 mA absolute maximum), and the total is 200 mA. 15 mA and 150 mA are inside; 35 mA and 250 mA are not."
+      },
+      {
+        "id": "emq-e05",
+        "type": "predict",
+        "session": "03-timers",
+        "prompt": "With `last = 0xFFFFFFF0` and `now = 0x20`, is `(uint32_t)(now - last) >= 0x30` true?",
+        "options": [
+          "true",
+          "false"
+        ],
+        "answer": 0,
+        "explanation": "The subtraction wraps to 0x30, which equals the period, so the comparison is true. This is the boundary case that plain equality gets wrong."
+      },
+      {
+        "id": "emq-e06",
+        "type": "single",
+        "session": "03-timers",
+        "prompt": "A task is meant to run every 100 ms but its work takes 15 ms. Which update preserves the average period?",
+        "options": [
+          "`last = now`",
+          "`last += 100`",
+          "`last -= 15`",
+          "`last = millis() + 100`"
+        ],
+        "answer": 1,
+        "explanation": "Advancing the deadline by exactly one period keeps the schedule anchored. `last = now` adds the 15 ms of work to every cycle."
+      },
+      {
+        "id": "emq-e07",
+        "type": "multi",
+        "session": "04-interrupts",
+        "prompt": "Which actions are acceptable inside a short ISR?",
+        "options": [
+          "Incrementing a `volatile uint32_t` counter",
+          "Calling `delay(1)`",
+          "Setting a `volatile` flag for the main loop",
+          "Reading a pin register"
+        ],
+        "answer": [
+          0,
+          2,
+          3
+        ],
+        "explanation": "Counters, flags, and register reads are fast and non-blocking. `delay` needs timer interrupts that are masked inside the handler, so it can hang."
+      },
+      {
+        "id": "emq-e08",
+        "type": "single",
+        "session": "04-interrupts",
+        "prompt": "What can happen if a counter written by an ISR is read in `loop` without `volatile`?",
+        "options": [
+          "The compiler may cache it in a register and never see the update",
+          "The interrupt stops firing",
+          "The linker refuses to build",
+          "The counter becomes atomic"
+        ],
+        "answer": 0,
+        "explanation": "Without `volatile`, the optimiser assumes the value cannot change behind its back and may hoist the read out of the loop. The handler runs, but the loop prints a stale value."
+      },
+      {
+        "id": "emq-e09",
+        "type": "single",
+        "session": "05-serial",
+        "prompt": "At 9600 baud, 8N1, roughly how long does one character take on the wire?",
+        "options": [
+          "About 0.1 ms",
+          "About 1 ms",
+          "About 10 ms",
+          "About 100 ms"
+        ],
+        "answer": 1,
+        "explanation": "8N1 sends 10 bits per character, and 10/9600 ≈ 1.04 ms. That budget is why printing inside a tight loop changes timing."
+      },
+      {
+        "id": "emq-e10",
+        "type": "short",
+        "session": "05-serial",
+        "prompt": "Which Arduino function reports how many bytes are waiting in the serial receive buffer? Answer with the function name only.",
+        "answer": [
+          "available",
+          "Serial.available",
+          "Serial.available()"
+        ],
+        "explanation": "`Serial.available()` returns the count without blocking. `Serial.read()` then consumes one byte at a time."
+      },
+      {
+        "id": "emq-e11",
+        "type": "single",
+        "session": "06-i2c-spi",
+        "prompt": "An I2C scan finds a device at 0x68 and its WHO_AM_I register returns 0x68. What has been proven?",
+        "options": [
+          "The device acknowledged its address and answered a register read",
+          "The sensor is calibrated in g",
+          "The bus is running at 400 kHz",
+          "The sensor is powered from 5 V"
+        ],
+        "answer": 0,
+        "explanation": "The scan only proves an ACK at that address, and the register read proves the data path works. Calibration, clock speed, and supply voltage are separate questions."
+      },
+      {
+        "id": "emq-e12",
+        "type": "predict",
+        "session": "06-i2c-spi",
+        "prompt": "Acceleration is big-endian at 16384 LSB/g. If the first two bytes are 0x40 and 0x00, what is the signed value in LSB?",
+        "options": [
+          "4096",
+          "16384",
+          "64",
+          "0"
+        ],
+        "answer": 1,
+        "explanation": "`(0x40 << 8) | 0x00` is 0x4000, which is 16384. At 16384 LSB/g that is 1 g."
+      },
+      {
+        "id": "emq-e13",
+        "type": "single",
+        "session": "07-adc",
+        "prompt": "With `to_mv(raw) = raw * 5000 / 1023`, what does `to_mv(512)` return?",
+        "options": [
+          "2500",
+          "2502",
+          "2560",
+          "5000"
+        ],
+        "answer": 1,
+        "explanation": "512 × 5000 = 2,560,000; divided by 1023 is 2502.4, truncated to 2502. The 2 mV difference from the midpoint is the quantisation and ratio, not a bug."
+      },
+      {
+        "id": "emq-e14",
+        "type": "multi",
+        "session": "07-adc",
+        "prompt": "Which of these reduce the effect of a single noisy sample?",
+        "options": [
+          "A median of five",
+          "An EMA with alpha 1/4",
+          "Acting on one raw reading",
+          "A moving average of four"
+        ],
+        "answer": [
+          0,
+          1,
+          3
+        ],
+        "explanation": "Median, EMA, and moving average all blend or reject neighbours. Acting on one raw sample is exactly the behaviour that makes the output jump."
+      },
+      {
+        "id": "emq-e15",
+        "type": "predict",
+        "session": "08-pwm",
+        "prompt": "Using `gamma8(x) = (x * x) / 255` in integer math, what is `gamma8(128)`?",
+        "options": [
+          "32",
+          "64",
+          "128",
+          "255"
+        ],
+        "answer": 1,
+        "explanation": "128 × 128 = 16384; 16384/255 is 64.25, truncated to 64. That is about 25% duty for 50% input, which is the point of the curve."
+      },
+      {
+        "id": "emq-e16",
+        "type": "single",
+        "session": "08-pwm",
+        "prompt": "Why does a DC motor need a driver stage rather than a direct pin connection?",
+        "options": [
+          "The pin cannot supply the current and the coil's kick can destroy it",
+          "The motor needs an AC waveform",
+          "A pin cannot produce PWM",
+          "Motors only run at 3.3 V"
+        ],
+        "answer": 0,
+        "explanation": "A pin is limited to tens of milliamps, and switching an inductive load produces a voltage spike. A transistor or MOSFET with a flyback diode absorbs both problems."
+      },
+      {
+        "id": "emq-e17",
+        "type": "single",
+        "session": "09-project",
+        "prompt": "With off at 650 and on at 700, what should `decide(690, true)` return?",
+        "options": [
+          "true, it stays on",
+          "false, it turns off",
+          "It toggles",
+          "The result is undefined"
+        ],
+        "answer": 0,
+        "explanation": "The output is already on and 690 is above the 650 off threshold, so it stays on. Turning off requires falling below 650; that dead band is what prevents chatter."
+      },
+      {
+        "id": "emq-e18",
+        "type": "short",
+        "session": "09-project",
+        "prompt": "Name the control property that uses two thresholds to stop an output chattering. One word.",
+        "answer": [
+          "hysteresis",
+          "deadband",
+          "dead band"
+        ],
+        "explanation": "Hysteresis (a dead band) makes the turn-on and turn-off points different, so noise around a single threshold cannot flip the output repeatedly."
+      },
+      {
+        "id": "emq-e19",
+        "type": "multi",
+        "session": "10-capstone",
+        "prompt": "Which sections belong in the capstone README?",
+        "options": [
+          "A wiring table",
+          "The serial protocol",
+          "Known limits and the safe state",
+          "The author's home address"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "Wiring, protocol, and limits are what let a stranger reproduce and trust the device. Personal identifying information never belongs in published content."
+      },
+      {
+        "id": "emq-e20",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "Host tests pass but the device prints `err sensor`. Where do you look first?",
+        "options": [
+          "The conversion arithmetic",
+          "The sensor wiring, power, and address",
+          "The test framework version",
+          "The compiler optimisation level"
+        ],
+        "answer": 1,
+        "explanation": "Passing host tests exercise the pure logic, so the arithmetic is probably fine. An error from the device points at the physical layer: wiring, supply, pull-ups, or address."
+      }
+    ]
+  }
+}

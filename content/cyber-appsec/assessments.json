@@ -1,0 +1,763 @@
+{
+  "checks": [],
+  "tests": [
+    {
+      "id": "apx-t1",
+      "kind": "test",
+      "title": "Module 1 — Map and break",
+      "weeks": ["week-1", "week-2"],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "apx-t1-q01",
+          "type": "single",
+          "session": "01-attack-surface",
+          "prompt": "While mapping a lab application, which entry point should you test first?",
+          "options": [
+            "A GET endpoint that returns the public home page",
+            "An unauthenticated POST that changes another user's email address",
+            "A static CSS file served with a long cache lifetime",
+            "A health check that returns only 200 OK"
+          ],
+          "answer": 1,
+          "explanation": "The unauthenticated state-changing request has the highest combined impact and likelihood: it crosses an auth boundary and writes another user's data. The public page and health check are low-impact reads, and the CSS file does not process user input."
+        },
+        {
+          "id": "apx-t1-q02",
+          "type": "single",
+          "session": "02-burp",
+          "prompt": "Which Burp Suite tool resends one captured request with a single edited parameter so you can compare responses?",
+          "options": ["Repeater", "Intruder", "Scanner", "Decoder"],
+          "answer": 0,
+          "explanation": "Repeater is the manual compare tool: one request, one edit, one response at a time. Intruder automates many payloads, Scanner probes broadly, and Decoder transforms data without sending a request."
+        },
+        {
+          "id": "apx-t1-q03",
+          "type": "truefalse",
+          "session": "03-auth-session",
+          "prompt": "Deleting the session cookie in the browser is enough to invalidate the session on the server.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "The cookie is only the client's copy of the session identifier. Unless the server destroys the session record, a stolen or replayed cookie still works. Logout must invalidate server-side state and rotate or clear the identifier."
+        },
+        {
+          "id": "apx-t1-q04",
+          "type": "multi",
+          "session": "04-access-control",
+          "prompt": "Which changes fix an IDOR or BOLA on GET /orders/{id}? Select all that apply.",
+          "options": [
+            "Check that the authenticated subject owns the order before returning it",
+            "Hide the order id in the HTML",
+            "Use an unguessable UUID instead of a sequence",
+            "Enforce the ownership check on every verb that touches the order"
+          ],
+          "answer": [0, 3],
+          "explanation": "Authorization must be enforced server-side against the authenticated subject, and it must cover reads and writes. Hiding the id is client-side only, and an unguessable UUID reduces enumeration but does not authorize the caller."
+        },
+        {
+          "id": "apx-t1-q05",
+          "type": "single",
+          "session": "05-injection",
+          "prompt": "A query is built as SELECT * FROM users WHERE name = '\" + name + \"'. What actually removes SQL injection?",
+          "options": [
+            "Escaping single quotes in name",
+            "A WAF rule that blocks UNION",
+            "A parameterised query with name bound as a value",
+            "Rejecting input longer than 64 characters"
+          ],
+          "answer": 2,
+          "explanation": "Parameterisation keeps data out of the query grammar, so metacharacters cannot change the statement. Escaping and blocklists miss contexts and encodings, and a length limit does not change how the string is parsed."
+        },
+        {
+          "id": "apx-t1-q06",
+          "type": "single",
+          "session": "06-ssrf-xxe",
+          "prompt": "Which configuration prevents an XML parser from resolving external entities?",
+          "options": [
+            "Disabling DTDs and external entity resolution in the parser",
+            "Validating the Content-Type header",
+            "Limiting the request body to 1 MB",
+            "Escaping < and > in the XML"
+          ],
+          "answer": 0,
+          "explanation": "XXE abuses the parser's entity resolver, so the fix is to disable DTD processing and external entities. Header checks and size limits do not stop a small, well-formed entity payload, and escaping angle brackets corrupts XML without addressing the resolver."
+        },
+        {
+          "id": "apx-t1-q07",
+          "type": "truefalse",
+          "session": "07-deserialization-upload",
+          "prompt": "Blocklisting .php and .jsp extensions is sufficient protection for a file upload feature.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Extension blocklists are bypassed with alternate extensions, case changes, trailing characters, content-type confusion, and server configuration. Validate the actual content, re-encode or transform it, store outside the web root, use random names, and serve it with an inert content type."
+        }
+      ]
+    },
+    {
+      "id": "apx-t2",
+      "kind": "test",
+      "title": "Module 2 — APIs, review, and design",
+      "weeks": ["week-3", "week-4"],
+      "pass": 0.8,
+      "minutes": 25,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "apx-t2-q01",
+          "type": "single",
+          "session": "08-api-security",
+          "prompt": "An API returns another tenant's invoice when the caller changes tenant_id in the path. What is the primary fix?",
+          "options": [
+            "Derive the tenant from the authenticated token, then authorize the object server-side",
+            "Obfuscate tenant ids so they cannot be guessed",
+            "Rate-limit the endpoint",
+            "Add restrictive CORS headers"
+          ],
+          "answer": 0,
+          "explanation": "The server must not trust a client-supplied tenant identifier for authorization. Bind the tenant to the authenticated subject and check the object against that subject. Obfuscation, rate limits, and CORS do not establish ownership."
+        },
+        {
+          "id": "apx-t2-q02",
+          "type": "single",
+          "session": "09-code-review",
+          "prompt": "Which finding is most useful to a developer?",
+          "options": [
+            "The scanner reports a high-severity issue somewhere in app/",
+            "Line 42 passes user_input into os.system; a semicolon runs a second command; the patch uses subprocess.run with an argument list",
+            "The codebase uses too many dependencies",
+            "The pull request has no tests"
+          ],
+          "answer": 1,
+          "explanation": "A useful finding names the exact line, the concrete failure scenario, and a patch the developer can apply. The others are either too vague to act on or are process observations rather than security defects."
+        },
+        {
+          "id": "apx-t2-q03",
+          "type": "truefalse",
+          "session": "10-sast-dast-report",
+          "prompt": "A clean SAST and DAST run proves the application has no exploitable vulnerabilities.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Scanners have coverage limits: authentication flows, business logic, multi-step authorization, runtime configuration, and unknown bug classes can all be missed. A clean run supports a claim about what was tested, not a proof of absence."
+        },
+        {
+          "id": "apx-t2-q04",
+          "type": "single",
+          "session": "11-threat-model",
+          "prompt": "In STRIDE, which category covers a user editing a hidden form field to change the price?",
+          "options": ["Spoofing", "Tampering", "Repudiation", "Elevation of privilege"],
+          "answer": 1,
+          "explanation": "Editing data the server should control is tampering with data. Spoofing is impersonation, repudiation is denying an action, and elevation of privilege is gaining access or rights the subject should not have."
+        },
+        {
+          "id": "apx-t2-q05",
+          "type": "single",
+          "session": "12-asvs",
+          "prompt": "What makes an ASVS requirement verified?",
+          "options": [
+            "The team marked it as done in a spreadsheet",
+            "A scanner reports no issue for that chapter",
+            "A named requirement was tested and the evidence can be re-run by another reviewer",
+            "The application uses a framework that claims compliance"
+          ],
+          "answer": 2,
+          "explanation": "Verification is evidence tied to a specific requirement, with a reproducible test or artifact. A status field, a scanner's silence, and a framework claim are not evidence that the control exists and works."
+        },
+        {
+          "id": "apx-t2-q06",
+          "type": "single",
+          "session": "13-secure-sdlc",
+          "prompt": "Which is a real security gate rather than a security activity?",
+          "options": [
+            "A threat-model workshop",
+            "A CI check that blocks merge when a high-severity secret is detected",
+            "A quarterly security newsletter",
+            "A developer training video"
+          ],
+          "answer": 1,
+          "explanation": "A gate has a defined pass or fail condition and the authority to stop delivery. A workshop, newsletter, and video can improve security, but they do not by themselves prevent a bad change from shipping."
+        },
+        {
+          "id": "apx-t2-q07",
+          "type": "single",
+          "session": "14-architecture-review",
+          "prompt": "A review finds session tokens stored in localStorage and sent by JavaScript. What is the design-level fix?",
+          "options": [
+            "Rename the storage key",
+            "Move the session to an HttpOnly, Secure, SameSite cookie and keep the token out of script-readable storage",
+            "Minify the JavaScript",
+            "Add a client-side check that the token belongs to the user"
+          ],
+          "answer": 1,
+          "explanation": "Any token readable by JavaScript is exposed to XSS. An HttpOnly cookie removes that read path, Secure limits transport, and SameSite reduces cross-site sending. Renaming, minifying, and client-side checks do not change the boundary."
+        }
+      ]
+    },
+    {
+      "id": "apx-t3",
+      "kind": "test",
+      "title": "Module 3 — Modern surface and supply chain",
+      "weeks": ["week-5", "week-6"],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "apx-t3-q01",
+          "type": "single",
+          "session": "15-owasp-depth",
+          "prompt": "A lab finding maps to OWASP A01:2021 Broken Access Control. Which evidence best supports the category?",
+          "options": [
+            "The response lacks a security header",
+            "A standard user reads another user's record by changing an object id, with both accounts and the successful response captured",
+            "The app uses an old JavaScript library",
+            "The login page allows repeated attempts"
+          ],
+          "answer": 1,
+          "explanation": "A01 is about missing or ineffective authorization. The two-account proof shows a subject crossing an object boundary. Missing headers, an old library, and repeated login attempts belong to other categories or are not access-control evidence."
+        },
+        {
+          "id": "apx-t3-q02",
+          "type": "single",
+          "session": "16-business-logic",
+          "prompt": "A coupon can be applied twice when two requests arrive together. Which fix actually closes the race?",
+          "options": [
+            "Check coupon use in application code, then insert",
+            "Disable the coupon button after the first click",
+            "Enforce a unique constraint or atomic conditional update in the database transaction",
+            "Add a random delay before processing"
+          ],
+          "answer": 2,
+          "explanation": "A check-then-act sequence has a window between the check and the write. A unique constraint or an atomic conditional update makes the database reject the second use. Client-side disabling and random delays do not serialize the server-side operation."
+        },
+        {
+          "id": "apx-t3-q03",
+          "type": "multi",
+          "session": "17-graphql",
+          "prompt": "Which controls reduce GraphQL-specific risk? Select all that apply.",
+          "options": [
+            "Authorize every field and mutation server-side for the current subject",
+            "Enforce query depth or cost limits",
+            "Rely on introspection being disabled as the only control",
+            "Restrict production introspection and validate variables"
+          ],
+          "answer": [0, 1, 3],
+          "explanation": "Field-level authorization prevents horizontal and vertical access bugs, and depth or cost limits stop expensive or abusive queries. Restricting introspection reduces schema disclosure but is not a security boundary; clients can infer schema without it."
+        },
+        {
+          "id": "apx-t3-q04",
+          "type": "single",
+          "session": "18-client-side",
+          "prompt": "Which cookie setting keeps a session cookie out of document.cookie?",
+          "options": ["Secure", "HttpOnly", "SameSite=Strict", "Domain"],
+          "answer": 1,
+          "explanation": "HttpOnly tells the browser not to expose the cookie to JavaScript, removing the direct XSS theft path. Secure restricts transport, SameSite controls cross-site sending, and Domain widens where the cookie is sent."
+        },
+        {
+          "id": "apx-t3-q05",
+          "type": "single",
+          "session": "19-supply-chain",
+          "prompt": "What does a SLSA provenance attestation let a consumer check?",
+          "options": [
+            "That the source code has no bugs",
+            "That the artifact was produced by a particular build process from a particular source revision",
+            "That the artifact is the latest version",
+            "That all dependencies are patched"
+          ],
+          "answer": 1,
+          "explanation": "Provenance links an artifact digest to the build definition, builder, and source revision. It says nothing about bug freedom, freshness, or dependency patch level; those require separate evidence."
+        },
+        {
+          "id": "apx-t3-q06",
+          "type": "single",
+          "session": "20-dependency-risk",
+          "prompt": "A scanner flags a critical CVE in a library your app imports but never calls the vulnerable function. What is the right next step?",
+          "options": [
+            "Ignore every critical CVE automatically",
+            "Record the reachability evidence, keep the finding visible, and upgrade when practical",
+            "Delete the lockfile so the scanner stops",
+            "Suppress the rule for the whole repository"
+          ],
+          "answer": 1,
+          "explanation": "Reachability lowers urgency but does not make the package safe, because the call graph can change. Document the evidence, keep the finding tracked, and upgrade on a normal cadence. Deleting the lockfile or suppressing the rule hides real risk."
+        },
+        {
+          "id": "apx-t3-q07",
+          "type": "single",
+          "session": "21-cloud-app",
+          "prompt": "Which practice most directly stops SSRF from stealing instance credentials on a cloud host?",
+          "options": [
+            "Requiring IMDSv2-style session tokens and restricting egress from the application",
+            "Renaming the instance role",
+            "Encrypting the disk",
+            "Using a larger instance type"
+          ],
+          "answer": 0,
+          "explanation": "SSRF reaches the metadata endpoint from inside the host. A session-token requirement raises the bar, and egress restrictions limit where the request can go. Renaming, disk encryption, and instance size do not change the metadata path."
+        },
+        {
+          "id": "apx-t3-q08",
+          "type": "single",
+          "session": "22-secrets",
+          "prompt": "A live API key is committed to a public repository. What is the first response?",
+          "options": [
+            "Delete the commit and force-push",
+            "Revoke and rotate the key, then investigate use",
+            "Add the file to .gitignore",
+            "Open a ticket for next sprint"
+          ],
+          "answer": 1,
+          "explanation": "Assume the key is already copied. Revocation and rotation remove the attacker's access; investigation establishes impact. Deleting the commit does not remove forks, caches, or clones, and .gitignore only affects future commits."
+        },
+        {
+          "id": "apx-t3-q09",
+          "type": "truefalse",
+          "session": "23-code-review-depth",
+          "prompt": "A static analysis finding can be closed without reading the flagged code path because the rule is from a reputable vendor.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Rules have false positives and context-sensitive exceptions. Closing a finding requires reading the path, deciding whether the dangerous condition is reachable, and recording the evidence for the decision."
+        }
+      ]
+    },
+    {
+      "id": "apx-t4",
+      "kind": "test",
+      "title": "Module 4 — Assure and prove",
+      "weeks": ["week-7"],
+      "pass": 0.8,
+      "minutes": 20,
+      "attempts": 2,
+      "questions": [
+        {
+          "id": "apx-t4-q01",
+          "type": "single",
+          "session": "24-sast-dast",
+          "prompt": "What makes a DAST scan in CI trustworthy?",
+          "options": [
+            "It scans production to catch real traffic",
+            "It runs against an isolated, authorized target with a fixed scope and the results are triaged",
+            "It reports every possible issue with no suppressions",
+            "It uses the most expensive plan"
+          ],
+          "answer": 1,
+          "explanation": "A trustworthy scan has explicit authorization, a stable target, and a scope someone can reproduce. Production scanning without permission is unsafe, and reporting everything without triage turns the gate into noise."
+        },
+        {
+          "id": "apx-t4-q02",
+          "type": "single",
+          "session": "25-remediation",
+          "prompt": "What proves a regression test actually covers a fixed vulnerability?",
+          "options": [
+            "The test passes after the patch",
+            "The test fails on the vulnerable revision and passes on the patched one",
+            "The test has a descriptive name",
+            "The test is reviewed by two people"
+          ],
+          "answer": 1,
+          "explanation": "A test that only passes after the change may never have exercised the flaw. Running it against the vulnerable revision first shows that it detects the failure, and running it after shows the fix removed it."
+        },
+        {
+          "id": "apx-t4-q03",
+          "type": "multi",
+          "session": "26-security-champions",
+          "prompt": "Which elements make a security champions programme credible? Select all that apply.",
+          "options": [
+            "Explicit allocated time and a named owner",
+            "Training modules with exercises tied to the team's code",
+            "A leaderboard ranking developers by findings",
+            "A feedback loop where champions influence security requirements"
+          ],
+          "answer": [0, 1, 3],
+          "explanation": "Time, relevant practice, and influence make the role real. A leaderboard turns security into a competition, encourages gaming and concealment, and conflicts with a no-points, no-ranking learning culture."
+        },
+        {
+          "id": "apx-t4-q04",
+          "type": "single",
+          "session": "27-appsec-metrics",
+          "prompt": "Which pair best reports AppSec performance without rewarding concealment?",
+          "options": [
+            "Number of findings and number of scans",
+            "Mean time to remediate and escape rate, with severity distribution",
+            "Lines of code scanned and tool licence cost",
+            "Number of security emails sent and meetings held"
+          ],
+          "answer": 1,
+          "explanation": "Remediation speed and escaped vulnerabilities describe outcomes, and severity distribution prevents a mass of low findings from hiding critical ones. Raw finding counts reward noise, while activity counts measure motion rather than risk reduction."
+        },
+        {
+          "id": "apx-t4-q05",
+          "type": "single",
+          "session": "28-capstone",
+          "prompt": "Which evidence makes a capstone remediation defensible?",
+          "options": [
+            "A screenshot of a scanner dashboard",
+            "A failing regression test before the patch, a passing test after, and a reproducible finding",
+            "A statement that the fix follows best practice",
+            "A closed ticket"
+          ],
+          "answer": 1,
+          "explanation": "The defensible package connects a reproducible finding to a test that demonstrates the failure and then the fix. A dashboard, a best-practice claim, and a closed ticket are assertions without evidence."
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "apx-final",
+    "kind": "exam",
+    "title": "AppSec / Web — final",
+    "pass": 0.8,
+    "minutes": 70,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "apx-e01",
+        "type": "multi",
+        "session": "01-attack-surface",
+        "prompt": "Which details make an entry-point inventory useful for testing? Select all that apply.",
+        "options": [
+          "The method and parameters",
+          "The authentication requirement and data touched",
+          "The developer's name",
+          "Whether the request changes state"
+        ],
+        "answer": [0, 1, 3],
+        "explanation": "Method, parameters, auth requirement, data touched, and state change determine what can break and who can reach it. A developer name does not help prioritize or reproduce a test."
+      },
+      {
+        "id": "apx-e02",
+        "type": "short",
+        "session": "02-burp",
+        "prompt": "Which Burp Suite tool sends many payloads through one parameter and compares the responses? Answer with the tool name.",
+        "answer": "Intruder",
+        "aliases": ["burp intruder", "intruder tool"],
+        "explanation": "Intruder automates a request across a payload set, which is useful for fuzzing one parameter. Repeater is manual, and Scanner is a separate automated probe."
+      },
+      {
+        "id": "apx-e03",
+        "type": "single",
+        "session": "03-auth-session",
+        "prompt": "A password-reset token is derived from the current timestamp. Which fix addresses the root cause?",
+        "options": [
+          "Make the token longer by appending the user id",
+          "Generate a cryptographically random, single-use token with a short expiry and invalidate it after use",
+          "Email the token twice",
+          "Hide the token in the URL fragment"
+        ],
+        "answer": 1,
+        "explanation": "A predictable token can be guessed or replayed. Randomness, single use, short expiry, and invalidation remove the predictability and replay paths. Appending a user id and hiding the value do not add entropy."
+      },
+      {
+        "id": "apx-e04",
+        "type": "truefalse",
+        "session": "04-access-control",
+        "prompt": "An unguessable object identifier is an authorization control.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Unguessability makes enumeration harder but does not check whether the caller is allowed to act on the object. Authorization must compare the authenticated subject with the object's owner or policy on every request."
+      },
+      {
+        "id": "apx-e05",
+        "type": "single",
+        "session": "05-injection",
+        "prompt": "Which fix stops command injection when invoking a system utility with user input?",
+        "options": [
+          "Escape semicolons in the input",
+          "Pass an argument vector to an exec API that does not invoke a shell",
+          "Run the utility as root",
+          "Block the pipe character"
+        ],
+        "answer": 1,
+        "explanation": "An argument vector keeps the input as data and avoids shell parsing. Escaping and character blocklists are context-dependent, and running as root increases the impact of any bypass."
+      },
+      {
+        "id": "apx-e06",
+        "type": "multi",
+        "session": "06-ssrf-xxe",
+        "prompt": "Which controls reduce SSRF risk? Select all that apply.",
+        "options": [
+          "Allowlist destinations by scheme and host",
+          "Block link-local and metadata addresses at egress",
+          "Return the raw internal response to the user for debugging",
+          "Require authentication on internal services"
+        ],
+        "answer": [0, 1, 3],
+        "explanation": "An allowlist limits where the server can go, egress controls block metadata and link-local ranges, and internal authentication limits what a successful request can do. Returning the internal response gives the attacker the exfiltration channel."
+      },
+      {
+        "id": "apx-e07",
+        "type": "single",
+        "session": "07-deserialization-upload",
+        "prompt": "Which upload design is safest for user avatars?",
+        "options": [
+          "Store the original filename under the web root and serve by extension",
+          "Validate content, re-encode the image, store outside the web root with a random name, and serve with a safe content type",
+          "Block the .php extension only",
+          "Trust the browser's Content-Type header"
+        ],
+        "answer": 1,
+        "explanation": "Content validation plus re-encoding removes embedded payloads, a random name outside the web root prevents direct execution, and a safe served content type prevents the browser from interpreting the file. Extension blocklists and client headers are bypassable."
+      },
+      {
+        "id": "apx-e08",
+        "type": "single",
+        "session": "08-api-security",
+        "prompt": "Which API control stops a client from reading another tenant's object?",
+        "options": [
+          "Pagination",
+          "Object-level authorization derived from the authenticated subject",
+          "API versioning",
+          "A longer API key"
+        ],
+        "answer": 1,
+        "explanation": "The server must authorize each object against the caller's identity and tenant, both derived from trusted token claims. Pagination, versioning, and key length do not check ownership."
+      },
+      {
+        "id": "apx-e09",
+        "type": "truefalse",
+        "session": "09-code-review",
+        "prompt": "A code review finding should include the exact line and a concrete failure scenario, not only a rule name.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "The developer needs to see where the problem is and what an attacker can do with it. A rule name alone does not show reachability or justify a patch."
+      },
+      {
+        "id": "apx-e10",
+        "type": "multi",
+        "session": "10-sast-dast-report",
+        "prompt": "Which statements belong in a scan report's coverage section? Select all that apply.",
+        "options": [
+          "Targets and authentication used",
+          "Rules or scan profile and exclusions",
+          "A guarantee that no bugs remain",
+          "What was not tested"
+        ],
+        "answer": [0, 1, 3],
+        "explanation": "Coverage states what was scanned, how, and what was excluded so a reader can judge the result. No scanner can guarantee the absence of bugs, so that claim does not belong in an honest report."
+      },
+      {
+        "id": "apx-e11",
+        "type": "single",
+        "session": "11-threat-model",
+        "prompt": "What is a trust boundary in a data-flow diagram?",
+        "options": [
+          "Any line between two services",
+          "A point where data crosses between components with different privilege or trust",
+          "The outer edge of the network diagram",
+          "A database table"
+        ],
+        "answer": 1,
+        "explanation": "A trust boundary marks a change in who controls or can affect the data, such as browser to server or app to database. Not every service line is a boundary, the network edge is only one example, and a table is a store rather than a crossing."
+      },
+      {
+        "id": "apx-e12",
+        "type": "short",
+        "session": "12-asvs",
+        "prompt": "Which ASVS level is the usual baseline for applications handling sensitive data? Answer with the level number.",
+        "answer": "2",
+        "aliases": ["level 2", "l2", "asvs level 2"],
+        "explanation": "Level 2 is the standard target for applications with sensitive data, while Level 3 adds defense in depth for critical systems. Level 1 is the minimum baseline for low-risk applications."
+      },
+      {
+        "id": "apx-e13",
+        "type": "single",
+        "session": "13-secure-sdlc",
+        "prompt": "A security requirement is only enforceable when it has what?",
+        "options": [
+          "A memorable slogan",
+          "A verification method and an owner",
+          "A mention in onboarding",
+          "A yearly review"
+        ],
+        "answer": 1,
+        "explanation": "Enforcement requires a check that can pass or fail and someone accountable for the result. Slogans, onboarding mentions, and annual reviews may raise awareness but do not gate delivery."
+      },
+      {
+        "id": "apx-e14",
+        "type": "multi",
+        "session": "14-architecture-review",
+        "prompt": "Which questions belong in an architecture security review? Select all that apply.",
+        "options": [
+          "Where are the trust boundaries and who crosses them?",
+          "How are authentication and authorization decisions made?",
+          "Which JavaScript framework is trendiest?",
+          "What sensitive data is stored, where, and for how long?"
+        ],
+        "answer": [0, 1, 3],
+        "explanation": "Trust boundaries, identity decisions, and data classification determine the attack surface and the impact of failure. Framework fashion is not a security property."
+      },
+      {
+        "id": "apx-e15",
+        "type": "single",
+        "session": "15-owasp-depth",
+        "prompt": "A finding shows user input concatenated into an SQL string. Which category and fix layer are correct?",
+        "options": [
+          "A03 Injection; parameterise the query at the data-access layer",
+          "A01 Broken Access Control; add a role check in the UI",
+          "A05 Security Misconfiguration; disable error pages",
+          "A07 Identification and Authentication Failures; lengthen the password policy"
+        ],
+        "answer": 0,
+        "explanation": "Concatenating input into SQL is injection. The fix belongs where the query is built, using parameters so data cannot alter the statement. The other categories address different failures."
+      },
+      {
+        "id": "apx-e16",
+        "type": "single",
+        "session": "16-business-logic",
+        "prompt": "A price is recalculated on the client and trusted by the server. Which fix restores the invariant?",
+        "options": [
+          "Obfuscate the price field",
+          "Recalculate the price from server-side product data and reject mismatches",
+          "Add a CAPTCHA",
+          "Log the client price"
+        ],
+        "answer": 1,
+        "explanation": "The server must derive the price from data it controls and reject a client value that disagrees. Obfuscation is reversible, a CAPTCHA does not fix trust in the value, and logging records the loss rather than preventing it."
+      },
+      {
+        "id": "apx-e17",
+        "type": "truefalse",
+        "session": "17-graphql",
+        "prompt": "Disabling introspection is enough to secure a GraphQL endpoint.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Introspection disclosure is only one risk. Field-level authorization, query cost limits, input validation, and rate limiting are still required, and a client can infer much of a schema without introspection."
+      },
+      {
+        "id": "apx-e18",
+        "type": "single",
+        "session": "18-client-side",
+        "prompt": "Which header instructs the browser to restrict sources for scripts and styles?",
+        "options": ["Content-Security-Policy", "X-Frame-Options", "Referrer-Policy", "Permissions-Policy"],
+        "answer": 0,
+        "explanation": "Content-Security-Policy declares which origins and inline forms are allowed for scripts, styles, and other resources. X-Frame-Options controls framing, Referrer-Policy controls referrer leakage, and Permissions-Policy controls feature access."
+      },
+      {
+        "id": "apx-e19",
+        "type": "short",
+        "session": "19-supply-chain",
+        "prompt": "What does the acronym SBOM stand for? Answer with the expanded name.",
+        "answer": "Software Bill of Materials",
+        "aliases": ["software bill of materials", "sbom"],
+        "explanation": "An SBOM is a machine-readable inventory of the components and dependencies in a software artifact. It supports vulnerability matching and license and provenance checks."
+      },
+      {
+        "id": "apx-e20",
+        "type": "single",
+        "session": "20-dependency-risk",
+        "prompt": "Which practice makes a dependency install reproducible and tamper-evident?",
+        "options": [
+          "Using latest for every package",
+          "Committing a lockfile with integrity hashes and installing from it",
+          "Disabling the lockfile in CI",
+          "Installing globally as root"
+        ],
+        "answer": 1,
+        "explanation": "A lockfile pins exact versions and, with integrity hashes, detects a substituted package. latest drifts, disabling the lockfile removes the pin, and global root installs widen both drift and impact."
+      },
+      {
+        "id": "apx-e21",
+        "type": "multi",
+        "session": "21-cloud-app",
+        "prompt": "Which are least-privilege storage controls? Select all that apply.",
+        "options": [
+          "Deny public access at the bucket level",
+          "Scope the role to the required prefix and actions",
+          "Grant wildcard permissions to simplify debugging",
+          "Expire presigned URLs"
+        ],
+        "answer": [0, 1, 3],
+        "explanation": "Public-access denial, prefix-scoped permissions, and short-lived presigned URLs limit who can reach what and for how long. Wildcard permissions are the opposite of least privilege."
+      },
+      {
+        "id": "apx-e22",
+        "type": "single",
+        "session": "22-secrets",
+        "prompt": "Which storage location is appropriate for an application secret in production?",
+        "options": [
+          "A committed .env file",
+          "A secret manager or runtime-injected value with restricted read access",
+          "The frontend JavaScript bundle",
+          "A comment in the deployment YAML"
+        ],
+        "answer": 1,
+        "explanation": "Production secrets belong in a controlled store with narrow read access and an audit trail, injected at runtime. Committed files, browser bundles, and comments are all readable by people and systems that should not have the value."
+      },
+      {
+        "id": "apx-e23",
+        "type": "multi",
+        "session": "23-code-review-depth",
+        "prompt": "Which are signs a code review is covering security, not just style? Select all that apply.",
+        "options": [
+          "Authorization checks are traced on every new route",
+          "Input is followed to its sink and the sink is examined",
+          "Only formatting changes are discussed",
+          "Dependency and configuration changes are reviewed"
+        ],
+        "answer": [0, 1, 3],
+        "explanation": "Security review follows data and trust decisions across routes, sinks, dependencies, and configuration. A review limited to formatting misses the paths where vulnerabilities live."
+      },
+      {
+        "id": "apx-e24",
+        "type": "single",
+        "session": "24-sast-dast",
+        "prompt": "What is the main limitation of SAST?",
+        "options": [
+          "It cannot read source code",
+          "It sees code patterns but not runtime configuration, authentication flows, or business logic",
+          "It only works on compiled binaries",
+          "It always has no false positives"
+        ],
+        "answer": 1,
+        "explanation": "SAST reasons over source and therefore misses deployed configuration, multi-step flows, and semantic business rules. It also produces false positives, so findings need triage rather than blind acceptance."
+      },
+      {
+        "id": "apx-e25",
+        "type": "truefalse",
+        "session": "25-remediation",
+        "prompt": "A patch is complete when the vulnerable line is changed, even if no test reproduces the original failure.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Without a test that fails on the vulnerable revision, there is no evidence the patch addresses the reported path or that a later change will not reintroduce it. The regression test is part of the fix."
+      },
+      {
+        "id": "apx-e26",
+        "type": "short",
+        "session": "26-security-champions",
+        "prompt": "Name the programme role that embeds security practice in a product team and acts as a first security reviewer. Answer with the role name.",
+        "answer": "security champion",
+        "aliases": ["champion", "security champions"],
+        "explanation": "A security champion is a team member who carries security knowledge into daily work, reviews changes early, and escalates to the security team. The role needs allocated time and support, not just a title."
+      },
+      {
+        "id": "apx-e27",
+        "type": "single",
+        "session": "27-appsec-metrics",
+        "prompt": "Which metric best captures whether vulnerabilities are found before release?",
+        "options": [
+          "Number of scans run",
+          "Escape rate, the share of confirmed issues found after release",
+          "Lines of code",
+          "Number of security tools licensed"
+        ],
+        "answer": 1,
+        "explanation": "Escape rate measures defects that reached production relative to confirmed issues, which is an outcome. Scan counts, line counts, and licence counts measure activity or inventory, not whether the process caught real problems."
+      },
+      {
+        "id": "apx-e28",
+        "type": "multi",
+        "session": "28-capstone",
+        "prompt": "Which artifacts belong in a capstone assessment package? Select all that apply.",
+        "options": [
+          "A scope and authorization statement",
+          "Reproducible findings with evidence",
+          "Patches and regression tests for selected findings",
+          "A claim that no risk remains"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "A complete package states the authorized scope, proves the findings, and shows remediation with tests. Claiming that no risk remains is not credible; the report must state residual risk and any rejected findings."
+      }
+    ]
+  }
+}

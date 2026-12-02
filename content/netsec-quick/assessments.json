@@ -1,0 +1,590 @@
+{
+  "checks": [
+    {
+      "id": "netq-01-check",
+      "session": "01-packets",
+      "after": "the-idea",
+      "title": "Check: what a filter can prove",
+      "questions": [
+        {
+          "id": "netq-01-q1",
+          "type": "single",
+          "session": "01-packets",
+          "prompt": "A capture was taken with the capture filter `tcp port 443`. Which claim can this file never support?",
+          "options": [
+            "That a connection to port 443 carried bytes",
+            "That the client resolved a hostname before connecting",
+            "That the server responded on port 443",
+            "That more than one connection was attempted"
+          ],
+          "answer": 1,
+          "explanation": "A capture filter decides what is written to the file. DNS runs on port 53, so those frames were dropped before the file existed and no display filter can recover them. The other three claims are visible in the TCP frames that were kept."
+        },
+        {
+          "id": "netq-01-q2",
+          "type": "truefalse",
+          "session": "01-packets",
+          "prompt": "The display filter `http` matches HTTP traffic on any TCP port.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "The HTTP dissector is selected by port and heuristics. HTTP on 8081 usually appears as `tcp`, so an empty `http` result means you looked at the ports Wireshark dissects as HTTP, not that no HTTP exists."
+        }
+      ]
+    },
+    {
+      "id": "netq-02-check",
+      "session": "02-ids",
+      "after": "the-idea",
+      "title": "Check: base rates and blind spots",
+      "questions": [
+        {
+          "id": "netq-02-q1",
+          "type": "single",
+          "session": "02-ids",
+          "prompt": "A rule has a 0.1% false-positive rate. It runs over 100,000 connections, exactly one of which is malicious. What should you expect?",
+          "options": [
+            "About one alert, which is the true positive",
+            "About 100 false alerts around the one true alert",
+            "No alerts, because the rule is specific",
+            "About 1,000 false alerts"
+          ],
+          "answer": 1,
+          "explanation": "0.1% of 100,000 is 100, and the single malicious connection adds at most one true alert. The base rate, not the rule's intent, decides how much of the queue is noise."
+        },
+        {
+          "id": "netq-02-q2",
+          "type": "truefalse",
+          "session": "02-ids",
+          "prompt": "If a signature never fires on your capture, the behaviour did not occur.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A sensor sees one link, one direction, and one reassembly policy. Asymmetric routing, encapsulation, encrypted payloads, and offload can all hide traffic that did occur, so a quiet rule is a statement about the sensor."
+        }
+      ]
+    },
+    {
+      "id": "netq-03-check",
+      "session": "03-firewall",
+      "after": "the-idea",
+      "title": "Check: order, state, and default deny",
+      "questions": [
+        {
+          "id": "netq-03-q1",
+          "type": "single",
+          "session": "03-firewall",
+          "prompt": "A chain has `policy drop`, then `tcp dport 1-1024 accept` above `tcp dport 23 drop`. What happens to a Telnet packet?",
+          "options": [
+            "It is dropped, because the specific rule comes later",
+            "It is accepted, because the first matching verdict wins",
+            "It is rejected by the policy",
+            "The ruleset fails to load because accept and drop conflict"
+          ],
+          "answer": 1,
+          "explanation": "In nftables the first rule that returns a verdict ends evaluation, so the broad accept on ports 1-1024 matches first and the later drop is unreachable. The policy only applies when nothing matched."
+        },
+        {
+          "id": "netq-03-q2",
+          "type": "truefalse",
+          "session": "03-firewall",
+          "prompt": "A single `ct state established,related accept` rule lets replies to an allowed outbound connection back in without a rule for the ephemeral port.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "Connection tracking marks the reply as established, so one rule covers return traffic. That is exactly why `ct state new accept` in the same position would quietly turn default deny into allow-all."
+        }
+      ]
+    },
+    {
+      "id": "netq-04-check",
+      "session": "04-dns-http",
+      "after": "the-idea",
+      "title": "Check: measuring shape",
+      "questions": [
+        {
+          "id": "netq-04-q1",
+          "type": "single",
+          "session": "04-dns-http",
+          "prompt": "Which measurement most usefully separates DNS tunnelling from a CDN that generates many names?",
+          "options": [
+            "Total DNS packets in the capture",
+            "Distinct names per parent domain per minute, with label length and response size",
+            "The number of queries using UDP",
+            "Whether the resolver is on the local network"
+          ],
+          "answer": 1,
+          "explanation": "A CDN and a tunnel both produce many names, so volume alone does not separate them. The ratio of unique names to one parent, combined with label length and the size asymmetry of answers, is what distinguishes encoding from ordinary rotation."
+        },
+        {
+          "id": "netq-04-q2",
+          "type": "truefalse",
+          "session": "04-dns-http",
+          "prompt": "Counting `dns.qry.name` counts resolutions, not questions.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "`dns.qry.name` appears in the query frame. The answer is a separate frame, so counting questions tells you what was asked, never what was returned. Pair query and response by `dns.id`."
+        }
+      ]
+    },
+    {
+      "id": "netq-05-check",
+      "session": "05-tls",
+      "after": "the-idea",
+      "title": "Check: what metadata supports",
+      "questions": [
+        {
+          "id": "netq-05-q1",
+          "type": "single",
+          "session": "05-tls",
+          "prompt": "Two different programs on the same host produce identical JA3 hashes. What does that support?",
+          "options": [
+            "The same operator controls both programs",
+            "Both use the same TLS library and configuration",
+            "Both programs are malware",
+            "Both connected to the same server"
+          ],
+          "answer": 1,
+          "explanation": "JA3 hashes the offered version, ciphers, extensions, curves, and point formats, which are properties of the TLS stack. It says nothing about intent, operator, or destination."
+        },
+        {
+          "id": "netq-05-q2",
+          "type": "truefalse",
+          "session": "05-tls",
+          "prompt": "A certificate that is expired today was necessarily invalid when a capture was taken last month.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Validity must be checked against the capture timestamp, not the current date. A certificate that expired since the capture was valid at the time of the traffic, and calling it expired misstates the evidence."
+        }
+      ]
+    },
+    {
+      "id": "netq-06-check",
+      "session": "06-triage",
+      "after": "the-idea",
+      "title": "Check: dispositions and evidence",
+      "questions": [
+        {
+          "id": "netq-06-q1",
+          "type": "single",
+          "session": "06-triage",
+          "prompt": "A rule fired, the behaviour really happened, and it was expected maintenance. Which disposition is correct?",
+          "options": [
+            "False positive, because the alert was not actionable",
+            "Benign true positive, because the behaviour was real and expected",
+            "True positive, because the rule was accurate",
+            "Inconclusive, because intent is unknown"
+          ],
+          "answer": 1,
+          "explanation": "A false positive means the behaviour did not happen. Here it did, and it was expected, so the rule is noisy rather than wrong — which is a different fix: tune or allowlist, do not report a detection failure."
+        },
+        {
+          "id": "netq-06-q2",
+          "type": "single",
+          "session": "06-triage",
+          "prompt": "What makes a triage record reproducible by a peer?",
+          "options": [
+            "A screenshot of the packet detail pane",
+            "The capture hash, the exact command, and the frame numbers",
+            "A confidence rating and a ticket link",
+            "A prose summary of what you concluded"
+          ],
+          "answer": 1,
+          "explanation": "A peer needs the same bytes and the same query to reach the same frames. Screenshots and summaries cannot be rerun, so they document an opinion rather than evidence."
+        }
+      ]
+    },
+    {
+      "id": "netq-07-check",
+      "session": "07-zeek-suricata",
+      "after": "the-idea",
+      "title": "Check: two sensors, two units",
+      "questions": [
+        {
+          "id": "netq-07-q1",
+          "type": "single",
+          "session": "07-zeek-suricata",
+          "prompt": "Zeek logs 9 connections, Suricata reports 12 alerts, and Wireshark counts 3,000 frames for the same capture. What explains the difference?",
+          "options": [
+            "Two of the tools are configured incorrectly",
+            "They count different units: connections, events, and frames",
+            "Suricata duplicates every alert",
+            "Zeek drops packets under load"
+          ],
+          "answer": 1,
+          "explanation": "A single connection can produce one Zeek row, several Suricata events, and hundreds of frames. Comparing totals without naming the unit is a category error, not a measurement disagreement."
+        },
+        {
+          "id": "netq-07-q2",
+          "type": "truefalse",
+          "session": "07-zeek-suricata",
+          "prompt": "`flow:established,to_server` restricts a Suricata rule to client-to-server traffic in an established session.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "The direction keyword scopes the rule to the initiating side of an established flow. Dropping it can make an inline rule match server responses and block the wrong direction."
+        }
+      ]
+    },
+    {
+      "id": "netq-08-check",
+      "session": "08-pcap",
+      "after": "the-idea",
+      "title": "Check: evidence from objects and flows",
+      "questions": [
+        {
+          "id": "netq-08-q1",
+          "type": "single",
+          "session": "08-pcap",
+          "prompt": "You carve an executable out of an HTTP stream and hash it. What have you proved?",
+          "options": [
+            "The file ran on the host",
+            "The bytes were transferred over the network",
+            "The file was malicious",
+            "The host stored the file on disk"
+          ],
+          "answer": 1,
+          "explanation": "Reassembly proves delivery, not execution or storage. Saying otherwise is the most common overclaim in a PCAP report, and it is easily disproved by the absence of any host evidence."
+        },
+        {
+          "id": "netq-08-q2",
+          "type": "truefalse",
+          "session": "08-pcap",
+          "prompt": "A file carved from a stream that was cut off mid-transfer hashes the same as the original file.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A truncated object is a different byte sequence, so its hash matches nothing. That mismatch is a signal that the capture ended or packets were lost, not that the file is unique."
+        }
+      ]
+    },
+    {
+      "id": "netq-09-check",
+      "session": "09-soc-metrics",
+      "after": "the-idea",
+      "title": "Check: definitions decide the number",
+      "questions": [
+        {
+          "id": "netq-09-q1",
+          "type": "single",
+          "session": "09-soc-metrics",
+          "prompt": "Which start event makes MTTD defensible?",
+          "options": [
+            "When the analyst opened the ticket",
+            "The first observable evidence in telemetry",
+            "When the alert was acknowledged",
+            "When the incident was contained"
+          ],
+          "answer": 1,
+          "explanation": "Detection time is measured from when the evidence first existed in the data, to when the alert existed. Starting at ticket opening hides the queue delay and flatters the sensor."
+        },
+        {
+          "id": "netq-09-q2",
+          "type": "single",
+          "session": "09-soc-metrics",
+          "prompt": "What does excluding still-open incidents from MTTR do?",
+          "options": [
+            "It makes the metric more conservative",
+            "It improves the number by removing the slowest cases",
+            "It has no effect if the sample is large",
+            "It corrects for clock skew"
+          ],
+          "answer": 1,
+          "explanation": "Unresolved incidents are exactly the long ones. Dropping them is survivorship bias: the average falls while the estate is no safer, and the exclusion is usually invisible in the slide."
+        }
+      ]
+    },
+    {
+      "id": "netq-10-check",
+      "session": "10-capstone",
+      "after": "the-idea",
+      "title": "Check: testing a detection",
+      "questions": [
+        {
+          "id": "netq-10-q1",
+          "type": "single",
+          "session": "10-capstone",
+          "prompt": "Your detection matches the sample capture and returns nothing on one benign capture. What is the next test?",
+          "options": [
+            "Ship it, since it has no false positives",
+            "Run it on a second benign capture and on a mutated version of the malicious traffic",
+            "Lower the threshold until it matches more often",
+            "Convert it to an IPS rule and block on it"
+          ],
+          "answer": 1,
+          "explanation": "One negative sample measures almost nothing. A second benign capture tests generalisation, and mutating the malicious traffic shows whether the rule learned the behaviour or memorised the sample."
+        },
+        {
+          "id": "netq-10-q2",
+          "type": "truefalse",
+          "session": "10-capstone",
+          "prompt": "A shared JA3 hash is enough to attribute two intrusions to the same operator.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A JA3 identifies a TLS stack and configuration, which thousands of unrelated systems share. It supports a tooling link at low confidence, never attribution to a person or group."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "netq-final",
+    "kind": "exam",
+    "title": "Network Security Quick — final",
+    "pass": 0.8,
+    "minutes": 30,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "netq-e01",
+        "type": "single",
+        "session": "01-packets",
+        "prompt": "You need to prove that a host sent a specific payload. Which filter gives the strongest evidence?",
+        "options": [
+          "`tcp.port == 443` on the whole capture",
+          "A stream filter plus the frame number where the payload bytes appear",
+          "`ip.addr == 10.0.0.5`",
+          "The protocol hierarchy statistics"
+        ],
+        "answer": 1,
+        "explanation": "The claim is about specific bytes, so the evidence must point at the frame carrying them, with the stream to show context. Port and host filters only narrow the file."
+      },
+      {
+        "id": "netq-e02",
+        "type": "single",
+        "session": "01-packets",
+        "prompt": "Why does `tcp.analysis.retransmission` require care in a report?",
+        "options": [
+          "It is calculated by Wireshark, not a field on the wire",
+          "It only works on IPv6",
+          "It hides SYN packets",
+          "It requires decryption"
+        ],
+        "answer": 0,
+        "explanation": "Wireshark infers retransmissions from sequence numbers and timing. That inference is usually right, but it is analysis, not captured fact, and the report should label it as such."
+      },
+      {
+        "id": "netq-e03",
+        "type": "single",
+        "session": "02-ids",
+        "prompt": "Which placement sees process and user context that a network sensor cannot?",
+        "options": [
+          "A SPAN port on the core switch",
+          "A network TAP",
+          "A host agent",
+          "An inline IPS"
+        ],
+        "answer": 2,
+        "explanation": "Process, user, and file context live on the endpoint. Network positions see packets, which can show a connection but not which binary opened it."
+      },
+      {
+        "id": "netq-e04",
+        "type": "truefalse",
+        "session": "02-ids",
+        "prompt": "An IPS deployed inline with a default-drop policy can cause an outage when a signature is wrong.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "An inline device that drops is part of the availability path. A false positive is no longer a noisy alert but a business outage, which is why IPS rules need stricter testing than IDS rules."
+      },
+      {
+        "id": "netq-e05",
+        "type": "single",
+        "session": "03-firewall",
+        "prompt": "What does default deny require of every allow rule?",
+        "options": [
+          "A direction, an owner, and a reason",
+          "A comment and a ticket number only",
+          "A matching drop rule",
+          "A rate limit"
+        ],
+        "answer": 0,
+        "explanation": "The policy is the set of exceptions, so each one needs a direction to constrain it, an owner to justify it, and a reason to survive review. Without all three the rule is unowned debt."
+      },
+      {
+        "id": "netq-e06",
+        "type": "single",
+        "session": "03-firewall",
+        "prompt": "A host with a working IPv4 stack fails randomly over IPv6 after a strict ruleset is applied. What is the most likely cause?",
+        "options": [
+          "The DNS resolver is down",
+          "ICMPv6 neighbour discovery or path MTU discovery is dropped",
+          "The host has no IPv6 address",
+          "TCP timestamps are blocked"
+        ],
+        "answer": 1,
+        "explanation": "IPv6 depends on ICMPv6 for neighbour discovery, router advertisement, and path MTU discovery. Dropping the whole protocol produces failures that look like application bugs."
+      },
+      {
+        "id": "netq-e07",
+        "type": "single",
+        "session": "04-dns-http",
+        "prompt": "A host makes 800 DNS queries in a minute, almost all unique names under one parent, with 50-character labels. What is the best next step?",
+        "options": [
+          "Declare a tunnel and block the domain",
+          "Check the answer sizes and whether a legitimate service uses that naming pattern",
+          "Ignore it, because DNS is always noisy",
+          "Block all TXT records"
+        ],
+        "answer": 1,
+        "explanation": "The pattern is consistent with tunnelling and with some telemetry and CDN designs. Answer size, record type, and the service owning the parent domain separate the stories before anyone blocks anything."
+      },
+      {
+        "id": "netq-e08",
+        "type": "truefalse",
+        "session": "04-dns-http",
+        "prompt": "A missing `Host` header is strong evidence of malicious HTTP.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "HTTP/1.0 requests legitimately omit Host, and some libraries do too. It is a hypothesis worth checking against the client and the destination, not a verdict."
+      },
+      {
+        "id": "netq-e09",
+        "type": "single",
+        "session": "05-tls",
+        "prompt": "Which fact can you still read from a TLS 1.3 capture without keys?",
+        "options": [
+          "The requested server name, unless ECH is used",
+          "The HTTP body",
+          "The client certificate private key",
+          "The session cookies"
+        ],
+        "answer": 0,
+        "explanation": "The ClientHello, including SNI, is plaintext unless Encrypted Client Hello is in use. Payloads and the certificate are encrypted in TLS 1.3, so most content is unavailable."
+      },
+      {
+        "id": "netq-e10",
+        "type": "single",
+        "session": "05-tls",
+        "prompt": "You see a certificate with a subject CN that differs from the SNI. What should you check?",
+        "options": [
+          "Nothing, CN is authoritative",
+          "The SAN entries and the validity window at capture time",
+          "The client's JA3",
+          "The TCP window size"
+        ],
+        "answer": 1,
+        "explanation": "Modern clients validate the SAN, not the legacy CN, so a CN mismatch may be irrelevant or may indicate a misissued certificate. The SAN and the dated validity window settle which."
+      },
+      {
+        "id": "netq-e11",
+        "type": "single",
+        "session": "06-triage",
+        "prompt": "Which alert is a true false positive?",
+        "options": [
+          "A backup job triggered a rule for bulk transfer",
+          "A rule fired on a flow that never existed because the sensor mis-parsed a packet",
+          "A scanner you ran triggered a scan rule",
+          "A user logged in from a new country while travelling"
+        ],
+        "answer": 1,
+        "explanation": "A false positive requires that the behaviour did not happen. The other three are real behaviours that were expected, which makes them benign true positives and a tuning problem, not a detection failure."
+      },
+      {
+        "id": "netq-e12",
+        "type": "truefalse",
+        "session": "06-triage",
+        "prompt": "Escalating an alert you cannot resolve is a failure of triage.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Escalation with a specific open question is the correct outcome when the available data cannot separate the stories. Guessing to close the ticket is the failure."
+      },
+      {
+        "id": "netq-e13",
+        "type": "single",
+        "session": "07-zeek-suricata",
+        "prompt": "Which Zeek field links `conn.log` to `dns.log` and `http.log` for the same connection?",
+        "options": ["`flow_id`", "`uid`", "`community_id`", "`tx_id`"],
+        "answer": 1,
+        "explanation": "Zeek assigns a `uid` per connection and writes it into every log derived from that connection. `flow_id` is Suricata's join key, and `tx_id` numbers transactions within a connection."
+      },
+      {
+        "id": "netq-e14",
+        "type": "single",
+        "session": "07-zeek-suricata",
+        "prompt": "A replayed capture produces almost no Suricata alerts, while Wireshark shows the traffic. What is the first thing to check?",
+        "options": [
+          "The rule sid range",
+          "Checksum validation, for example with `-k none`",
+          "The colour scheme",
+          "The DNS resolver configuration"
+        ],
+        "answer": 1,
+        "explanation": "Captures taken on a host with checksum offload carry incomplete checksums. Suricata can discard those packets during validation, so replaying needs checksum validation relaxed."
+      },
+      {
+        "id": "netq-e15",
+        "type": "single",
+        "session": "08-pcap",
+        "prompt": "Which artefact makes a timeline row checkable by someone else?",
+        "options": [
+          "A human-readable description",
+          "The frame number and a UTC timestamp",
+          "The protocol name",
+          "The byte count"
+        ],
+        "answer": 1,
+        "explanation": "The frame number reopens the exact evidence and the UTC timestamp places it in a sequence others can align with their own logs. Descriptions vary; frame numbers do not."
+      },
+      {
+        "id": "netq-e16",
+        "type": "truefalse",
+        "session": "08-pcap",
+        "prompt": "A flow with outbound bytes and zero inbound bytes is consistent with a blocked or unanswered connection.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "No reply means either the packets never arrived, the reply was blocked, or the service was not listening. The capture cannot say which, but the asymmetry itself is evidence worth reporting."
+      },
+      {
+        "id": "netq-e17",
+        "type": "single",
+        "session": "09-soc-metrics",
+        "prompt": "Why report the 90th percentile next to the median?",
+        "options": [
+          "It is easier to compute",
+          "The tail is what users experience, and the median hides it",
+          "It removes outliers from the dataset",
+          "It matches the NIST definition of MTTD"
+        ],
+        "answer": 1,
+        "explanation": "A median of ten minutes can coexist with a tenth of incidents taking a day. The percentile shows the tail without letting one outlier define the whole number."
+      },
+      {
+        "id": "netq-e18",
+        "type": "single",
+        "session": "09-soc-metrics",
+        "prompt": "A report shows a false-positive rate with no counts. What is the main risk?",
+        "options": [
+          "The number is too precise",
+          "The denominator can be redefined later, changing the metric without changing reality",
+          "It violates retention policy",
+          "The rate cannot be compared across teams"
+        ],
+        "answer": 1,
+        "explanation": "Rates are only meaningful with their numerator and denominator visible. Without them, moving benign true positives in or out of the false-positive bucket changes the headline while the queue is identical."
+      },
+      {
+        "id": "netq-e19",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "Which limitation belongs in every PCAP investigation report?",
+        "options": [
+          "The tool version used",
+          "What the capture cannot prove, such as execution or activity after it ended",
+          "The analyst's confidence in the tools",
+          "The size of the file"
+        ],
+        "answer": 1,
+        "explanation": "A capture is a window on one link for one period. Stating what falls outside it — host actions, encrypted content, later traffic — is what keeps the report's claims inside the evidence."
+      },
+      {
+        "id": "netq-e20",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "Your Sigma rule and your `tshark` test encode the same logic. What must the report say about them?",
+        "options": [
+          "That Sigma compiles to a tshark filter automatically",
+          "That they are kept in step by hand, so the test covers the description rather than proving equivalence",
+          "That the tshark test is unnecessary once Sigma validates",
+          "That the rule only works on Zeek logs"
+        ],
+        "answer": 1,
+        "explanation": "Sigma is a portable description and the tshark predicate is a separate implementation of the same idea. Nothing enforces equivalence, so the report must say the test exercises the predicate, not the rule as deployed."
+      }
+    ]
+  }
+}

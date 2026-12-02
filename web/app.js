@@ -192,6 +192,7 @@ function parseHash() {
     return r;
   }
   if (p[0] === "roadmaps") return { ...r, name: "roadmaps" };
+  if (p[0] === "tracks") return { ...r, name: "tracks" };
   if (p[0] === "r" && p[1]) return { ...r, name: "roadmap", id: Number(p[1]) };
   if (p[0] === "stats") return { ...r, name: "stats" };
   if (p[0] === "settings") return { ...r, name: "settings" };
@@ -237,6 +238,7 @@ async function route() {
       case "notes":
       case "note": await viewNotes(r); break;
       case "roadmaps": await viewRoadmaps(); break;
+      case "tracks": await viewTracks(); break;
       case "roadmap": await viewRoadmap(r.id); break;
       case "stats": await viewStats(); break;
       case "settings": await viewSettings(); break;
@@ -318,6 +320,7 @@ function renderSidebar() {
       </div>
     </nav>
     <div class="side-foot">
+      <a class="side-link" href="#/tracks" ${r.name === "tracks" ? 'aria-current="page"' : ""}>${icon("loop", "sm")} Tracks</a>
       <a class="side-link" href="#/stats" ${r.name === "stats" ? 'aria-current="page"' : ""}>${icon("chart", "sm")} Stats</a>
       <a class="side-link" href="#/notes" ${r.name === "notes" || r.name === "note" ? 'aria-current="page"' : ""}>${icon("book", "sm")} Notes</a>
       <a class="side-link" href="#/settings" aria-label="Settings" ${r.name === "settings" ? 'aria-current="page"' : ""}>${icon("menu", "sm")}</a>
@@ -360,6 +363,8 @@ function renderTopbar() {
     crumbs = `<span class="here">Notes</span>`;
   } else if (r.name === "roadmaps") {
     crumbs = `<span class="here">Roadmaps</span>`;
+  } else if (r.name === "tracks") {
+    crumbs = `<span class="here">Tracks</span>`;
   } else if (r.name === "roadmap" && rm) {
     crumbs = `<a href="#/roadmaps">Roadmaps</a><span class="sep">/</span><span class="here">${esc(rm.title)}</span>`;
   } else if (r.name === "stats") {
@@ -2384,6 +2389,61 @@ function editNode(r, id, reload) {
   });
 }
 
+/* ---------------------------------------------------------------- tracks */
+function viewTracks() {
+  const tracks = S.boot.tracks || [];
+  if (!tracks.length) {
+    view().innerHTML = emptyState("No tracks yet", "content/tracks.yaml declares one quick and one deep course per track.", "");
+    return;
+  }
+  const order = ["Foundations", "Software and systems", "Linux and operations", "Security", "Embedded"];
+  const schools = [...order, ...new Set(tracks.map((t) => t.school).filter((s) => s && !order.includes(s)))];
+  const missing = (track, variant) => String((track.missing || {})[variant] || "").trim();
+
+  const cell = (track, variant) => {
+    const slug = track[variant] || "";
+    const c = courseBySlug(slug);
+    if (!c) {
+      const reason = missing(track, variant) || "Not authored yet.";
+      return `<div class="pair-cell card missing">
+        <div class="row"><span class="chip">${variant}</span><span class="chip draft">planned</span></div>
+        <strong>Not authored</strong>
+        <span class="sub">${esc(reason)}</span>
+      </div>`;
+    }
+    const p = pct(c.totals.done, c.totals.sessions);
+    return `<a class="pair-cell card hover" href="#/c/${esc(c.slug)}" style="--accent:${esc(c.accent)}">
+      <div class="row"><span class="chip ${variant === "quick" ? "green" : "blue"}">${variant}</span>
+        <span class="chip">${esc(c.level || c.status)}</span>
+        <span class="spacer"></span><span class="mono tiny faint">${p}%</span></div>
+      <strong>${esc(c.title)}</strong>
+      <span class="sub">${esc(c.tagline)}</span>
+      <span class="mono tiny faint">${c.totals.done}/${c.totals.sessions} sessions · ${fmtHours(c.totals.minutes)}</span>
+    </a>`;
+  };
+
+  const groups = schools.map((school) => {
+    const list = tracks.filter((t) => t.school === school);
+    if (!list.length) return "";
+    return `<div class="section-head"><h2>${esc(school)}</h2><span class="eyebrow">${list.length} track${list.length === 1 ? "" : "s"}</span></div>
+      <div class="track-grid">${list.map((t) => `<section class="track card pad">
+        <div class="track-head">
+          <div><h3>${esc(t.title)}</h3><div class="mono tiny faint">${esc(t.slug)}</div></div>
+          ${courseBySlug(t.quick) && courseBySlug(t.deep) ? `<span class="chip green">${icon("check", "sm")} pair</span>` : `<span class="chip draft">gap</span>`}
+        </div>
+        <div class="track-pair">${cell(t, "quick")}${cell(t, "deep")}</div>
+      </section>`).join("")}</div>`;
+  }).join("");
+
+  view().innerHTML = `
+    <div class="home-hero" style="padding-bottom:18px">
+      <div class="eyebrow">The ladder</div>
+      <h1 class="display" style="font-size:clamp(30px,4vw,44px)">Every track, <em>two ways in.</em></h1>
+      <p class="sub">A quick course gets you moving and ships one artifact. The deep path builds the capability, the tests, and the capstone. Gaps are shown, not hidden.</p>
+    </div>
+    ${groups}`;
+}
+
 /* ----------------------------------------------------------------- stats */
 async function viewStats() {
   const dump = await api("/api/export");
@@ -2515,11 +2575,18 @@ async function viewSettings() {
 function paletteItems() {
   const out = [];
   for (const c of allCourses()) {
+    out.push({
+      kind: "course", course: c.slug, courseTitle: c.title, week: "",
+      slug: "", title: c.title, day: null, done: false, draft: false,
+      href: `#/c/${c.slug}`,
+      hay: `course ${c.title} ${c.tagline || ""} ${c.track || ""} ${c.variant || ""}`.toLowerCase(),
+    });
     for (const w of c.weeks) {
       for (const s of w.sessions) {
         out.push({
-          course: c.slug, courseTitle: c.title, week: w.title,
+          kind: "session", course: c.slug, courseTitle: c.title, week: w.title,
           slug: s.slug, title: s.title, day: s.day, done: s.done, draft: s.draft,
+          href: `#/c/${c.slug}/s/${s.slug}`,
           hay: `${c.title} ${w.title} ${s.title} ${s.slug}`.toLowerCase(),
         });
       }
@@ -2559,14 +2626,18 @@ function renderPalette(q) {
     .sort((a, b) => b.score - a.score || (a.day || 0) - (b.day || 0))
     .slice(0, 12);
 
-  if (!items.length) { list.innerHTML = `<div class="palette-empty">No sessions match.</div>`; return; }
-  list.innerHTML = items.map((it, i) => `<div class="palette-item" role="option" data-i="${i}"
-    data-href="#/c/${esc(it.course)}/s/${esc(it.slug)}" aria-selected="${i === 0}">
-    <span class="c">${esc(it.courseTitle)} · ${String(it.day ?? "").padStart(2, "0")}</span>
-    <span>${esc(it.title)}</span>
-    <span class="spacer"></span>
-    ${it.done ? icon("check", "sm") : ""}
-  </div>`).join("");
+  if (!items.length) { list.innerHTML = `<div class="palette-empty">No courses or sessions match.</div>`; return; }
+  list.innerHTML = items.map((it, i) => {
+    const kind = it.kind === "course" ? "Course" : (it.draft ? "Draft" : `Day ${String(it.day ?? "").padStart(2, "0")}`);
+    const sub = it.kind === "course" ? esc(it.courseTitle) : `${esc(it.courseTitle)} · ${kind}`;
+    return `<div class="palette-item" role="option" data-i="${i}"
+      data-href="${esc(it.href)}" aria-selected="${i === 0}">
+      <span class="c">${it.kind === "course" ? "Course" : sub}</span>
+      <span>${esc(it.title)}</span>
+      <span class="spacer"></span>
+      ${it.done ? icon("check", "sm") : ""}
+    </div>`;
+  }).join("");
   list._items = items;
   $$(".palette-item", list).forEach((row) => row.addEventListener("click", () => {
     closePalette();

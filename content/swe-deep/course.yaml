@@ -1,10 +1,11 @@
 slug: swe-deep
 title: Software Engineering Deep
 tagline: A service you can run, observe, deploy, and hand over
-description: 'Thirty-two sessions across eight weeks: a typed Python service from the first commit to
-  a deployed, observable, documented release. You model data, design an API, add identity, move work to
-  workers, instrument the result, build a pipeline, containerise it, deploy it, roll it back, and write
-  the runbook. Local-first and reproducible.'
+description: 'Forty sessions across nine weeks: a typed Python service from the first commit to
+  a deployed, observable, documented release, then a multi-tenant second increment. You model data,
+  design an API, add identity, move work to workers, instrument the result, build a pipeline,
+  containerise it, deploy it, roll it back, write the runbook, and prove tenant isolation and
+  backpressure under load. Local-first and reproducible.'
 accent: '#bc8cff'
 language: python
 status: active
@@ -767,4 +768,186 @@ weeks:
       kind: primary
     - title: Python Packaging User Guide
       url: https://packaging.python.org/en/latest/
+      kind: primary
+- slug: week-9
+  title: Tenancy and second increments
+  subtitle: isolation, backpressure, drills, cost
+  outcome: Extend the service to multiple tenants and prove it under failure and load.
+  sessions:
+  - slug: 33-tenant-model
+    title: Multi-tenant data model
+    day: 33
+    minutes: 90
+    type: build
+    objective: Model tenancy so one client's data cannot be reached through another's request.
+    build: Add a tenant identifier to the schema and every query path, seed two tenants, and write a
+      test that requests tenant A's object as tenant B. Record the response and the query plan.
+    done_when:
+    - every tenant-owned table has a non-null tenant key
+    - a cross-tenant request is refused without revealing whether the object exists
+    - the test fails if the tenant predicate is removed
+    sources:
+    - title: PostgreSQL documentation — row security policies
+      url: https://www.postgresql.org/docs/current/ddl-rowsecurity.html
+      kind: primary
+    - title: OWASP ASVS
+      url: https://owasp.org/www-project-application-security-verification-standard/
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+  - slug: 34-tenant-isolation
+    title: Isolation at the boundary
+    day: 34
+    minutes: 90
+    type: build
+    objective: Enforce tenant isolation in the database and the request path, not only in application code.
+    build: Add row-level security or a repository guard that rejects an unscoped query, plus a per-tenant
+      rate limit. Attempt to bypass each control and record what happened.
+    done_when:
+    - a query without a tenant predicate fails closed
+    - one tenant cannot exhaust another tenant's request budget
+    - every denial is logged without the object contents
+    sources:
+    - title: PostgreSQL documentation — row security policies
+      url: https://www.postgresql.org/docs/current/ddl-rowsecurity.html
+      kind: primary
+    - title: OWASP API Security Top 10
+      url: https://owasp.org/API-Security/editions/2023/en/0x11-t10/
+      kind: primary
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+  - slug: 35-queue-scaling
+    title: Scaling background work
+    day: 35
+    minutes: 90
+    type: build
+    objective: Add consumers without duplicating effects or starving one tenant.
+    build: Partition the queue by tenant, cap concurrency, and run two consumers. Measure throughput,
+      latency, and fairness with one slow tenant in the mix.
+    done_when:
+    - a slow tenant does not block another tenant's jobs
+    - a repeated message still produces one effect
+    - throughput and per-tenant latency are measured, not estimated
+    sources:
+    - title: RabbitMQ — reliability guide
+      url: https://www.rabbitmq.com/reliability.html
+      kind: primary
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+  - slug: 36-backpressure
+    title: Backpressure and load shedding
+    day: 36
+    minutes: 90
+    type: build
+    objective: Shed load deliberately before the service falls over.
+    build: Add a bounded queue and admission control that returns a documented overload response. Drive
+      the service past capacity and record latency, error rate, and dropped work.
+    done_when:
+    - overload returns the documented status and a retry hint
+    - latency stays bounded while the load is above capacity
+    - shed work is counted and visible in a metric or log
+    sources:
+    - title: Google SRE Book — handling overload
+      url: https://sre.google/sre-book/handling-overload/
+      kind: primary
+    - title: RFC 9110 — HTTP semantics
+      url: https://www.rfc-editor.org/rfc/rfc9110.html
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+  - slug: 37-reliability-drills
+    title: Reliability drills
+    day: 37
+    minutes: 90
+    type: build
+    objective: Inject a failure and prove the service degrades in a documented way.
+    build: Run three drills — kill a worker, fill the disk, add dependency latency — each with a written
+      hypothesis. Capture the alert, the user-visible effect, and the recovery time.
+    done_when:
+    - each drill records hypothesis, observation, and the change made
+    - an alert fires for the user-visible symptom, not only the cause
+    - recovery happens inside the stated objective, or the gap is written down
+    sources:
+    - title: Google SRE Workbook — postmortem culture
+      url: https://sre.google/workbook/postmortem-culture/
+      kind: primary
+    - title: OpenTelemetry documentation
+      url: https://opentelemetry.io/docs/
+      kind: primary
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+  - slug: 38-incident-response
+    title: Incident command and postmortems
+    day: 38
+    minutes: 90
+    type: build
+    objective: Run a small incident with a timeline and a blameless postmortem.
+    build: Simulate an outage with a responder and a scribe. Keep a timestamped timeline from logs and
+      chat, then write a postmortem with contributing factors and owned actions.
+    done_when:
+    - the timeline is reconstructed from records, not memory
+    - contributing factors are systemic, not a single person's error
+    - every action has an owner and a date
+    sources:
+    - title: Google SRE Book — postmortem culture
+      url: https://sre.google/sre-book/postmortem-culture/
+      kind: primary
+    - title: PagerDuty — incident response documentation
+      url: https://response.pagerduty.com/
+      kind: primary
+    - title: Google SRE Workbook
+      url: https://sre.google/workbook/table-of-contents/
+      kind: primary
+  - slug: 39-cost
+    title: Unit cost and capacity
+    day: 39
+    minutes: 75
+    type: build
+    objective: Measure unit cost and find one saving that does not hurt reliability.
+    build: Instrument cost per thousand requests and per tenant from the metrics you already have, change
+      one variable, and measure again.
+    done_when:
+    - unit cost is computed from measured usage, with the inputs listed
+    - exactly one variable changes between runs
+    - reliability and latency are rechecked after the change
+    sources:
+    - title: AWS Well-Architected — cost optimization pillar
+      url: https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+      kind: primary
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+    - title: The Twelve-Factor App
+      url: https://12factor.net/
+      kind: primary
+  - slug: 40-second-capstone
+    title: Second increment — multi-tenant and load-tested
+    day: 40
+    minutes: 180
+    type: project
+    objective: Deliver the multi-tenant increment with an isolation proof, a load test, and a rollback.
+    build: 'Combine the week artifacts: tenant-scoped schema, boundary isolation, partitioned workers,
+      backpressure, drill results, cost measurement, and an updated runbook. Rebuild from a clean checkout
+      and run the isolation and load tests.'
+    done_when:
+    - a cross-tenant attempt fails closed and the test proves it
+    - the load test meets the stated SLO or the deviation is explained
+    - deploy, rollback, and drill runbooks are current and followed without help
+    sources:
+    - title: Google SRE Book
+      url: https://sre.google/sre-book/table-of-contents/
+      kind: primary
+    - title: OWASP ASVS
+      url: https://owasp.org/www-project-application-security-verification-standard/
+      kind: primary
+    - title: PostgreSQL documentation
+      url: https://www.postgresql.org/docs/
       kind: primary

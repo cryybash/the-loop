@@ -16,8 +16,8 @@ sources:
   - title: Python documentation — http.server
     url: https://docs.python.org/3/library/http.server.html
     kind: primary
-  - title: Ubuntu Server documentation — services
-    url: https://documentation.ubuntu.com/server/how-to/software/start-stop-services/
+  - title: systemd — systemctl
+    url: https://www.freedesktop.org/software/systemd/man/latest/systemctl.html
     kind: practice
 ---
 

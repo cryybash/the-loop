@@ -1,10 +1,10 @@
 slug: c-systems
 title: C for Systems & Security
-tagline: Twenty sessions down to the metal, ending in a fake device
+tagline: Twenty-four sessions down to the metal, ending in a networked service
 description: >
   Read and write C that a compiler and a debugger both respect. You start by
-  splitting one program into translation units and end by running your own
-  binary on aarch64 and driving a GPIO file in a fake device tree. Week four is
+  splitting one program into translation units and end by shipping a threaded
+  service with an arena allocator and a sanitizer-clean run. Week four is
   adversarial on purpose: overflows, format strings, mitigations — inside a VM
   or disposable container, never on a machine you care about.
 accent: "#f0a868"
@@ -17,8 +17,9 @@ track: c-systems
 variant: deep
 level: intermediate
 prerequisites: [c-quick]
-hours: 60
+hours: 72
 outcome: "Write and debug a small C program with tests and a sanitizer-clean run."
+capstone: 24-capstone
 weeks:
   - slug: week-1
     title: The machine under the syntax
@@ -339,8 +340,8 @@ weeks:
           - "touching one `.c` rebuilds exactly one object file"
           - "`nm -D` lists your exported symbols and nothing internal"
         sources:
-          - title: GNU Make manual
-            url: https://www.gnu.org/software/make/manual/make.html
+          - title: man7 — make(1)
+            url: https://man7.org/linux/man-pages/man1/make.1.html
             kind: primary
           - title: How to write shared libraries (Drepper)
             url: https://www.akkadia.org/drepper/dsohowto.pdf
@@ -531,3 +532,112 @@ weeks:
           - title: Kernel documentation — procfs
             url: https://docs.kernel.org/filesystems/proc.html
             kind: primary
+  - slug: week-5
+    title: Linkage, concurrency, and proof
+    subtitle: ABI, allocators, threads, capstone
+    outcome: Link against a real ABI, replace malloc with an arena, and run two threads without a data race.
+    sessions:
+      - slug: 21-linking-abi
+        title: Linking and the ABI
+        day: 21
+        minutes: 90
+        type: build
+        objective: Link two translation units and a shared object, then read the ABI back from the binaries.
+        build: >
+          Build a program from `main.c`, `stats.c`, and `stats.h` with one exported
+          function and one `static` helper, then link it a second time against a
+          `libstats.so`. Inspect both with `nm -D`, `readelf -sW`, and `objdump -d`,
+          write down the argument registers and struct offsets, and reorder the
+          struct fields to show which offsets move.
+        done_when:
+          - "`nm -D libstats.so` shows the exported function and nothing for the `static` helper"
+          - "the symbol sizes in `readelf -sW` match what you predicted from the header"
+          - "a client built against the old struct layout reads the wrong values, and you can name the offset that changed"
+        sources:
+          - title: ELF(5) — Linux man-pages
+            url: https://man7.org/linux/man-pages/man5/elf.5.html
+            kind: primary
+          - title: GCC — Link options
+            url: https://gcc.gnu.org/onlinedocs/gcc/Link-Options.html
+            kind: primary
+          - title: pwn.college — Program Security
+            url: https://pwn.college/program-security/
+            kind: practice
+      - slug: 22-allocators
+        title: Allocator design
+        day: 22
+        minutes: 90
+        type: build
+        objective: Replace malloc in a small program with an arena you wrote and measure what it costs.
+        build: >
+          Write `arena_t` over one `mmap` region with `arena_alloc`, `arena_reset`,
+          and an alignment argument, then port `vec_int` from day 8 onto it. Add a
+          test that requests odd sizes and asserts alignment, and count bytes
+          requested against bytes mapped across 100,000 pushes.
+        done_when:
+          - "`arena_alloc(&a, 1)` and `arena_alloc(&a, 17)` both return 16-byte aligned pointers"
+          - "an allocation larger than the remaining space returns NULL instead of overrunning the region"
+          - "the test prints bytes requested, bytes mapped, and the waste ratio, and the vector still passes its old asserts"
+        sources:
+          - title: malloc(3) — Linux man-pages
+            url: https://man7.org/linux/man-pages/man3/malloc.3.html
+            kind: primary
+          - title: cppreference — aligned_alloc
+            url: https://en.cppreference.com/w/c/memory/aligned_alloc
+            kind: primary
+          - title: CS:APP Malloc Lab
+            url: https://csapp.cs.cmu.edu/3e/malloclab.pdf
+            kind: practice
+      - slug: 23-threads
+        title: Threads and synchronization
+        day: 23
+        minutes: 90
+        type: build
+        objective: Run a producer and a consumer on separate threads without a data race.
+        build: >
+          Build a bounded ring buffer with one `pthread_mutex_t` and two condition
+          variables, one producer thread, one consumer thread, and a clean shutdown
+          flag. Send 100,000 items and run it under `-fsanitize=thread` until every
+          report is fixed.
+        done_when:
+          - "the consumer receives exactly 100,000 items and its checksum matches the producer's"
+          - "a ThreadSanitizer run completes with no warnings"
+          - "a full queue blocks the producer and an empty queue blocks the consumer instead of spinning"
+        sources:
+          - title: pthread_cond_wait(3) — Linux man-pages
+            url: https://man7.org/linux/man-pages/man3/pthread_cond_wait.3.html
+            kind: primary
+          - title: Clang ThreadSanitizer
+            url: https://clang.llvm.org/docs/ThreadSanitizer.html
+            kind: primary
+          - title: OSTEP — concurrency homework
+            url: https://github.com/remzi-arpacidusseau/ostep-homework
+            kind: practice
+      - slug: 24-capstone
+        title: "Capstone: a small networked service"
+        day: 24
+        minutes: 180
+        type: project
+        objective: Ship a networked C service that is clean under a sanitizer and honest about its limits.
+        build: >
+          Write a line-oriented TCP service on `127.0.0.1` that accepts connections,
+          hands each to a worker from a fixed-size pthread pool, allocates
+          per-request state from an arena, and answers one documented command. Add a
+          harness that starts the service, drives it with concurrent clients, and
+          checks every response, then run it under ASan and TSan and write the design
+          note and known limits into the repo.
+        done_when:
+          - "`make test` starts the service, runs 8 concurrent clients, and every response matches"
+          - "ASan and TSan are clean, and a client that disconnects mid-line does not crash the service"
+          - "the design note names the arena lifetime, the pool size, one accepted limit, and what you would change next"
+          - "a clean checkout builds and passes the harness with the documented command"
+        sources:
+          - title: Beej's Guide to Network Programming — sockets
+            url: https://beej.us/guide/bgnet/html/
+            kind: primary
+          - title: pthread_create(3) — Linux man-pages
+            url: https://man7.org/linux/man-pages/man3/pthread_create.3.html
+            kind: primary
+          - title: CS:APP Proxy Lab
+            url: https://csapp.cs.cmu.edu/3e/proxylab.pdf
+            kind: practice

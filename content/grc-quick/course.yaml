@@ -1,0 +1,73 @@
+slug: grc-quick
+title: GRC Quick
+tagline: Turn a worry into a risk, a control, and evidence.
+description: >
+  Eight sessions on the work between a finding and a decision: risk statements,
+  policy, controls, audit evidence, exceptions, vendors, and a register that
+  survives review. You build the documents a small organisation actually needs,
+  using one fictional clinic and no real data. The capstone is an assurance pack
+  that traces a control decision from claim to evidence.
+accent: "#8bd5ca"
+language: security
+status: active
+group: Security
+order: 29
+focus: [risk, controls, assurance]
+track: grc
+variant: quick
+level: foundation
+prerequisites: [security-quick]
+hours: 14
+outcome: "Build a small risk register and defend one control decision with evidence."
+capstone: 08-capstone
+weeks:
+  - slug: week-1
+    title: Risk and control
+    subtitle: risk, policy, evidence
+    outcome: Turn a vague worry into a scored risk, a testable control, and evidence someone else can check.
+    sessions:
+      - slug: 01-risk
+        title: Risk is a decision
+        day: 1
+        minutes: 75
+        type: build
+      - slug: 02-policy
+        title: A policy people can follow
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-controls
+        title: Controls that actually control
+        day: 3
+        minutes: 75
+        type: build
+      - slug: 04-audits
+        title: Audit evidence without theatre
+        day: 4
+        minutes: 75
+        type: build
+  - slug: week-2
+    title: Operate the programme
+    subtitle: exceptions, vendors, register
+    outcome: Run the documents as a programme, then defend one decision from claim to evidence.
+    sessions:
+      - slug: 05-exceptions
+        title: Exceptions with an expiry date
+        day: 5
+        minutes: 75
+        type: build
+      - slug: 06-vendor
+        title: Ask a vendor for evidence
+        day: 6
+        minutes: 75
+        type: build
+      - slug: 07-risk-register
+        title: Build the risk register
+        day: 7
+        minutes: 75
+        type: build
+      - slug: 08-capstone
+        title: Assemble the assurance pack
+        day: 8
+        minutes: 120
+        type: project

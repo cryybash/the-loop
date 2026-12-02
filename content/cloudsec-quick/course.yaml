@@ -1,0 +1,83 @@
+slug: cloudsec-quick
+title: Cloud Security Quick
+tagline: Read a cloud account, find the one bad setting, and fix it in code
+description: >
+  Ten sessions on the controls you actually own in a cloud account: identity,
+  storage, network, logging, and the workload. You build a small review kit against
+  a local emulator and your own sandbox account, then use it to find, fix, and
+  guard one misconfiguration. The capstone is a findings report with evidence and
+  a re-scan, not a screenshot of a console.
+accent: "#7dcfff"
+language: security
+status: active
+group: Security
+order: 28
+focus: [shared-responsibility, iam, misconfiguration]
+track: cloudsec
+variant: quick
+level: foundation
+prerequisites: [security-quick, networking-quick, linux-admin-quick]
+hours: 18
+outcome: "Review a small cloud account, find one misconfiguration, and fix it with a guardrail."
+capstone: 10-capstone
+weeks:
+  - slug: week-1
+    title: The model
+    subtitle: ownership, identity, exposure
+    outcome: Name which controls are yours and where an account can leak.
+    sessions:
+      - slug: 01-shared-responsibility
+        title: Shared responsibility
+        day: 1
+        minutes: 75
+        type: build
+      - slug: 02-identity
+        title: Identity and policy
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-storage
+        title: Storage exposure
+        day: 3
+        minutes: 75
+        type: build
+      - slug: 04-network
+        title: Network exposure
+        day: 4
+        minutes: 75
+        type: build
+      - slug: 05-logging
+        title: Audit logs
+        day: 5
+        minutes: 75
+        type: build
+  - slug: week-2
+    title: Configure and prove
+    subtitle: fix, guard, prove
+    outcome: Fix a misconfiguration in code and prove the guardrail holds.
+    sessions:
+      - slug: 06-misconfiguration
+        title: Misconfiguration review
+        day: 6
+        minutes: 75
+        type: build
+      - slug: 07-iac
+        title: Infrastructure as code
+        day: 7
+        minutes: 75
+        type: build
+      - slug: 08-compute
+        title: Compute blast radius
+        day: 8
+        minutes: 75
+        type: build
+      - slug: 09-secrets
+        title: Secrets and history
+        day: 9
+        minutes: 75
+        type: build
+      - slug: 10-capstone
+        title: Capstone
+        day: 10
+        minutes: 120
+        type: project

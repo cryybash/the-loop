@@ -1,0 +1,447 @@
+{
+  "checks": [
+    {
+      "id": "grq-01-check",
+      "session": "01-risk",
+      "after": "the-idea",
+      "title": "Check: risk statements",
+      "questions": [
+        {
+          "id": "grq-01-q1",
+          "type": "single",
+          "session": "01-risk",
+          "prompt": "Which of these is a usable risk statement?",
+          "options": [
+            "The cloud is insecure",
+            "A shared reception login lets a leaver sign in and exposes appointment records",
+            "We should enforce MFA",
+            "Likelihood is high"
+          ],
+          "answer": 1,
+          "explanation": "It names a cause (shared login), an event (a leaver signs in), an asset (appointment records), and a consequence (exposure). The others are a worry, a control proposal, and a score with no claim."
+        },
+        {
+          "id": "grq-01-q2",
+          "type": "truefalse",
+          "session": "01-risk",
+          "prompt": "A risk score is reproducible only if the likelihood and impact anchors are written down.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "Anchors turn words like medium into a testable description. Without them, two assessors can look at the same facts and produce different numbers with no way to resolve the disagreement."
+        }
+      ]
+    },
+    {
+      "id": "grq-02-check",
+      "session": "02-policy",
+      "after": "the-idea",
+      "title": "Check: testable policy",
+      "questions": [
+        {
+          "id": "grq-02-q1",
+          "type": "single",
+          "session": "02-policy",
+          "prompt": "What makes a policy statement testable?",
+          "options": [
+            "It uses the word must",
+            "It names a role, an object, a condition, and the evidence of compliance or violation",
+            "It has been approved by a lawyer",
+            "It fits on one page"
+          ],
+          "answer": 1,
+          "explanation": "A testable rule lets a stranger picture two artifacts: one proving it was followed and one proving it was broken. The word must and a legal review do not supply that detail."
+        },
+        {
+          "id": "grq-02-q2",
+          "type": "truefalse",
+          "session": "02-policy",
+          "prompt": "A policy with no exception route is stronger because it leaves no loopholes.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "People still deviate when the rule meets reality. Without a documented route, the exception goes underground and nobody can see, approve, or time-box it."
+        }
+      ]
+    },
+    {
+      "id": "grq-03-check",
+      "session": "03-controls",
+      "after": "the-idea",
+      "title": "Check: control evidence",
+      "questions": [
+        {
+          "id": "grq-03-q1",
+          "type": "single",
+          "session": "03-controls",
+          "prompt": "A quarterly access review is which type of control?",
+          "options": ["Preventive", "Detective", "Corrective", "Compensating"],
+          "answer": 1,
+          "explanation": "It finds inappropriate access after it has been granted. A preventive control would block the grant itself; a corrective control would clean up after a confirmed problem."
+        },
+        {
+          "id": "grq-03-q2",
+          "type": "single",
+          "session": "03-controls",
+          "prompt": "Which set makes a control auditable?",
+          "options": [
+            "A tool licence and a screenshot",
+            "An owner, a frequency, evidence, and a test method",
+            "A reference to a framework",
+            "A maturity score above three"
+          ],
+          "answer": 1,
+          "explanation": "The control has to produce observable output on a schedule, with someone accountable and a way to test it. A tool, a citation, or a score can describe a control but cannot prove it operated."
+        }
+      ]
+    },
+    {
+      "id": "grq-04-check",
+      "session": "04-audits",
+      "after": "the-idea",
+      "title": "Check: audit requests",
+      "questions": [
+        {
+          "id": "grq-04-q1",
+          "type": "single",
+          "session": "04-audits",
+          "prompt": "An auditor asks for all application logs for the year. What is the best response?",
+          "options": [
+            "Send everything; cooperation saves time",
+            "Refuse; auditors have no right to logs",
+            "Narrow the request to the fields, period, and sample needed, and say why",
+            "Send a screenshot of one day"
+          ],
+          "answer": 2,
+          "explanation": "A scoped request still satisfies the assertion while reducing the data exposed and making the sample findable. Sending everything is a privacy risk, refusing blocks the audit, and one screenshot is not sufficient."
+        },
+        {
+          "id": "grq-04-q2",
+          "type": "truefalse",
+          "session": "04-audits",
+          "prompt": "A screenshot with no date or system name is sufficient evidence if it looks correct.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Evidence must identify its source and period. Without that context a screenshot is an unverifiable picture, not a record of the control operating."
+        }
+      ]
+    },
+    {
+      "id": "grq-05-check",
+      "session": "05-exceptions",
+      "after": "the-idea",
+      "title": "Check: exception records",
+      "questions": [
+        {
+          "id": "grq-05-q1",
+          "type": "single",
+          "session": "05-exceptions",
+          "prompt": "Which request is a valid exception?",
+          "options": [
+            "Permanent access for a contractor, approved verbally",
+            "A 60-day scoped deviation with a risk ID, compensating control, owner, approver, and expiry",
+            "A policy change with no end date",
+            "An undocumented workaround the team accepts"
+          ],
+          "answer": 1,
+          "explanation": "An exception is temporary, scoped, owned, approved, linked to a risk, and paired with a compensating control. Permanent access, an unowned workaround, and a policy change are different decisions."
+        },
+        {
+          "id": "grq-05-q2",
+          "type": "truefalse",
+          "session": "05-exceptions",
+          "prompt": "When an exception expires without closure, it should renew automatically if nobody objects.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Automatic renewal turns a temporary deviation into a permanent policy by default. Expiry should force an explicit decision: extend with a reason, accept the risk, or remove the service."
+        }
+      ]
+    },
+    {
+      "id": "grq-06-check",
+      "session": "06-vendor",
+      "after": "the-idea",
+      "title": "Check: vendor evidence",
+      "questions": [
+        {
+          "id": "grq-06-q1",
+          "type": "single",
+          "session": "06-vendor",
+          "prompt": "A vendor answers yes to 'do you encrypt data at rest?' but sends no artifact. How do you rate it?",
+          "options": ["Verified", "Claimed", "Missing", "Not applicable"],
+          "answer": 1,
+          "explanation": "The vendor has made a claim, but you have not seen the standard, the key-management policy, or a test result. Claimed is a finding; it becomes verified only when the artifact passes the acceptance test."
+        },
+        {
+          "id": "grq-06-q2",
+          "type": "single",
+          "session": "06-vendor",
+          "prompt": "When you receive a SOC 2 Type II report, what must you check first?",
+          "options": [
+            "The auditor's logo",
+            "The scope, period, exceptions, and whether your service is covered",
+            "The page count",
+            "The vendor's marketing summary"
+          ],
+          "answer": 1,
+          "explanation": "A SOC 2 report is evidence only inside its boundaries. A report for a different product, or for a period before the incident, says nothing about the service you are buying."
+        }
+      ]
+    },
+    {
+      "id": "grq-07-check",
+      "session": "07-risk-register",
+      "after": "the-idea",
+      "title": "Check: the register",
+      "questions": [
+        {
+          "id": "grq-07-q1",
+          "type": "single",
+          "session": "07-risk-register",
+          "prompt": "'No MFA on the booking portal' is best recorded as what?",
+          "options": [
+            "A complete risk",
+            "A control gap and cause, not a rankable risk",
+            "A treatment",
+            "A residual score"
+          ],
+          "answer": 1,
+          "explanation": "It names a missing control, not an event and its consequence. Rewrite it as an event (an attacker reuses a password) against an asset, then score the consequence and treat it with MFA."
+        },
+        {
+          "id": "grq-07-q2",
+          "type": "truefalse",
+          "session": "07-risk-register",
+          "prompt": "Residual risk still needs an owner and a review date.",
+          "options": ["True", "False"],
+          "answer": true,
+          "explanation": "Treatment reduces risk; it rarely removes it. The remainder is still a risk the organisation carries, so it needs someone accountable and a date to revisit the decision."
+        }
+      ]
+    },
+    {
+      "id": "grq-08-check",
+      "session": "08-capstone",
+      "after": "the-idea",
+      "title": "Check: the assurance pack",
+      "questions": [
+        {
+          "id": "grq-08-q1",
+          "type": "single",
+          "session": "08-capstone",
+          "prompt": "What makes an assurance pack traceable?",
+          "options": [
+            "Glossy formatting",
+            "A consistent ID scheme linking claim to control to evidence",
+            "Attaching every document",
+            "A long executive summary"
+          ],
+          "answer": 1,
+          "explanation": "Traceability is a reader following a claim to a control and then to the artifact that shows it operated. Formatting and volume do not create that path; IDs and cross-references do."
+        },
+        {
+          "id": "grq-08-q2",
+          "type": "truefalse",
+          "session": "08-capstone",
+          "prompt": "A signed policy proves the control operated during the audit period.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A signed policy proves intent and approval. Operating effectiveness needs evidence of execution, such as review tickets, logs, or dated records from the period."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "grq-final",
+    "kind": "exam",
+    "title": "GRC Quick — final",
+    "pass": 0.8,
+    "minutes": 25,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "grq-e01",
+        "type": "single",
+        "session": "01-risk",
+        "prompt": "Which element turns 'phishing' into a rankable risk?",
+        "options": [
+          "The phishing tool",
+          "The asset affected and the consequence",
+          "The attacker's name",
+          "The CVSS score"
+        ],
+        "answer": 1,
+        "explanation": "Phishing is an event. It becomes a risk when you name the asset it reaches and the loss that follows, because that is what likelihood and impact are scoring."
+      },
+      {
+        "id": "grq-e02",
+        "type": "truefalse",
+        "session": "01-risk",
+        "prompt": "Two risks with the same score always have the same priority.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "The score is a sorting device, not the decision. Asset value, obligations, existing controls, and the cost of treatment can make two equal scores very different priorities."
+      },
+      {
+        "id": "grq-e03",
+        "type": "single",
+        "session": "02-policy",
+        "prompt": "What belongs in a policy rather than a procedure?",
+        "options": [
+          "The click path in the admin console",
+          "The rule, its scope, and who it applies to",
+          "The ticket template",
+          "The rollback commands"
+        ],
+        "answer": 1,
+        "explanation": "A policy states the decision rule and its scope. Click paths, templates, and commands are procedures that can change without changing the rule."
+      },
+      {
+        "id": "grq-e04",
+        "type": "truefalse",
+        "session": "02-policy",
+        "prompt": "A policy statement that cannot produce evidence of compliance or violation is not testable.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "If no artifact could show the rule was followed or broken, the statement cannot be audited. It may still be a value, but it is not an operable control."
+      },
+      {
+        "id": "grq-e05",
+        "type": "single",
+        "session": "03-controls",
+        "prompt": "Which control is corrective?",
+        "options": [
+          "MFA at sign-in",
+          "Quarterly access review",
+          "Restoring a corrupted record from backup",
+          "Security awareness training"
+        ],
+        "answer": 2,
+        "explanation": "Corrective controls reduce damage after an event. MFA is preventive, the review is detective, and training tries to prevent behaviour before it happens."
+      },
+      {
+        "id": "grq-e06",
+        "type": "truefalse",
+        "session": "03-controls",
+        "prompt": "A compensating control removes the need to record residual risk.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "A compensating control reduces risk when the preferred control is impossible; it does not eliminate it. The remaining exposure needs a score, an owner, and a review date."
+      },
+      {
+        "id": "grq-e07",
+        "type": "single",
+        "session": "04-audits",
+        "prompt": "Which is the strongest evidence that a quarterly access review ran?",
+        "options": [
+          "A verbal confirmation from the IT lead",
+          "The access policy PDF",
+          "System-generated review tickets with reviewer sign-off and dated removals",
+          "A screenshot of the policy"
+        ],
+        "answer": 2,
+        "explanation": "The tickets show the control executed, who did it, when, and what changed. The policy and the verbal confirmation show intent, and a screenshot of the policy adds nothing."
+      },
+      {
+        "id": "grq-e08",
+        "type": "truefalse",
+        "session": "04-audits",
+        "prompt": "If evidence is missing, the right move is to reconstruct a clean sample for the auditor.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Reconstructing evidence is fabrication and a far more serious finding than a gap. Disclose the gap, offer alternative evidence, and record the remediation date."
+      },
+      {
+        "id": "grq-e09",
+        "type": "single",
+        "session": "05-exceptions",
+        "prompt": "What should happen when an exception reaches expiry without closure?",
+        "options": [
+          "It renews automatically",
+          "It becomes permanent",
+          "It escalates to the approver for extend, accept, or remove",
+          "The record is deleted"
+        ],
+        "answer": 2,
+        "explanation": "Expiry should force an explicit decision by someone with authority. Automatic renewal and permanent status hide the deviation; deleting the record destroys the history."
+      },
+      {
+        "id": "grq-e10",
+        "type": "truefalse",
+        "session": "05-exceptions",
+        "prompt": "The person who owns the risk can always approve their own exception.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Approval sits one level up so the person who wants the deviation is not the only check on it. Self-approval turns the exception into an unverified preference."
+      },
+      {
+        "id": "grq-e11",
+        "type": "single",
+        "session": "06-vendor",
+        "prompt": "Which is the strongest vendor assurance?",
+        "options": [
+          "A marketing page",
+          "A verbal assurance on a call",
+          "A SOC 2 Type II report whose scope and period cover the service, with exceptions read",
+          "A completed questionnaire with no attachments"
+        ],
+        "answer": 2,
+        "explanation": "An independent report covering the actual service and period is stronger than self-attestation. Even then, the scope and exceptions decide what the report proves."
+      },
+      {
+        "id": "grq-e12",
+        "type": "truefalse",
+        "session": "06-vendor",
+        "prompt": "A vendor's ISO/IEC 27001 certificate proves the clinic's data is safe in every service the vendor runs.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "A certificate has a scope. It covers the certified management system and the services listed, not every product or every customer environment the vendor operates."
+      },
+      {
+        "id": "grq-e13",
+        "type": "single",
+        "session": "07-risk-register",
+        "prompt": "Two register entries describe the same phishing risk against finance. What do you do?",
+        "options": [
+          "Keep both to show volume",
+          "Merge them under one ID and record the rationale",
+          "Delete the lower score",
+          "Raise both scores"
+        ],
+        "answer": 1,
+        "explanation": "Duplicates inflate the portfolio and split ownership. Merge them, keep the evidence, and record why so the decision is reproducible."
+      },
+      {
+        "id": "grq-e14",
+        "type": "truefalse",
+        "session": "07-risk-register",
+        "prompt": "A risk register with no review dates is still a decision log.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "A decision log records when a decision will be revisited. Without review dates the register preserves old assumptions and stops being a live management tool."
+      },
+      {
+        "id": "grq-e15",
+        "type": "single",
+        "session": "08-capstone",
+        "prompt": "A reader tracing a decision in the assurance pack should be able to reach what?",
+        "options": [
+          "The vendor's logo",
+          "The control and the evidence behind it",
+          "The organisation chart",
+          "The training slides"
+        ],
+        "answer": 1,
+        "explanation": "The pack exists to connect a decision to the control that supports it and the artifact that shows it operated. Everything else is context, not proof."
+      },
+      {
+        "id": "grq-e16",
+        "type": "truefalse",
+        "session": "08-capstone",
+        "prompt": "The strongest counterargument belongs in the decision memo, not hidden in an appendix.",
+        "options": ["True", "False"],
+        "answer": true,
+        "explanation": "Stating the real objection and why it did not change the decision is what makes the memo credible. Hiding it signals that the decision cannot survive scrutiny."
+      }
+    ]
+  }
+}

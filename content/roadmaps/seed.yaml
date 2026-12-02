@@ -18,9 +18,15 @@
     - title: Offensive basics
       note: Authorization first. Everything here runs in your own lab.
       nodes:
+        - title: Scope and rules of engagement
+          course: red-quick
+          session: 01-scope
         - title: Recon and OSINT — build a target dossier
           course: cyber-core
           session: 04-recon-osint
+        - title: Passive and active recon
+          course: red-quick
+          session: 02-recon
         - title: Web fundamentals — map an app's surface
           course: cyber-core
           session: 06-web-fundamentals
@@ -33,18 +39,30 @@
         - title: AD fundamentals — enumerate with BloodHound
           course: cyber-red
           session: 04-active-directory
+        - title: Kerberos and delegation
+          course: cyber-red
+          session: 11-kerberos
+        - title: AD CS and certificate templates
+          course: cyber-red
+          session: 14-adcs
         - title: Lateral movement — pass-the-hash and the logs it leaves
           course: cyber-red
           session: 05-lateral-movement
-        - title: C2 concepts — beaconing and egress
+        - title: C2 infrastructure and redirectors
           course: cyber-red
-          session: 07-c2
+          session: 19-c2-infrastructure
     - title: Proof
       note: No portfolio, no interviews. Publish two writeups with secrets redacted.
       nodes:
+        - title: Detection mapping — purple-team the chain
+          course: cyber-red
+          session: 25-detection-mapping
         - title: Full AD lab — chain to Domain Admin
           course: cyber-red
           session: 10-ad-lab-report
+        - title: Capstone — engagement report and evidence
+          course: cyber-red
+          session: 28-capstone
         - title: Engagement report — findings, CVSS, remediation
           course: cyber-core
           session: 11-evidence-reporting
@@ -163,6 +181,21 @@
         - title: SOC workflow and triage
           course: cyber-blue
           session: 01-soc-triage
+        - title: Packet analysis with tshark
+          course: netsec-quick
+          session: 01-packets
+        - title: DNS and HTTP anomalies
+          course: netsec-quick
+          session: 04-dns-http
+        - title: Zeek and Suricata
+          course: netsec-quick
+          session: 07-zeek-suricata
+        - title: Detection engineering
+          course: netsec-deep
+          session: 01-detection-model
+        - title: PCAP forensics
+          course: netsec-deep
+          session: 05-pcap-forensics
         - title: Blue Team Labs — try one alert
           url: https://blueteamlabs.online/
           note: Pick one alert, write the timeline, and defend the disposition.
@@ -244,12 +277,33 @@
     - title: Choose a direction
       note: The quick course is the trunk. Pick one deep path next.
       nodes:
+        - title: Red team — scope and recon
+          course: red-quick
+          session: 01-scope
         - title: Blue team — SOC triage
-          course: cyber-blue
-          session: 01-soc-triage
-        - title: Red team — initial access concepts
-          course: cyber-red
-          session: 01-initial-access
+          course: blue-quick
+          session: 01-soc
+        - title: AppSec — HTTP and injection
+          course: appsec-quick
+          session: 01-http
+        - title: Exploit dev — assembly and the stack
+          course: exploit-quick
+          session: 01-assembly
+        - title: Malware — safe analysis lab
+          course: malware-quick
+          session: 01-lab
+        - title: Network security — packet analysis
+          course: netsec-quick
+          session: 01-packets
+        - title: Cloud security — shared responsibility
+          course: cloudsec-quick
+          session: 01-shared-responsibility
+        - title: GRC — risk and controls
+          course: grc-quick
+          session: 01-risk
+        - title: IoT — device attack surface
+          course: iotsec-quick
+          session: 01-surface
         - title: PortSwigger — one AppSec topic
           url: https://portswigger.net/web-security
           note: Finish the labs for one topic and write the fix you would ship.
@@ -428,3 +482,508 @@
         - title: Crafting Interpreters — reading
           url: https://craftinginterpreters.com/
           note: Compare your tree-walk evaluator with the book's design.
+        - title: Pointers and memory in C
+          course: cs-deep
+          session: 07-pointers
+        - title: Hash tables and collisions
+          course: cs-deep
+          session: 14-hash-tables
+        - title: Transactions and indexes
+          course: cs-deep
+          session: 26-transactions
+        - title: Capstone — a small language and its report
+          course: cs-deep
+          session: 32-capstone
+
+- slug: systems-programmer
+  title: C and Systems Programmer
+  subtitle: From a blank file to a threaded service
+  accent: "#f0a868"
+  milestones:
+    - title: The machine
+      note: Read the compiler's output before you trust the source.
+      nodes:
+        - title: Compilation model
+          course: c-systems
+          session: 01-compilation
+        - title: Bits and two's complement
+          course: cs-deep
+          session: 01-bits
+        - title: Pointers and indirection
+          course: c-quick
+          session: 03-pointers
+    - title: Memory you control
+      note: Every allocation has an owner and a lifetime.
+      nodes:
+        - title: malloc, free, realloc
+          course: c-systems
+          session: 08-malloc
+        - title: Allocator design
+          course: c-systems
+          session: 22-allocators
+        - title: Debugging with sanitizers
+          course: c-quick
+          session: 08-debugging
+    - title: Interfaces and concurrency
+      note: The ABI is the contract the linker enforces.
+      nodes:
+        - title: Libraries and Make
+          course: c-systems
+          session: 13-libraries-make
+        - title: Linking and the ABI
+          course: c-systems
+          session: 21-linking-abi
+        - title: Threads and synchronization
+          course: c-systems
+          session: 23-threads
+    - title: Proof
+      note: A service with tests and a sanitizer-clean run is the artifact.
+      nodes:
+        - title: Capstone — small networked service
+          course: c-systems
+          session: 24-capstone
+        - title: Ship the C tool
+          course: c-quick
+          session: 10-capstone
+
+- slug: offensive-research
+  title: Exploit Development → Research
+  subtitle: From assembly to a publishable writeup
+  accent: "#ff9e64"
+  milestones:
+    - title: Read the machine
+      note: You cannot corrupt what you cannot describe.
+      nodes:
+        - title: Assembly and registers
+          course: exploit-quick
+          session: 01-assembly
+        - title: The calling convention
+          course: exploit-quick
+          session: 02-calling-convention
+        - title: Buffer overflows
+          course: c-systems
+          session: 16-buffer-overflows
+    - title: Memory corruption
+      note: Control the instruction pointer, then explain why it worked.
+      nodes:
+        - title: Stack layout and control flow
+          course: cyber-exploit
+          session: 02-stack-layout
+        - title: Heap exploitation
+          course: cyber-exploit
+          session: 11-heap-exploitation
+        - title: Use-after-free
+          course: cyber-exploit
+          session: 12-use-after-free
+    - title: Modern targets
+      note: Mitigations change the plan, not the goal.
+      nodes:
+        - title: Mitigation bypasses
+          course: cyber-exploit
+          session: 15-mitigation-bypass
+        - title: Fuzzing at depth
+          course: cyber-exploit
+          session: 19-fuzzing-depth
+        - title: Patch diffing and n-day
+          course: cyber-exploit
+          session: 22-patch-diffing
+    - title: Proof
+      note: The writeup is the deliverable. Redact and disclose responsibly.
+      nodes:
+        - title: Publication-quality writeups
+          course: cyber-exploit
+          session: 24-writeups
+        - title: Capstone — from bug to writeup
+          course: cyber-exploit
+          session: 28-capstone
+
+- slug: appsec-engineer
+  title: Application Security Engineer
+  subtitle: Review it, break it, fix it, prove the fix
+  accent: "#ffc45c"
+  milestones:
+    - title: The web contract
+      note: Every bug is a broken assumption about a boundary.
+      nodes:
+        - title: HTTP requests and state
+          course: appsec-quick
+          session: 01-http
+        - title: Injection
+          course: appsec-quick
+          session: 03-injection
+        - title: Access control
+          course: appsec-quick
+          session: 05-access-control
+    - title: Defend by default
+      note: Fix the sink and add the regression test.
+      nodes:
+        - title: Secure headers and cookies
+          course: appsec-quick
+          session: 06-headers
+        - title: Supply chain basics
+          course: appsec-quick
+          session: 07-supply-chain
+        - title: Remediation and proof
+          course: appsec-quick
+          session: 09-remediation
+    - title: Programme
+      note: One review is a finding; a programme is a capability.
+      nodes:
+        - title: Threat modelling
+          course: cyber-appsec
+          session: 11-threat-model
+        - title: OWASP ASVS
+          course: cyber-appsec
+          session: 12-asvs
+        - title: Supply chain and provenance
+          course: cyber-appsec
+          session: 19-supply-chain
+    - title: Proof
+      nodes:
+        - title: Capstone — review and remediate a service
+          course: cyber-appsec
+          session: 28-capstone
+
+- slug: malware-analyst
+  title: Malware Analyst
+  subtitle: Triage safely, then turn a sample into intelligence
+  accent: "#c099ff"
+  milestones:
+    - title: Analyse without detonating
+      note: Isolation first. The sample is evidence, not a toy.
+      nodes:
+        - title: Safe analysis lab
+          course: malware-quick
+          session: 01-lab
+        - title: Static triage
+          course: malware-quick
+          session: 02-static
+        - title: IOCs and indicator quality
+          course: malware-quick
+          session: 07-iocs
+    - title: Unpack and observe
+      note: Packers and anti-analysis are obstacles, not magic.
+      nodes:
+        - title: Packing
+          course: malware-deep
+          session: 05-packing
+        - title: Unpacking
+          course: malware-deep
+          session: 06-unpacking
+        - title: Anti-VM and anti-debug
+          course: malware-deep
+          session: 09-anti-vm
+    - title: Detection
+      note: A family report without detection is trivia.
+      nodes:
+        - title: YARA at depth
+          course: malware-deep
+          session: 21-yara
+        - title: Sigma for host behaviour
+          course: malware-deep
+          session: 22-sigma
+        - title: Detection pipeline
+          course: malware-deep
+          session: 24-detection-pipeline
+    - title: Proof
+      nodes:
+        - title: Capstone — sample to report
+          course: malware-deep
+          session: 28-capstone
+        - title: Family report
+          course: malware-quick
+          session: 09-family-report
+
+- slug: cloud-security-engineer
+  title: Cloud Security Engineer
+  subtitle: Identity first, then the platform and the pipeline
+  accent: "#7dcfff"
+  milestones:
+    - title: Shared responsibility
+      note: Know which layer you own before you configure it.
+      nodes:
+        - title: The shared responsibility model
+          course: cloudsec-quick
+          session: 01-shared-responsibility
+        - title: Identity and access
+          course: cloudsec-quick
+          session: 02-identity
+        - title: Network boundaries
+          course: cloudsec-quick
+          session: 04-network
+    - title: Identity depth
+      note: Most cloud incidents are authorisation incidents.
+      nodes:
+        - title: IAM
+          course: cloudsec-deep
+          session: 01-iam
+        - title: Least privilege
+          course: cloudsec-deep
+          session: 02-least-privilege
+        - title: Privilege escalation paths
+          course: cloudsec-deep
+          session: 04-privilege-escalation
+    - title: Platform and pipeline
+      note: The control plane is code, and code needs review.
+      nodes:
+        - title: Kubernetes security
+          course: cloudsec-deep
+          session: 10-kubernetes
+        - title: Infrastructure as code
+          course: cloudsec-deep
+          session: 13-iac
+        - title: CI/CD and supply chain
+          course: cloudsec-deep
+          session: 15-ci-cd
+    - title: Proof
+      nodes:
+        - title: Capstone — multi-account design
+          course: cloudsec-deep
+          session: 24-capstone
+
+- slug: grc-practitioner
+  title: GRC Practitioner
+  subtitle: Risk, controls, evidence, and a board that understands
+  accent: "#8bd5ca"
+  milestones:
+    - title: Risk and controls
+      note: A control nobody tests is a claim, not a control.
+      nodes:
+        - title: Risk
+          course: grc-quick
+          session: 01-risk
+        - title: Controls
+          course: grc-quick
+          session: 03-controls
+        - title: The risk register
+          course: grc-quick
+          session: 07-risk-register
+    - title: Programme
+      note: Policy is the cheapest control and the easiest to ignore.
+      nodes:
+        - title: Frameworks
+          course: grc-deep
+          session: 01-frameworks
+        - title: Policy and exceptions
+          course: grc-deep
+          session: 05-policy
+        - title: Audits
+          course: grc-deep
+          session: 07-audit
+    - title: Assurance
+      note: Evidence, metrics, and plain language for the board.
+      nodes:
+        - title: Evidence and testing
+          course: grc-deep
+          session: 13-evidence
+        - title: Board communication
+          course: grc-deep
+          session: 15-board
+        - title: Programme review
+          course: grc-deep
+          session: 19-programme-review
+    - title: Proof
+      nodes:
+        - title: Capstone — risk register and audit pack
+          course: grc-deep
+          session: 20-capstone
+
+- slug: embedded-engineer
+  title: Embedded Engineer
+  subtitle: Bare metal, RTOS, and a device you can debug
+  accent: "#8bd5ca"
+  milestones:
+    - title: Bare metal
+      note: The datasheet is the source of truth.
+      nodes:
+        - title: Toolchain and first flash
+          course: embedded-quick
+          session: 01-toolchain
+        - title: GPIO
+          course: embedded-quick
+          session: 02-gpio
+        - title: Interrupts
+          course: embedded-quick
+          session: 04-interrupts
+    - title: Concurrency
+      note: A race on a microcontroller is still a race.
+      nodes:
+        - title: The RTOS model
+          course: embedded-deep
+          session: 09-rtos-model
+        - title: Tasks and priorities
+          course: embedded-deep
+          session: 10-tasks
+        - title: Synchronization
+          course: embedded-deep
+          session: 11-sync
+    - title: Production
+      note: A device that cannot recover from a bad update is not shippable.
+      nodes:
+        - title: Watchdogs and recovery
+          course: embedded-deep
+          session: 14-watchdog
+        - title: Bootloaders
+          course: embedded-deep
+          session: 17-bootloader
+        - title: OTA updates
+          course: embedded-deep
+          session: 19-ota
+    - title: Proof
+      nodes:
+        - title: Capstone — instrumented device
+          course: embedded-deep
+          session: 28-capstone
+        - title: Microcontroller project
+          course: embedded-quick
+          session: 10-capstone
+
+- slug: linux-embedded-engineer
+  title: Linux Embedded Engineer
+  subtitle: Cross-compile, boot, update, and support an image
+  accent: "#a5d6ff"
+  milestones:
+    - title: The image
+      note: Every image is a toolchain, a kernel, and a root filesystem.
+      nodes:
+        - title: Cross-compilation
+          course: linux-embedded-quick
+          session: 01-cross-compile
+        - title: Root filesystem
+          course: linux-embedded-quick
+          session: 02-rootfs
+        - title: Device tree
+          course: linux-embedded-quick
+          session: 05-device-tree
+    - title: Build systems
+      note: Reproducibility is the difference between a demo and a product.
+      nodes:
+        - title: Buildroot
+          course: linux-embedded-deep
+          session: 02-buildroot
+        - title: Yocto
+          course: linux-embedded-deep
+          session: 03-yocto
+        - title: Kernel configuration
+          course: linux-embedded-deep
+          session: 05-kernel-config
+    - title: Update and trust
+      note: The update path is the attack surface that outlives the device.
+      nodes:
+        - title: OTA and recovery
+          course: linux-embedded-deep
+          session: 15-ota
+        - title: Secure boot
+          course: linux-embedded-deep
+          session: 17-secure-boot
+        - title: Hardening
+          course: linux-embedded-deep
+          session: 19-hardening
+    - title: Proof
+      nodes:
+        - title: Capstone — bootable, updatable image
+          course: linux-embedded-deep
+          session: 30-capstone
+        - title: Bootable image
+          course: linux-embedded-quick
+          session: 10-capstone
+
+- slug: iot-security
+  title: IoT and Device Security
+  subtitle: Open it, understand it, disclose it
+  accent: "#8bd5ca"
+  milestones:
+    - title: Open the device
+      note: Own the hardware and document every step.
+      nodes:
+        - title: Device attack surface
+          course: iotsec-quick
+          session: 01-surface
+        - title: UART discovery
+          course: iotsec-quick
+          session: 02-uart
+        - title: Firmware extraction
+          course: iotsec-quick
+          session: 04-firmware
+    - title: Trust boundaries
+      note: Secure boot is only as strong as the key it trusts.
+      nodes:
+        - title: Secure boot
+          course: cyber-embedded
+          session: 09-secure-boot
+        - title: OTA security
+          course: cyber-embedded
+          session: 10-ota
+        - title: Side channels
+          course: cyber-embedded
+          session: 11-side-channels
+    - title: Hardware and radio
+      note: The bus and the antenna are part of the attack surface.
+      nodes:
+        - title: Logic analysis
+          course: cyber-embedded
+          session: 14-logic
+        - title: RF and wireless
+          course: cyber-embedded
+          session: 13-rf
+        - title: JTAG and SWD depth
+          course: cyber-embedded
+          session: 15-debug
+    - title: Proof
+      nodes:
+        - title: Capstone — device assessment report
+          course: cyber-embedded
+          session: 24-capstone
+        - title: Disclosure report
+          course: iotsec-quick
+          session: 08-capstone
+
+- slug: blue-team-dfir
+  title: Blue Team → DFIR
+  subtitle: Detect, investigate, contain, and explain
+  accent: "#8bd5ca"
+  milestones:
+    - title: See the signal
+      note: An alert is a hypothesis, not a conclusion.
+      nodes:
+        - title: SOC workflow
+          course: blue-quick
+          session: 01-soc
+        - title: Log sources
+          course: blue-quick
+          session: 02-logs
+        - title: Triage
+          course: blue-quick
+          session: 03-triage
+    - title: Investigate
+      note: Preserve first, then look.
+      nodes:
+        - title: Network forensics
+          course: blue-quick
+          session: 07-network-forensics
+        - title: Timeline construction
+          course: cyber-blue
+          session: 15-timeline
+        - title: Host artefacts
+          course: cyber-blue
+          session: 16-artifacts
+    - title: Detection engineering
+      note: A rule without a test is a guess.
+      nodes:
+        - title: Detection as code
+          course: cyber-blue
+          session: 11-detection-engineering
+        - title: Sigma
+          course: cyber-blue
+          session: 12-sigma
+        - title: Tuning
+          course: cyber-blue
+          session: 13-detection-tuning
+    - title: Proof
+      nodes:
+        - title: Capstone — incident investigation package
+          course: cyber-blue
+          session: 28-capstone
+        - title: Lab incident report
+          course: blue-quick
+          session: 10-capstone

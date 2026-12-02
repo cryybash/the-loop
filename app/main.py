@@ -256,6 +256,7 @@ def _bootstrap() -> dict[str, Any]:
         "due": _due_total(courses),
         "drills": db.drill_stats(),
         "roadmaps": db.roadmaps(),
+        "tracks": content.tracks(),
     }
 
 

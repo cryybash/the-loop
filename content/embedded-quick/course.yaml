@@ -1,0 +1,83 @@
+slug: embedded-quick
+title: Embedded Quick
+tagline: Read a datasheet, blink a pin, and ship an instrumented device
+description: >
+  Ten sessions on the part of computing with no screen and no shell. You build
+  pins, timers, interrupts, buses, analog input, and PWM, then ship one
+  sensor-to-output device with a README and host tests. The code is plain C
+  where it can be and a thin Arduino shim where it must be; every build runs on
+  an Uno or in Wokwi's free browser simulator.
+accent: "#8bd5ca"
+language: c
+status: active
+group: Embedded
+order: 41
+focus: [microcontrollers, gpio, peripherals]
+track: embedded
+variant: quick
+level: foundation
+prerequisites: [c-quick]
+hours: 18
+outcome: "Flash, debug, and explain a small microcontroller project on a board or emulator."
+capstone: 10-capstone
+weeks:
+  - slug: week-1
+    title: Bare metal
+    subtitle: toolchain, pins, time, interrupts
+    outcome: Compile and flash firmware, then control pins, time, and interrupts from the datasheet.
+    sessions:
+      - slug: 01-toolchain
+        title: From source to a blinking pin
+        day: 1
+        minutes: 75
+        type: build
+      - slug: 02-gpio
+        title: GPIO and the datasheet
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-timers
+        title: Timers without busy-waiting
+        day: 3
+        minutes: 75
+        type: build
+      - slug: 04-interrupts
+        title: Interrupts and the ISR contract
+        day: 4
+        minutes: 75
+        type: build
+      - slug: 05-serial
+        title: UART and a debug console
+        day: 5
+        minutes: 75
+        type: build
+  - slug: week-2
+    title: Peripherals and proof
+    subtitle: buses, analog, output, tests
+    outcome: Read a sensor over a bus, condition the signal, drive an output, and prove the result.
+    sessions:
+      - slug: 06-i2c-spi
+        title: I2C and SPI sensors
+        day: 6
+        minutes: 75
+        type: build
+      - slug: 07-adc
+        title: Analog input and filtering
+        day: 7
+        minutes: 75
+        type: build
+      - slug: 08-pwm
+        title: PWM and graded output
+        day: 8
+        minutes: 75
+        type: build
+      - slug: 09-project
+        title: A sensor-to-output device
+        day: 9
+        minutes: 75
+        type: build
+      - slug: 10-capstone
+        title: "Capstone: an instrumented device"
+        day: 10
+        minutes: 120
+        type: project

@@ -1,0 +1,83 @@
+slug: blue-quick
+title: Blue Team Quick
+tagline: From alert queue to an evidence-backed report
+description: >
+  Ten sessions that teach the defender's loop: read the alert, normalise the
+  telemetry, triage it honestly, write a detection that holds up, and preserve
+  evidence before you contain. The capstone turns a synthetic lab incident into a
+  report another analyst can replay. Every exercise uses synthetic logs, a
+  self-generated PCAP, or a VM you own.
+accent: "#8bd5ca"
+language: security
+status: active
+group: Security
+order: 22
+focus: [alert-triage, detection, incident-response]
+track: blue
+variant: quick
+level: foundation
+prerequisites: [security-quick, networking-quick, linux-admin-quick]
+hours: 18
+outcome: "Triage an alert, contain a lab host, and write an incident report from evidence."
+capstone: 10-capstone
+weeks:
+  - slug: week-1
+    title: See the signal
+    subtitle: alerts, logs, detections
+    outcome: Turn a raw alert into a defensible disposition with a cited artefact.
+    sessions:
+      - slug: 01-soc
+        title: SOC workflow and the alert lifecycle
+        day: 1
+        minutes: 75
+        type: build
+      - slug: 02-logs
+        title: Log sources and normalisation
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-triage
+        title: Triage and false positives
+        day: 3
+        minutes: 75
+        type: build
+      - slug: 04-detection
+        title: Detection logic and precision
+        day: 4
+        minutes: 75
+        type: build
+      - slug: 05-containment
+        title: Containment, isolation, and preservation
+        day: 5
+        minutes: 75
+        type: build
+  - slug: week-2
+    title: Investigate and report
+    subtitle: memory, network, reporting
+    outcome: Build an evidence-backed timeline and a report a reviewer can follow.
+    sessions:
+      - slug: 06-memory-disk
+        title: Memory and disk for responders
+        day: 6
+        minutes: 75
+        type: build
+      - slug: 07-network-forensics
+        title: Network evidence and PCAP
+        day: 7
+        minutes: 75
+        type: build
+      - slug: 08-ir
+        title: Incident response phases and communication
+        day: 8
+        minutes: 75
+        type: build
+      - slug: 09-reporting
+        title: Timeline, findings, and evidence handling
+        day: 9
+        minutes: 75
+        type: build
+      - slug: 10-capstone
+        title: Capstone — lab incident report
+        day: 10
+        minutes: 120
+        type: project

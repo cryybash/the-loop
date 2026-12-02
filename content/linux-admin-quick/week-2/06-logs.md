@@ -16,8 +16,8 @@ sources:
   - title: systemd manual — journald.conf
     url: https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html
     kind: primary
-  - title: Ubuntu Server documentation — logs
-    url: https://documentation.ubuntu.com/server/explanation/logs/
+  - title: systemd — journalctl
+    url: https://www.freedesktop.org/software/systemd/man/latest/journalctl.html
     kind: practice
 ---
 

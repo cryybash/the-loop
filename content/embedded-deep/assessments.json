@@ -1,0 +1,774 @@
+{
+  "checks": [],
+  "tests": [
+    {
+      "id": "emd-t1",
+      "kind": "test",
+      "title": "Module 1 — Bare metal and peripherals",
+      "weeks": ["week-1", "week-2"],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "emd-t1-q01",
+          "type": "single",
+          "session": "01-toolchain",
+          "prompt": "You change one `printf` in `main.c` and run `idf.py build`. What is rebuilt?",
+          "options": [
+            "The whole project, including the bootloader and the partition table",
+            "The component that owns `main.c`, then the app image is relinked; the bootloader and partition table are untouched",
+            "Only `main.c` is recompiled and the previous app binary is reused unchanged",
+            "Nothing until you run `idf.py fullclean`"
+          ],
+          "answer": 1,
+          "explanation": "The build is per-component and the app is relinked from its objects. The bootloader and partition table are separate images with their own build outputs, so a change in application code cannot alter them. A full clean is not needed to see a change."
+        },
+        {
+          "id": "emd-t1-q02",
+          "type": "single",
+          "session": "02-startup",
+          "prompt": "Right after `idf.py flash monitor`, the first log line reads `rst:0x3 (SW_RESET)`. What happened?",
+          "options": [
+            "The application crashed and the panic handler reset the chip",
+            "The tool reset the chip after flashing, so this is a software reset and not a crash",
+            "The task watchdog reset the chip",
+            "The supply browned out during flashing"
+          ],
+          "answer": 1,
+          "explanation": "A software reset is what the flasher triggers to start the new image. A panic reports a panic reason and a backtrace, a watchdog reset has its own reason code, and brownout has a distinct code as well. Reading the reason code before assuming a crash is the habit."
+        },
+        {
+          "id": "emd-t1-q03",
+          "type": "multi",
+          "session": "03-memory-map",
+          "prompt": "Which statements about this chip's address space are true? Select all that apply.",
+          "options": [
+            "Code can execute from flash through the cache, so not all executable code has to be copied to IRAM",
+            "DRAM and IRAM are separate regions with different capabilities",
+            "A `const` array is placed in flash by default unless you place it elsewhere",
+            "Every byte of internal RAM can be used as a DMA buffer"
+          ],
+          "answer": [0, 1, 2],
+          "explanation": "Flash-mapped code runs through the cache, `const` data defaults to flash, and the two RAM regions differ in what they can hold and who can access them. DMA has stricter requirements than plain RAM, so not every byte is DMA-capable; that is why `MALLOC_CAP_DMA` exists."
+        },
+        {
+          "id": "emd-t1-q04",
+          "type": "truefalse",
+          "session": "04-gpio",
+          "prompt": "Holding the BOOT button low while the chip resets makes the application start faster, because it skips the bootloader.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "GPIO9 is a strap pin. Holding it low at reset selects the serial download mode instead of booting the application, so the app does not start at all until the pin is released and the chip is reset again."
+        },
+        {
+          "id": "emd-t1-q05",
+          "type": "predict",
+          "session": "05-timers",
+          "prompt": "The tick rate is the default 100 Hz and a task calls `vTaskDelay(1)` in a loop. What does each iteration sleep, and what happens to the period over an hour?",
+          "options": [
+            "1 ms, and the period stays exact",
+            "10 ms, and the period drifts because the delay is relative to when the task next runs",
+            "100 ms, and the period drifts",
+            "One tick of 1 ms, but only if the task is the highest priority"
+          ],
+          "answer": 1,
+          "explanation": "One tick at 100 Hz is 10 ms, so a one-tick delay sleeps about 10 ms. Because the sleep starts when the task resumes, every wake-up and run time adds up, which is the drift that `vTaskDelayUntil` exists to remove."
+        },
+        {
+          "id": "emd-t1-q06",
+          "type": "single",
+          "session": "06-interrupts",
+          "prompt": "An interrupt handler calls `printf`. What is the most likely outcome?",
+          "options": [
+            "It works, because the console is interrupt-safe",
+            "It blocks or deadlocks on the UART lock, delaying every other interrupt and often tripping a watchdog",
+            "It prints, but the lines come out in a different order",
+            "It silently drops the message and continues"
+          ],
+          "answer": 1,
+          "explanation": "The console path takes locks and can wait, and an interrupt handler must not wait for anything that a lower-priority context holds. The result is a stalled handler, missed interrupts, and often a watchdog reset. Defer the message to a task."
+        },
+        {
+          "id": "emd-t1-q07",
+          "type": "short",
+          "session": "07-serial",
+          "prompt": "Which UART carries the ESP-IDF console by default on this devkit? Answer with the peripheral name, for example `uart1`.",
+          "answer": ["uart0", "uart 0", "uart_0", "0"],
+          "explanation": "The console is on UART0, which the devkit routes to its USB-UART bridge. That is why `idf.py monitor` shows the boot log without any wiring."
+        },
+        {
+          "id": "emd-t1-q08",
+          "type": "single",
+          "session": "08-dma",
+          "prompt": "A `const` buffer in flash is passed as the source of a DMA transfer. Why does the transfer fail?",
+          "options": [
+            "Flash is read-only, so DMA cannot read it",
+            "The buffer lives in flash-mapped memory that the DMA engine cannot address directly, so it must be copied to DMA-capable RAM",
+            "DMA requires 32-bit alignment and `const` buffers are always byte-aligned",
+            "The SPI driver always copies the buffer, so this cannot fail"
+          ],
+          "answer": 1,
+          "explanation": "DMA reads system RAM directly; it cannot fetch through the instruction and data cache that maps flash. Read-only is not the problem, and the driver does not silently copy for you, which is why the failure is visible at transfer time."
+        }
+      ]
+    },
+    {
+      "id": "emd-t2",
+      "kind": "test",
+      "title": "Module 2 — RTOS and reliability",
+      "weeks": ["week-3", "week-4"],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "emd-t2-q01",
+          "type": "single",
+          "session": "09-rtos-model",
+          "prompt": "Low-priority task L holds a mutex, high-priority task H blocks on it, and medium-priority task M becomes ready. What runs next, and why is it a problem?",
+          "options": [
+            "H, because it has the highest priority",
+            "M, because it outranks L, so H waits while M runs and H's wait is no longer bounded by its own priority",
+            "L, because it holds the mutex and must finish",
+            "The idle task until the mutex is released"
+          ],
+          "answer": 1,
+          "explanation": "That is priority inversion: the medium task preempts the low-priority holder, so the high-priority task waits for work it never contends with. Priority inheritance in a mutex raises L to H's priority while L holds the lock, which is why the fix works."
+        },
+        {
+          "id": "emd-t2-q02",
+          "type": "single",
+          "session": "10-tasks",
+          "prompt": "Which call keeps a 100 Hz control loop on a fixed schedule without accumulating drift?",
+          "options": [
+            "`vTaskDelay(pdMS_TO_TICKS(10))`",
+            "`vTaskDelayUntil(&last, pdMS_TO_TICKS(10))`",
+            "`taskYIELD()` at the end of each iteration",
+            "A busy loop around `esp_timer_get_time()`"
+          ],
+          "answer": 1,
+          "explanation": "`vTaskDelayUntil` takes an absolute wake time, so the run time of the iteration does not shift the next deadline. A relative delay adds the iteration time to every period, and a busy loop burns the CPU without a sleep."
+        },
+        {
+          "id": "emd-t2-q03",
+          "type": "multi",
+          "session": "11-sync",
+          "prompt": "Which statements about mutexes and binary semaphores are true? Select all that apply.",
+          "options": [
+            "A mutex has priority inheritance; a binary semaphore does not",
+            "A mutex must be given back by the task that took it",
+            "A binary semaphore is the right tool for signalling from an interrupt to a task",
+            "A binary semaphore is preferred for protecting a buffer shared between two tasks because it is faster"
+          ],
+          "answer": [0, 1, 2],
+          "explanation": "Mutexes exist for mutual exclusion and carry ownership and inheritance; semaphores exist for signalling and may be given from an interrupt. Using a semaphore as a lock gives up inheritance and turns a minor delay into an unbounded inversion."
+        },
+        {
+          "id": "emd-t2-q04",
+          "type": "single",
+          "session": "12-queues",
+          "prompt": "A producer generates records ten times faster than the consumer. The queue is full and the producer sends with a zero timeout. What is the correct reading of the failure?",
+          "options": [
+            "The queue is broken; retry in a tight loop until the send succeeds",
+            "The send failed because the queue is full; count the record as dropped under your stated policy and continue",
+            "The consumer has crashed and must be restarted",
+            "The producer must raise its priority so the send succeeds"
+          ],
+          "answer": 1,
+          "explanation": "A full queue with a zero timeout is a backpressure signal, not an error. A tight retry loop burns CPU and still loses the record; counting the drop makes the overload visible. Priority does not create space, and a crashed consumer is a different symptom."
+        },
+        {
+          "id": "emd-t2-q05",
+          "type": "truefalse",
+          "session": "13-power",
+          "prompt": "After deep sleep, a variable in normal DRAM still holds its old value.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Deep sleep powers down the digital domain, so normal DRAM loses its contents. Only RTC-domain memory survives, which is why wake stubs and `RTC_DATA_ATTR` exist."
+        },
+        {
+          "id": "emd-t2-q06",
+          "type": "single",
+          "session": "14-watchdog",
+          "prompt": "One supervisor task resets the task watchdog every second on behalf of the whole system. A worker task hangs. What happens?",
+          "options": [
+            "The watchdog resets the device and names the worker",
+            "Nothing. The watchdog is satisfied, so the hang stays invisible",
+            "The watchdog restarts only the worker task",
+            "The watchdog escalates to the interrupt watchdog"
+          ],
+          "answer": 1,
+          "explanation": "The watchdog proves that the task calling reset is alive, nothing more. Feeding it from a healthy supervisor hides every other task's hang, which is exactly the bug the subscription model is meant to prevent."
+        },
+        {
+          "id": "emd-t2-q07",
+          "type": "short",
+          "session": "15-errors",
+          "prompt": "Which `idf.py` subcommand decodes a core dump stored in flash? Answer with the subcommand.",
+          "answer": ["coredump-info", "idf.py coredump-info", "coredump info"],
+          "explanation": "`idf.py coredump-info` reads the coredump partition and prints decoded tasks, registers and backtraces. `idf.py coredump-debug` is the interactive variant for opening the dump in GDB."
+        },
+        {
+          "id": "emd-t2-q08",
+          "type": "single",
+          "session": "16-testing",
+          "prompt": "The same parser test passes on the host build and fails on the ESP32-C3 build. Which cause is most likely?",
+          "options": [
+            "The target compiler has a bug",
+            "The code assumes a type width, byte order or struct layout that differs between host and target",
+            "QEMU is emulating the wrong chip",
+            "The test framework is unsupported on the target"
+          ],
+          "answer": 1,
+          "explanation": "Host and target agree on the language but not on ABI details such as `long` width, alignment and endianness. That is exactly the class of bug a target test exists to catch, and it is why `sizeof` and explicit fixed-width types belong in the code."
+        }
+      ]
+    },
+    {
+      "id": "emd-t3",
+      "kind": "test",
+      "title": "Module 3 — Boot, update, and bring-up",
+      "weeks": ["week-5", "week-6"],
+      "pass": 0.8,
+      "minutes": 30,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "emd-t3-q01",
+          "type": "single",
+          "session": "17-bootloader",
+          "prompt": "Your partition table gives the factory app and the first OTA slot overlapping ranges. When is this caught?",
+          "options": [
+            "At runtime, when the second image is written",
+            "At build time, by the partition table check",
+            "Only when secure boot is enabled",
+            "Never; the last matching partition wins"
+          ],
+          "answer": 1,
+          "explanation": "The build validates offsets, sizes and overlap before producing the table binary. Catching it at runtime would mean two images overwrite each other, so the build-time failure is the whole point of generating the table from a CSV."
+        },
+        {
+          "id": "emd-t3-q02",
+          "type": "multi",
+          "session": "18-flash",
+          "prompt": "Which statements about NVS are true? Select all that apply.",
+          "options": [
+            "It stores key-value pairs in a wear-levelled partition",
+            "It is designed so an interrupted write leaves a consistent entry rather than a half-written one",
+            "It is a general-purpose filesystem with directories",
+            "A namespace groups keys but is not a security boundary"
+          ],
+          "answer": [0, 1, 3],
+          "explanation": "NVS is a key-value store with wear levelling and power-cut-safe entry updates, and namespaces are names, not permissions. It has no directories and is not a filesystem, so anything that needs files belongs on a filesystem partition."
+        },
+        {
+          "id": "emd-t3-q03",
+          "type": "predict",
+          "session": "19-ota",
+          "prompt": "A new image boots and passes its own self-test but never marks itself valid. Rollback is enabled. The device resets. What runs next?",
+          "options": [
+            "The new image again, because it booted once successfully",
+            "The previous image, because the new one was never confirmed",
+            "The bootloader's recovery console",
+            "Nothing; the device waits for another update"
+          ],
+          "answer": 1,
+          "explanation": "The bootloader treats an unconfirmed image as a trial. If the application does not confirm before the next reset, the bootloader reverts to the last confirmed slot. Booting once is not confirmation; calling the confirm API after a real self-test is."
+        },
+        {
+          "id": "emd-t3-q04",
+          "type": "short",
+          "session": "20-secure-boot",
+          "prompt": "Which tool prints the eFuse summary? Answer with the tool name.",
+          "answer": ["espefuse.py", "espefuse", "espefuse.py summary", "espefuse summary"],
+          "explanation": "`espefuse.py summary` lists every eFuse field with its current value and read/write protection. It is the tool you read before and after enabling secure boot, because those writes are permanent."
+        },
+        {
+          "id": "emd-t3-q05",
+          "type": "single",
+          "session": "21-debug",
+          "prompt": "A watchpoint on a global variable fires while the target is running. What does that prove?",
+          "options": [
+            "The variable is too large for the region it lives in",
+            "Some instruction wrote that address, and the halted context names the code and task responsible",
+            "The compiler optimised the variable away",
+            "The variable is stored in flash and cannot be written"
+          ],
+          "answer": 1,
+          "explanation": "A watchpoint traps on a memory access, so the PC and backtrace at the halt are the evidence of the writer. It says nothing about size or storage class; if the compiler had removed the variable, there would be no address to watch."
+        },
+        {
+          "id": "emd-t3-q06",
+          "type": "truefalse",
+          "session": "22-trace",
+          "prompt": "Application tracing requires halting the CPU at every event it records.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "Tracing writes events to a buffer or a hardware channel while the target keeps running, which is the point: it measures timing without stopping the system. Halting at each event would change the behaviour being measured."
+        },
+        {
+          "id": "emd-t3-q07",
+          "type": "single",
+          "session": "23-bringup",
+          "prompt": "A new board prints the ROM banner and then nothing. What do you check first?",
+          "options": [
+            "Rewrite the application from scratch",
+            "The boot mode and strap pins, then the console configuration, because the application may never be reached",
+            "Replace the flash chip",
+            "Enable secure boot to see the real error"
+          ],
+          "answer": 1,
+          "explanation": "A ROM banner with no second-stage output means the bootloader did not run or its console is misconfigured, so the app is not the suspect yet. Strap pins select download mode, and a wrong baud rate looks identical from the terminal."
+        },
+        {
+          "id": "emd-t3-q08",
+          "type": "multi",
+          "session": "24-manufacturing",
+          "prompt": "Which items belong in per-device factory data rather than the shared merged image? Select all that apply.",
+          "options": [
+            "The device serial number",
+            "Per-device radio calibration values",
+            "The firmware signing private key",
+            "The hardware revision"
+          ],
+          "answer": [0, 1, 3],
+          "explanation": "Serial, calibration and hardware revision differ per unit and belong in a device-specific region written at provisioning. The signing private key must never be on a device at all; only the matching public key is embedded in the bootloader or image."
+        }
+      ]
+    },
+    {
+      "id": "emd-t4",
+      "kind": "test",
+      "title": "Module 4 — Design and delivery",
+      "weeks": ["week-7"],
+      "pass": 0.8,
+      "minutes": 20,
+      "attempts": 3,
+      "questions": [
+        {
+          "id": "emd-t4-q01",
+          "type": "single",
+          "session": "25-design",
+          "prompt": "A budget line in the design document says the device draws about 40 mA. What should happen before review?",
+          "options": [
+            "Ship it; 40 mA is close enough for a design document",
+            "Replace it with a measured value or a cited datasheet number, and state the margin",
+            "Move it to the risk table and keep the estimate",
+            "Round it up to 100 mA so it cannot be wrong"
+          ],
+          "answer": 1,
+          "explanation": "A budget is only reviewable if each line traces to a measurement or a document and the total leaves a stated margin. Rounding up hides the uncertainty instead of quantifying it, and an estimate in the risk table still needs an owner and a test."
+        },
+        {
+          "id": "emd-t4-q02",
+          "type": "single",
+          "session": "26-review",
+          "prompt": "Which of these is a usable review finding?",
+          "options": [
+            "The code style is inconsistent in `main.c`",
+            "The handler at `button.c:42` calls `uart_write_bytes`, which takes a lock; pressing the button twice while the console is busy trips the watchdog, log attached",
+            "The project needs more comments",
+            "This would be cleaner with a struct"
+          ],
+          "answer": 1,
+          "explanation": "A finding needs a location, a mechanism, a consequence and a reproducer. The other three are preferences or observations that a reviewer cannot verify or fix with confidence."
+        },
+        {
+          "id": "emd-t4-q03",
+          "type": "truefalse",
+          "session": "27-docs",
+          "prompt": "A recovery procedure that depends on the author's laptop and memory is acceptable as long as the author is reachable.",
+          "options": ["True", "False"],
+          "answer": false,
+          "explanation": "A recovery procedure is used when the author is unavailable and the device is already broken. If it needs unpublished files or knowledge, it is not a procedure; the test is whether a stranger can follow it from download mode to a known-good image."
+        },
+        {
+          "id": "emd-t4-q04",
+          "type": "single",
+          "session": "28-capstone",
+          "prompt": "Which evidence proves rollback works?",
+          "options": [
+            "The OTA code compiles and the partition table has two slots",
+            "A device updated to an image that fails its self-test returns to the previous version on the next reset, with the log showing the reason",
+            "The new image reports the new version once after updating",
+            "The update completes without returning an error code"
+          ],
+          "answer": 1,
+          "explanation": "Only the failed-image experiment exercises the bootloader's trial and revert path. Two slots and a successful update show the happy path; neither shows what happens when the new image is bad."
+        }
+      ]
+    }
+  ],
+  "exam": {
+    "id": "emd-final",
+    "kind": "exam",
+    "title": "Embedded Deep — final",
+    "pass": 0.8,
+    "minutes": 70,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "emd-e01",
+        "type": "single",
+        "session": "01-toolchain",
+        "prompt": "Which command reports flash and RAM usage per component for an ESP-IDF build?",
+        "options": ["`idf.py size-components`", "`idf.py flash`", "`idf.py monitor`", "`idf.py partition-table`"],
+        "answer": 0,
+        "explanation": "`idf.py size-components` breaks the image down by component, which is how you find what to cut. `size` gives totals, `flash` writes the image, `monitor` opens the console, and `partition-table` prints the layout."
+      },
+      {
+        "id": "emd-e02",
+        "type": "single",
+        "session": "02-startup",
+        "prompt": "Which sequence matches the boot flow on this chip?",
+        "options": [
+          "ROM bootloader, second-stage bootloader, application startup, scheduler, `app_main`",
+          "Second-stage bootloader, ROM bootloader, `app_main`, scheduler",
+          "`app_main`, scheduler, bootloader, ROM",
+          "ROM bootloader, `app_main`, second-stage bootloader, scheduler"
+        ],
+        "answer": 0,
+        "explanation": "The mask ROM loads the second-stage bootloader, which reads the partition table and the app image; application startup then initialises the system, starts the scheduler and runs the main task, which calls `app_main`."
+      },
+      {
+        "id": "emd-e03",
+        "type": "single",
+        "session": "03-memory-map",
+        "prompt": "Which allocation is guaranteed to be usable as a DMA buffer?",
+        "options": [
+          "`malloc(1024)`",
+          "A `static` array in DRAM",
+          "`heap_caps_malloc(1024, MALLOC_CAP_DMA)`",
+          "A `const` table in flash"
+        ],
+        "answer": 2,
+        "explanation": "The capability flag asks the allocator for memory the DMA engine can reach, and it fails rather than returning something unsuitable. Plain `malloc` and `static` arrays may be DMA-capable in practice but do not promise it, and flash is not DMA-addressable."
+      },
+      {
+        "id": "emd-e04",
+        "type": "single",
+        "session": "04-gpio",
+        "prompt": "Why can a board refuse to run your application when you hold the BOOT button during reset?",
+        "options": [
+          "The button shorts the 3.3 V rail and browns out the chip",
+          "GPIO9 is a strap pin, and holding it low at reset selects the serial download mode",
+          "The button is wired to the reset line and keeps the chip halted",
+          "The application checks the button and exits on purpose"
+        ],
+        "answer": 1,
+        "explanation": "Strap pins are sampled at reset to choose the boot mode. GPIO9 low means download mode, so the ROM waits for a serial upload instead of starting the app; releasing the pin and resetting recovers it."
+      },
+      {
+        "id": "emd-e05",
+        "type": "truefalse",
+        "session": "05-timers",
+        "prompt": "An `esp_timer` callback may block for tens of milliseconds without affecting the other timers.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Callbacks run one after another in a single timer task, so a blocking callback delays every timer queued behind it. Long work belongs in a task that the callback notifies."
+      },
+      {
+        "id": "emd-e06",
+        "type": "single",
+        "session": "06-interrupts",
+        "prompt": "What is the correct way to do slow work that an interrupt triggers?",
+        "options": [
+          "Do it in the handler and raise the handler's priority",
+          "Record the event in the handler and defer the work to a task",
+          "Disable interrupts for the duration of the work",
+          "Poll a flag from the main loop and ignore latency"
+        ],
+        "answer": 1,
+        "explanation": "Handlers should be short and must not block; deferring through a notification or a queue keeps latency bounded and lets the scheduler decide when the work runs. Disabling interrupts makes every other device wait, and polling adds latency without a bound."
+      },
+      {
+        "id": "emd-e07",
+        "type": "single",
+        "session": "07-serial",
+        "prompt": "You add a checksum to a length-prefixed serial frame. Which failure does it catch that the length prefix does not?",
+        "options": [
+          "A byte dropped in the middle of the payload",
+          "A wrong baud rate at the receiver",
+          "A cable that is not connected",
+          "A frame longer than the receiver's buffer"
+        ],
+        "answer": 0,
+        "explanation": "A length prefix only says how many bytes to expect, so corruption inside the payload still looks well-framed. The checksum detects altered or missing content; it cannot fix a wrong baud rate, a missing cable, or a frame that overflows the buffer."
+      },
+      {
+        "id": "emd-e08",
+        "type": "predict",
+        "session": "08-dma",
+        "prompt": "You set `spi_transaction_t.length` to 32768. How many bytes does that transfer?",
+        "options": ["32,768 bytes", "4,096 bytes", "32 bytes", "4,096 KB"],
+        "answer": 1,
+        "explanation": "The SPI transaction length is in bits, so 32768 bits is 4096 bytes. Setting the field to a byte count transfers an eighth of the intended buffer, which usually shows up as a truncated read rather than an error."
+      },
+      {
+        "id": "emd-e09",
+        "type": "single",
+        "session": "09-rtos-model",
+        "prompt": "In a fixed-priority preemptive RTOS, what sets the worst-case response time of a low-priority task?",
+        "options": [
+          "Only its own execution time",
+          "The sum of the execution time of every higher-priority task, plus blocking time, plus its own execution time",
+          "The tick rate alone",
+          "The priority number multiplied by the tick period"
+        ],
+        "answer": 1,
+        "explanation": "Higher-priority tasks preempt it, so their total run time is part of its worst case, and blocking on a shared resource adds more. That is why a task that looks cheap in isolation can miss its deadline."
+      },
+      {
+        "id": "emd-e10",
+        "type": "single",
+        "session": "10-tasks",
+        "prompt": "A task's stack high-water mark is 620 words after a long run. How do you size the stack?",
+        "options": [
+          "Exactly 620 words, since that is the measured maximum",
+          "The measured mark plus a margin for the deepest path you can reach, rounded up, then re-measured under load",
+          "Four kilobytes for every task, because numbers are cheap",
+          "The linker's remaining free RAM, split evenly"
+        ],
+        "answer": 1,
+        "explanation": "The high-water mark is evidence, not a guarantee: rare paths and interrupt frames can go deeper. Sizing to the mark plus a margin, then re-measuring, turns the guess into a measurement with a stated cushion."
+      },
+      {
+        "id": "emd-e11",
+        "type": "truefalse",
+        "session": "11-sync",
+        "prompt": "A mutex can be released by a different task than the one that took it.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "A mutex has an owner, and only the owner can release it. That ownership is what enables priority inheritance; a semaphore has no owner and is the tool for signalling between contexts instead."
+      },
+      {
+        "id": "emd-e12",
+        "type": "single",
+        "session": "12-queues",
+        "prompt": "Why does sending a pointer to a stack buffer through a queue fail intermittently?",
+        "options": [
+          "The queue copies the pointer but the pointed-to buffer is reused before the consumer reads it",
+          "The queue cannot store pointers",
+          "The pointer is too wide for the queue item size",
+          "Priority inheritance does not apply to pointers"
+        ],
+        "answer": 0,
+        "explanation": "The queue copies the pointer value, not the data behind it, so the producer's stack frame can be overwritten before the consumer dereferences it. Send the struct by value, or send a pointer to a buffer whose lifetime the sender owns."
+      },
+      {
+        "id": "emd-e13",
+        "type": "multi",
+        "session": "13-power",
+        "prompt": "Which values survive deep sleep? Select all that apply.",
+        "options": [
+          "A counter stored in RTC slow memory",
+          "A counter in normal DRAM",
+          "The CPU register file",
+          "The reason the device woke, readable after wake"
+        ],
+        "answer": [0, 3],
+        "explanation": "The RTC domain keeps RTC memory and the wake cause across deep sleep. Normal DRAM and the CPU registers are lost when the digital domain powers down, which is why state has to be re-initialised on wake."
+      },
+      {
+        "id": "emd-e14",
+        "type": "single",
+        "session": "14-watchdog",
+        "prompt": "The device resets with a task-watchdog reason. Where do you look first?",
+        "options": [
+          "The Wi-Fi driver's logs",
+          "The panic output, which names the subscribed task that stopped feeding the watchdog",
+          "The partition table",
+          "The linker map"
+        ],
+        "answer": 1,
+        "explanation": "The task watchdog records which subscribed task missed its deadline, and the panic prints it. Starting from the partition table or the map delays the one lookup that names the culprit."
+      },
+      {
+        "id": "emd-e15",
+        "type": "truefalse",
+        "session": "15-errors",
+        "prompt": "A core dump from a build without debug symbols still decodes to function names and line numbers.",
+        "options": ["True", "False"],
+        "answer": false,
+        "explanation": "Without symbols the decoder can show addresses and raw register values but not names or lines. Keep a symbolized build, or at least the matching ELF, for every firmware you ship or field-test."
+      },
+      {
+        "id": "emd-e16",
+        "type": "single",
+        "session": "16-testing",
+        "prompt": "Why run the same test suite on the host target as well as on the device or emulator?",
+        "options": [
+          "Host tests are the only ones that can fail",
+          "Host runs are fast enough for a tight loop, while the target run catches ABI, width and endianness problems",
+          "The host has more memory, so it finds different bugs",
+          "There is no reason; the target run is sufficient"
+        ],
+        "answer": 1,
+        "explanation": "Host tests give quick feedback on logic, and the target run tests the same logic against the real compiler, ABI and memory. Skipping either loses something: speed or fidelity."
+      },
+      {
+        "id": "emd-e17",
+        "type": "short",
+        "session": "17-bootloader",
+        "prompt": "Which structure does the second-stage bootloader read first to find the application? Answer in two words.",
+        "answer": ["partition table", "the partition table", "partition-table"],
+        "explanation": "The bootloader reads the partition table at its fixed offset, picks the bootable app partition, verifies the image and jumps to it. The table's offset is fixed, which is why the CSV and the flash layout must agree."
+      },
+      {
+        "id": "emd-e18",
+        "type": "single",
+        "session": "18-flash",
+        "prompt": "Why is NVS safer than overwriting a struct in a raw partition for settings?",
+        "options": [
+          "NVS keeps the data in RAM and writes only on shutdown",
+          "NVS uses wear levelling and power-cut-safe entry updates instead of rewriting one block in place",
+          "NVS encrypts every value by default",
+          "NVS checks the value against the application's schema"
+        ],
+        "answer": 1,
+        "explanation": "Rewriting a raw block in place loses the old value if power fails mid-erase, and it wears one sector. NVS spreads writes and commits entries so the old value survives an interrupted update; it does not encrypt or validate your schema."
+      },
+      {
+        "id": "emd-e19",
+        "type": "multi",
+        "session": "19-ota",
+        "prompt": "Which pieces are required for a rollback-capable two-slot update? Select all that apply.",
+        "options": [
+          "Two application partitions plus the data the bootloader needs to choose one",
+          "A bootloader that can try the new slot and revert when it is not confirmed",
+          "An application that marks itself valid only after a real self-test",
+          "A filesystem mounted on the data partition"
+        ],
+        "answer": [0, 1, 2],
+        "explanation": "Slots, a bootloader that can revert, and an application that confirms late enough to be meaningful are the three moving parts. A data filesystem is useful for other reasons but plays no role in choosing which app image runs."
+      },
+      {
+        "id": "emd-e20",
+        "type": "single",
+        "session": "20-secure-boot",
+        "prompt": "Why verify signatures offline before enabling secure boot on hardware?",
+        "options": [
+          "Offline verification is faster than booting",
+          "The eFuses that enable secure boot are irreversible, so a wrong key or bad image can brick the board permanently",
+          "The board cannot verify signatures at boot",
+          "Secure boot only works with a development key"
+        ],
+        "answer": 1,
+        "explanation": "Once the digest is burned, only images signed by the matching key boot, and the write cannot be undone. A dry run with the signing tool proves the key and image match before you spend a board."
+      },
+      {
+        "id": "emd-e21",
+        "type": "single",
+        "session": "21-debug",
+        "prompt": "A breakpoint is set inside an interrupt handler and it hits. What does the backtrace show?",
+        "options": [
+          "Only the handler's own frame, with no caller",
+          "The handler frame plus the interrupted task's context, so you can see what was running when the interrupt arrived",
+          "The bootloader's call stack",
+          "The scheduler's idle loop in every case"
+        ],
+        "answer": 1,
+        "explanation": "The interrupt frame is on the stack below the handler, so the debugger can walk back into the interrupted context and identify the task. That is how you connect an interrupt to the code that was unlucky enough to be running."
+      },
+      {
+        "id": "emd-e22",
+        "type": "single",
+        "session": "22-trace",
+        "prompt": "What does tracing give you that `printf` does not?",
+        "options": [
+          "More readable text",
+          "Event timing and inter-task relationships recorded without blocking the system on a console",
+          "A guarantee that the code has no bugs",
+          "Smaller firmware"
+        ],
+        "answer": 1,
+        "explanation": "Prints serialise, block and perturb the timing you are trying to measure. A trace records timestamps and context to a buffer or channel, which is what turns a latency complaint into a picture of who blocked whom."
+      },
+      {
+        "id": "emd-e23",
+        "type": "single",
+        "session": "23-bringup",
+        "prompt": "What is the first checkpoint when bringing up an unknown board?",
+        "options": [
+          "Application feature tests",
+          "Power rails and boot mode, then the console, before trusting any application output",
+          "OTA provisioning",
+          "Enabling secure boot"
+        ],
+        "answer": 1,
+        "explanation": "Nothing above the pins can be trusted until the rails are in range and the chip is in the boot mode you expect. Console configuration comes next, because without it the boot log and every later checkpoint are invisible."
+      },
+      {
+        "id": "emd-e24",
+        "type": "single",
+        "session": "24-manufacturing",
+        "prompt": "Why is one shared merged image wrong for a product with per-device calibration?",
+        "options": [
+          "Merged images cannot contain a bootloader",
+          "Every device would receive identical calibration data, so the per-device values must live in a device-specific factory partition or provisioning step",
+          "The image would exceed the flash size",
+          "Secure boot forbids merged images"
+        ],
+        "answer": 1,
+        "explanation": "A merged image is the same bytes for every unit by definition. Per-unit calibration and serial numbers have to be written separately, either as a factory partition built per device or by a provisioning step that writes them after flashing."
+      },
+      {
+        "id": "emd-e25",
+        "type": "single",
+        "session": "25-design",
+        "prompt": "A design fits the RAM exactly, with no margin. What should the review conclude?",
+        "options": [
+          "Approve it, because the numbers add up",
+          "Reject it: the first new feature or log buffer will not fit, and the margin is a requirement rather than a nicety",
+          "Approve it but ask for more comments",
+          "Move half the code to flash and approve without re-measuring"
+        ],
+        "answer": 1,
+        "explanation": "A budget with zero margin has no room for the work that always follows: a new buffer, a stack that grows, a library that pulls in code. Margin is a design output you state and defend, not a rounding error."
+      },
+      {
+        "id": "emd-e26",
+        "type": "single",
+        "session": "26-review",
+        "prompt": "A flag shared between an interrupt handler and a task is declared `volatile uint32_t`. Is that enough?",
+        "options": [
+          "Yes; `volatile` makes the access safe across contexts",
+          "No; `volatile` stops some compiler optimisations but does not make the read-modify-write atomic or ordered, so use an atomic or a critical section",
+          "Yes, as long as the flag is 32 bits",
+          "No; the flag must be in RTC memory"
+        ],
+        "answer": 1,
+        "explanation": "`volatile` forces loads and stores but gives no atomicity, no memory ordering and no protection against a torn read-modify-write. A counter incremented in both contexts still loses updates; atomics or a critical section fix that."
+      },
+      {
+        "id": "emd-e27",
+        "type": "single",
+        "session": "27-docs",
+        "prompt": "A device is stuck in download mode after a failed update. What must the handbook contain?",
+        "options": [
+          "A description of the bug that caused the failure",
+          "The exact command sequence from download mode to a known-good image, with the tool versions it was tested with",
+          "A link to the vendor's forum",
+          "The design document's risk table"
+        ],
+        "answer": 1,
+        "explanation": "Recovery is a procedure, not an explanation: the reader needs commands that work from the state the device is actually in. Naming the tool versions is part of it, because the commands and defaults change between releases."
+      },
+      {
+        "id": "emd-e28",
+        "type": "single",
+        "session": "28-capstone",
+        "prompt": "Which set is the minimum evidence that the device is shippable?",
+        "options": [
+          "The image builds and boots on your desk",
+          "A signed image, a demonstrated rollback from a bad update, a hang that resets and decodes, a measured power budget, passing tests, and a recovery path a stranger can follow",
+          "A passing test suite and a README",
+          "A successful OTA update and a version number"
+        ],
+        "answer": 1,
+        "explanation": "Shipping means the failure paths are demonstrated, not just the happy path: signature enforcement, rollback, watchdog reset with a decodable trace, a measured budget, and recovery from the manual. Any subset leaves one of those claims untested."
+      }
+    ]
+  }
+}

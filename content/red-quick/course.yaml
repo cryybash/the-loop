@@ -1,0 +1,83 @@
+slug: red-quick
+title: Red Quick
+tagline: A scoped lab engagement, from authorisation to a redacted report
+description: >
+  Ten sessions that take you through a small offensive engagement without leaving
+  your own lab: scope and rules of engagement, passive reconnaissance, scanning,
+  the web surface, credentials, Active Directory, lateral movement, command and
+  control, and reporting. Every technique ends with the evidence a defender would
+  see, because the deliverable is a redacted report, not a shell.
+accent: "#ff7a7a"
+language: security
+status: active
+group: Security
+order: 21
+focus: [authorisation, reconnaissance, reporting]
+track: red
+variant: quick
+level: foundation
+prerequisites: [security-quick, networking-quick, linux-admin-quick]
+hours: 18
+outcome: "Run a scoped, authorised lab engagement from recon to a redacted report."
+capstone: 10-capstone
+weeks:
+  - slug: week-1
+    title: Authorisation and surface
+    subtitle: scope, recon, scan, web, credentials
+    outcome: Define a lawful target and map its exposed surface without leaving the lab.
+    sessions:
+      - slug: 01-scope
+        title: Scope and rules of engagement
+        day: 1
+        minutes: 75
+        type: build
+      - slug: 02-recon
+        title: Passive reconnaissance
+        day: 2
+        minutes: 75
+        type: build
+      - slug: 03-scanning
+        title: Active scanning
+        day: 3
+        minutes: 75
+        type: build
+      - slug: 04-web-basics
+        title: The web attack surface
+        day: 4
+        minutes: 75
+        type: build
+      - slug: 05-credentials
+        title: Credential attacks
+        day: 5
+        minutes: 75
+        type: build
+  - slug: week-2
+    title: Access and proof
+    subtitle: directory, movement, channel, report
+    outcome: Explain access paths in a lab and prove each one with a finding and a detection.
+    sessions:
+      - slug: 06-active-directory
+        title: Active Directory basics
+        day: 6
+        minutes: 75
+        type: build
+      - slug: 07-lateral
+        title: Lateral movement
+        day: 7
+        minutes: 75
+        type: build
+      - slug: 08-c2
+        title: Command and control
+        day: 8
+        minutes: 75
+        type: build
+      - slug: 09-reporting
+        title: Findings and reporting
+        day: 9
+        minutes: 75
+        type: build
+      - slug: 10-capstone
+        title: Lab engagement and report
+        day: 10
+        minutes: 120
+        type: project

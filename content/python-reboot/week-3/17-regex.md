@@ -28,7 +28,7 @@ videos:
     captions: py-17-regex.vtt
     transcript: py-17-regex.md
     duration: 60
-    credit: Local concept clip — silent text cards
+    credit: Pilot concept clip — silent text cards; a produced narrated version is planned
     license: private
 ---
 

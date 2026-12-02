@@ -15,8 +15,8 @@ sources:
 - title: Wireshark User's Guide
   url: https://www.wireshark.org/docs/wsug_html_chunked/
   kind: primary
-- title: Julia Evans — networking zine
-  url: https://jvns.ca/networking-zine/
+- title: Cloudflare Learning Center — networking
+  url: https://www.cloudflare.com/learning/
   kind: practice
 ---
 

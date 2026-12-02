@@ -1,0 +1,639 @@
+{
+  "checks": [
+    {
+      "id": "apq-01-check",
+      "session": "01-http",
+      "after": "the-idea",
+      "title": "Check: where state lives",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "01-http",
+          "prompt": "A server sets `Set-Cookie: sid=abc` on the login response. What makes the next request authenticated?",
+          "options": [
+            "The TCP connection stays open between requests",
+            "The browser stores the cookie and replays it, and the server looks up the session",
+            "The server remembers the client's IP address",
+            "HTTP/2 multiplexes requests on one connection"
+          ],
+          "answer": 1,
+          "explanation": "HTTP itself keeps no per-user state. The cookie is a key the client replays, and the server-side record is the session. An open connection only saves a handshake, and an IP address is shared and spoofable."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "session": "01-http",
+          "prompt": "HTTP is stateful because the server keeps the connection open between requests.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Keep-alive is a transport optimisation, not state. The protocol is stateless; persistence comes from a cookie or token plus a store the server consults."
+        }
+      ]
+    },
+    {
+      "id": "apq-02-check",
+      "session": "02-auth",
+      "after": "the-idea",
+      "title": "Check: passwords and sessions",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "02-auth",
+          "prompt": "An attacker reads a copy of the session table. Which choice limits what they can do with it?",
+          "options": [
+            "Storing the raw token so lookup is fast",
+            "Putting the token in the URL as a fallback",
+            "Storing `sha256(token)` and comparing on lookup",
+            "Setting a long `Max-Age` so users log in less often"
+          ],
+          "answer": 2,
+          "explanation": "Hashing the token at rest means the table contains no usable bearer credential. Raw tokens are immediately replayable, a URL token leaks through logs and referrers, and a long lifetime increases exposure without changing the dump's value."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "session": "02-auth",
+          "prompt": "After a successful login, what should happen to a session id that was already present in the browser?",
+          "options": [
+            "Rotate to a new id",
+            "Keep it so the shopping cart survives",
+            "Copy it into the URL",
+            "Encrypt it with the user's password"
+          ],
+          "answer": 0,
+          "explanation": "Rotating prevents session fixation: an id planted before authentication must not become an authenticated session. Keeping it hands the attacker the login, and moving it to the URL leaks it."
+        }
+      ]
+    },
+    {
+      "id": "apq-03-check",
+      "session": "03-injection",
+      "after": "the-idea",
+      "title": "Check: data versus syntax",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "03-injection",
+          "prompt": "In `cur.execute(f\"SELECT ... WHERE title LIKE '%{q}%'\")`, what is the defect?",
+          "options": [
+            "The quotes around the pattern are missing",
+            "`LIKE` cannot be parameterised",
+            "Query and data share one string, so the input can add SQL syntax",
+            "The query is not wrapped in a transaction"
+          ],
+          "answer": 2,
+          "explanation": "The input is concatenated before parsing, so it can contribute grammar. `LIKE` is parameterisable, and a transaction changes atomicity, not injection."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "session": "03-injection",
+          "prompt": "Passing a list to `subprocess.run(..., shell=True)` prevents command injection.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "`shell=True` still joins the arguments into a shell command. The fix is `shell=False` with an argv list, plus constraining the path."
+        }
+      ]
+    },
+    {
+      "id": "apq-04-check",
+      "session": "04-xss-csrf",
+      "after": "the-idea",
+      "title": "Check: encoding and intent",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "04-xss-csrf",
+          "prompt": "A value is escaped with `html.escape` and placed in `href=\"{value}\"`. Is the result safe in every case?",
+          "options": [
+            "Yes; HTML escaping is context-independent",
+            "Yes, as long as the page sets a CSP",
+            "Only if the response is served over HTTPS",
+            "No; a URL needs scheme validation and attribute-context encoding"
+          ],
+          "answer": 3,
+          "explanation": "`javascript:` survives HTML escaping and executes on click. Attributes and URLs have their own grammar, and a CSP is a backstop rather than an encoder."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "session": "04-xss-csrf",
+          "prompt": "Why does the same-origin policy not stop CSRF?",
+          "options": [
+            "It restricts reading responses, not sending requests, and cookies attach automatically",
+            "It only applies to HTTPS sites",
+            "It blocks POST but not GET",
+            "Browsers disable it for forms"
+          ],
+          "answer": 0,
+          "explanation": "The policy stops an attacker's page from reading the response. It does not stop the request from being sent, and the browser attaches the target site's cookies, which is the whole problem."
+        }
+      ]
+    },
+    {
+      "id": "apq-05-check",
+      "session": "05-access-control",
+      "after": "the-idea",
+      "title": "Check: actor, object, action",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "05-access-control",
+          "prompt": "User B requests `/notes/42` and receives user A's note. Where does the fix belong?",
+          "options": [
+            "Hide the link in the list page",
+            "Rename ids to random UUIDs",
+            "Scope the lookup by the session user, server-side",
+            "Add `frame-ancestors 'none'`"
+          ],
+          "answer": 2,
+          "explanation": "The server must decide whether this actor may read this object. Hiding a link changes the UI, UUIDs only make guessing harder, and framing headers are unrelated."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "session": "05-access-control",
+          "prompt": "A role stored in a cookie and trusted by the server is an authorisation control.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "The client supplies cookies, so a role there is client-chosen privilege. Keep roles server-side or look them up from the database on each request."
+        }
+      ]
+    },
+    {
+      "id": "apq-06-check",
+      "session": "06-headers",
+      "after": "the-idea",
+      "title": "Check: browser instructions",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "06-headers",
+          "prompt": "What does `Access-Control-Allow-Origin: *` together with `Access-Control-Allow-Credentials: true` do?",
+          "options": [
+            "Browsers reject the combination",
+            "It allows every origin to read authenticated responses",
+            "It blocks all cross-origin requests",
+            "It only affects preflight, not the actual request"
+          ],
+          "answer": 0,
+          "explanation": "The wildcard is invalid when credentials are allowed, so the browser refuses the response. The dangerous variant is reflecting any `Origin` while allowing credentials, which does grant cross-origin authenticated reads."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "session": "06-headers",
+          "prompt": "Which header reduces the impact of an XSS that slips past output encoding?",
+          "options": [
+            "`Strict-Transport-Security`",
+            "`Referrer-Policy`",
+            "`Content-Security-Policy` without `'unsafe-inline'`",
+            "`X-Content-Type-Options`"
+          ],
+          "answer": 2,
+          "explanation": "A CSP that forbids inline script blocks a large class of payloads. HSTS forces HTTPS, `Referrer-Policy` limits referrer leakage, and `nosniff` stops MIME confusion; none of them constrain script execution."
+        }
+      ]
+    },
+    {
+      "id": "apq-07-check",
+      "session": "07-supply-chain",
+      "after": "the-idea",
+      "title": "Check: lockfiles and inventories",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "07-supply-chain",
+          "prompt": "What does a hash in the lockfile add beyond a pinned version?",
+          "options": [
+            "Faster installs",
+            "Proof that the package has no advisories",
+            "A licence inventory",
+            "Detection of a substituted or corrupted artefact"
+          ],
+          "answer": 3,
+          "explanation": "The hash ties the package name and version to specific bytes. It says nothing about vulnerabilities or licences, and it usually costs a little time rather than saving it."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "session": "07-supply-chain",
+          "prompt": "A clean `pip-audit` run proves the application has no exploitable dependency vulnerabilities.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "An audit compares versions against advisories known to its database. It cannot prove the vulnerable code is unreachable, and it cannot know about an advisory published after the run."
+        }
+      ]
+    },
+    {
+      "id": "apq-08-check",
+      "session": "08-code-review",
+      "after": "the-idea",
+      "title": "Check: leads versus findings",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "08-code-review",
+          "prompt": "What turns a scanner alert into a finding?",
+          "options": [
+            "A request showing attacker-controlled input reaches the sink",
+            "A CVE identifier",
+            "A high severity label",
+            "A second scanner agreeing"
+          ],
+          "answer": 0,
+          "explanation": "A finding needs evidence that the data path is real. An identifier, a label, or agreement between tools is still a hypothesis until a request demonstrates the sink is reachable."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "session": "08-code-review",
+          "prompt": "You review only the branch diff and find nothing. What is the main risk?",
+          "options": [
+            "The diff was too small to matter",
+            "Tests already cover the changed code",
+            "The branch has no vulnerabilities",
+            "Pre-existing routes outside the diff are unreviewed"
+          ],
+          "answer": 3,
+          "explanation": "Scope follows routes and data flow, not commit boundaries. A clean diff says nothing about code that was already deployed, which is where most existing bugs live."
+        }
+      ]
+    },
+    {
+      "id": "apq-09-check",
+      "session": "09-remediation",
+      "after": "the-idea",
+      "title": "Check: proving the patch",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "09-remediation",
+          "prompt": "Which regression test proves an injection fix?",
+          "options": [
+            "Assert the route returns 200",
+            "Assert the payload appears in the logs",
+            "Assert the attack's data is absent while a legitimate lookalike still works",
+            "Assert no exception was raised"
+          ],
+          "answer": 2,
+          "explanation": "The test must encode the security property: the payload is treated as data, and valid input still behaves. A status code or the absence of an exception passes on the vulnerable code too."
+        },
+        {
+          "id": "q2",
+          "type": "truefalse",
+          "session": "09-remediation",
+          "prompt": "Escaping input when it is stored is enough, because it removes the dangerous characters.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "answer": false,
+          "explanation": "Encoding is context-specific and belongs at output. Escaping on input corrupts legitimate data and still fails when the same value is emitted into a different context."
+        }
+      ]
+    },
+    {
+      "id": "apq-10-check",
+      "session": "10-capstone",
+      "after": "the-idea",
+      "title": "Check: the report as product",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single",
+          "session": "10-capstone",
+          "prompt": "A finding will not be fixed this cycle. What makes it an accepted risk?",
+          "options": [
+            "It is rated low severity",
+            "It is listed in the report",
+            "A named owner accepts it with a reason and a review date",
+            "The assessment is over"
+          ],
+          "answer": 2,
+          "explanation": "Acceptance is a decision with an accountable owner and a review point. A severity label or a mention in a document leaves the risk unowned."
+        },
+        {
+          "id": "q2",
+          "type": "single",
+          "session": "10-capstone",
+          "prompt": "Which evidence best supports a web finding?",
+          "options": [
+            "A copy-pasteable request and response plus the code path",
+            "A screenshot of a scanner",
+            "A CVSS score",
+            "A verbal summary in the meeting"
+          ],
+          "answer": 0,
+          "explanation": "Reproduction is what lets another person confirm both the bug and the fix. A screenshot, a score, or a summary can accompany it but cannot replace it."
+        }
+      ]
+    }
+  ],
+  "tests": [],
+  "exam": {
+    "id": "apq-final",
+    "kind": "exam",
+    "title": "AppSec Quick — final",
+    "pass": 0.8,
+    "minutes": 30,
+    "attempts": 2,
+    "questions": [
+      {
+        "id": "apq-e01",
+        "type": "single",
+        "session": "01-http",
+        "prompt": "Which part of an HTTP response tells a client how to interpret the body?",
+        "options": [
+          "`Content-Type`",
+          "The status line",
+          "The `Host` request header",
+          "The TCP window size"
+        ],
+        "answer": 0,
+        "explanation": "`Content-Type` names the media type of the body. The status line reports the outcome, `Host` is a request header, and the window is flow control."
+      },
+      {
+        "id": "apq-e02",
+        "type": "single",
+        "session": "01-http",
+        "prompt": "A cookie is set on response 1 but missing from request 2. What is the most likely cause?",
+        "options": [
+          "The server lost its session table",
+          "HTTP is encrypted",
+          "The client did not store or send it, for example a domain, path, or `Secure` mismatch",
+          "DNS resolved a different host"
+        ],
+        "answer": 2,
+        "explanation": "Cookies are stored and replayed by the client, subject to scope and security attributes. A lost server table would still show the cookie in the request; encryption does not remove headers."
+      },
+      {
+        "id": "apq-e03",
+        "type": "single",
+        "session": "02-auth",
+        "prompt": "A per-user salt mainly stops which attack?",
+        "options": [
+          "Session fixation",
+          "Cross-site request forgery",
+          "Password reuse across sites",
+          "Precomputed tables and identical hashes for identical passwords"
+        ],
+        "answer": 3,
+        "explanation": "A unique salt makes each guess user-specific and defeats rainbow tables. It does not fix fixation, CSRF, or reuse, and the slow KDF is what makes guessing costly."
+      },
+      {
+        "id": "apq-e04",
+        "type": "truefalse",
+        "session": "02-auth",
+        "prompt": "Clearing the session cookie in the browser is a complete logout.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answer": false,
+        "explanation": "If the server-side session row survives, the old cookie still works when replayed. Logout must delete the record."
+      },
+      {
+        "id": "apq-e05",
+        "type": "single",
+        "session": "03-injection",
+        "prompt": "Why do parameterised queries stop SQL injection?",
+        "options": [
+          "They escape every quote in the input",
+          "They block the keywords `OR` and `UNION`",
+          "The statement is parsed first and the value is bound as data",
+          "They run the query in a transaction"
+        ],
+        "answer": 2,
+        "explanation": "Separation is the mechanism: grammar is fixed before the value arrives. Escaping and keyword blocking are filters that miss contexts and encodings, and transactions do not parse anything."
+      },
+      {
+        "id": "apq-e06",
+        "type": "single",
+        "session": "03-injection",
+        "prompt": "Which replacement for `subprocess.run(f\"convert {name} out.png\", shell=True)` removes the shell injection?",
+        "options": [
+          "`subprocess.run([\"convert\", name, \"out.png\"], shell=False)`",
+          "Wrapping `name` in single quotes",
+          "Blocking `;` in `name`",
+          "Running the command as root"
+        ],
+        "answer": 0,
+        "explanation": "An argv list without a shell means no shell parses the filename. Quoting is shell-specific and easy to get wrong, a blacklist is bypassable, and more privilege makes the impact worse."
+      },
+      {
+        "id": "apq-e07",
+        "type": "single",
+        "session": "04-xss-csrf",
+        "prompt": "Stored XSS differs from reflected XSS because...",
+        "options": [
+          "It only works in Chromium",
+          "It needs no output encoding",
+          "It is always blind",
+          "The payload is persisted and served to other users later"
+        ],
+        "answer": 3,
+        "explanation": "The defining property is persistence: the payload is saved and rendered to other users, so one submission can affect many sessions. Encoding is still required."
+      },
+      {
+        "id": "apq-e08",
+        "type": "single",
+        "session": "04-xss-csrf",
+        "prompt": "A CSRF token must be...",
+        "options": [
+          "The same for every user so caches work",
+          "Unpredictable, tied to the session, and checked on the server",
+          "Stored only in the URL",
+          "Kept in `localStorage` and never sent"
+        ],
+        "answer": 1,
+        "explanation": "The token proves intent because an attacker's page cannot read it. A global token is guessable and shared, a URL token leaks, and a value never sent cannot be checked."
+      },
+      {
+        "id": "apq-e09",
+        "type": "single",
+        "session": "05-access-control",
+        "prompt": "Why is broken access control often missed by functional testing?",
+        "options": [
+          "It requires administrator rights to test",
+          "It is always encrypted",
+          "The UI hides the action while the route still accepts the request",
+          "Scanners cannot send HTTP requests"
+        ],
+        "answer": 2,
+        "explanation": "Tests follow the interface, and the interface omits actions the user may not take. The route is still there, so the check must be made server-side and tested directly."
+      },
+      {
+        "id": "apq-e10",
+        "type": "single",
+        "session": "05-access-control",
+        "prompt": "Which is the strongest object-level check for a note read?",
+        "options": [
+          "The query includes `AND owner_id = ?` with the session user",
+          "The template hides the edit button",
+          "The id is a UUID",
+          "The response is always 403"
+        ],
+        "answer": 0,
+        "explanation": "Scoping the query makes the denied object indistinguishable from a missing one, with no branch to forget. Hidden UI and hard-to-guess ids are not checks, and always denying breaks the feature."
+      },
+      {
+        "id": "apq-e11",
+        "type": "single",
+        "session": "06-headers",
+        "prompt": "HSTS tells the browser...",
+        "options": [
+          "To block third-party cookies",
+          "To enable CORS for the host",
+          "To cache HTML responses",
+          "To use HTTPS for this host for the `max-age` period"
+        ],
+        "answer": 3,
+        "explanation": "`Strict-Transport-Security` upgrades future requests for the host and blocks click-through warnings for the configured period. It is unrelated to cookies, CORS, or caching HTML."
+      },
+      {
+        "id": "apq-e12",
+        "type": "truefalse",
+        "session": "06-headers",
+        "prompt": "CORS is a server-side authorisation mechanism that replaces checking who may read a record.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answer": false,
+        "explanation": "CORS is a browser-enforced relaxation of the same-origin policy for reads. Non-browser clients ignore it, so the server must still authorise the request itself."
+      },
+      {
+        "id": "apq-e13",
+        "type": "single",
+        "session": "07-supply-chain",
+        "prompt": "During incident response, an SBOM answers which question first?",
+        "options": [
+          "Are we exploitable right now?",
+          "Which versions of which components do we ship?",
+          "Who wrote each line of code?",
+          "Is the build reproducible?"
+        ],
+        "answer": 1,
+        "explanation": "The SBOM is an inventory: it tells you whether the affected component and version are present. Reachability, authorship, and reproducibility are separate questions."
+      },
+      {
+        "id": "apq-e14",
+        "type": "truefalse",
+        "session": "07-supply-chain",
+        "prompt": "Pinning direct dependencies is enough even if transitive dependencies float.",
+        "options": [
+          "True",
+          "False"
+        ],
+        "answer": false,
+        "explanation": "Most of your code is transitive, and a floating range resolves differently over time. The lockfile must cover the whole tree, and CI must install from it."
+      },
+      {
+        "id": "apq-e15",
+        "type": "single",
+        "session": "08-code-review",
+        "prompt": "What is the first artefact of a code review?",
+        "options": [
+          "A severity score",
+          "A patch",
+          "An inventory of entry points and trust boundaries",
+          "A scanner report"
+        ],
+        "answer": 2,
+        "explanation": "You cannot review what you have not enumerated. The inventory defines coverage; scores, patches, and scanner output come after and depend on it."
+      },
+      {
+        "id": "apq-e16",
+        "type": "single",
+        "session": "08-code-review",
+        "prompt": "When should a candidate finding be rejected?",
+        "options": [
+          "When the input cannot be influenced by an attacker or the sink is safe",
+          "When it is hard to fix",
+          "When it is in legacy code",
+          "When it is low severity"
+        ],
+        "answer": 0,
+        "explanation": "Rejection is about the data path, not convenience or age. Difficulty, legacy status, and severity affect priority, not whether the bug exists."
+      },
+      {
+        "id": "apq-e17",
+        "type": "single",
+        "session": "09-remediation",
+        "prompt": "Where should a remediation patch go?",
+        "options": [
+          "At every call site separately",
+          "In a WAF rule",
+          "In the front-end validation",
+          "In the shared function that owns the boundary"
+        ],
+        "answer": 3,
+        "explanation": "Fix the shared sink so every caller inherits the control. Per-call-site patches drift, a WAF is bypassable mitigation, and browser-side checks are advisory."
+      },
+      {
+        "id": "apq-e18",
+        "type": "single",
+        "session": "09-remediation",
+        "prompt": "When should the regression test be written?",
+        "options": [
+          "After the patch, against the new behaviour",
+          "Before the patch, and shown failing",
+          "Only if there is time",
+          "By the reviewer, not the author"
+        ],
+        "answer": 1,
+        "explanation": "A test that never failed on the vulnerable code does not prove the patch changed anything. Red first, then green, with both outputs kept."
+      },
+      {
+        "id": "apq-e19",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "A capstone reproduction must...",
+        "options": [
+          "Rely on screenshots",
+          "Be prose only",
+          "Work from a fresh checkout with copy-pasteable requests",
+          "Hide the payloads"
+        ],
+        "answer": 2,
+        "explanation": "Another person must be able to confirm the finding and the fix without your machine. Screenshots and prose can support the steps but cannot replace a runnable request."
+      },
+      {
+        "id": "apq-e20",
+        "type": "single",
+        "session": "10-capstone",
+        "prompt": "After a patch, residual risk is...",
+        "options": [
+          "What remains after the control, named with an owner",
+          "Always zero",
+          "The same as the original risk",
+          "Only about uptime"
+        ],
+        "answer": 0,
+        "explanation": "A control reduces risk; it rarely eliminates it. Name what remains and who accepts it, rather than declaring zero or restating the original risk."
+      }
+    ]
+  }
+}
